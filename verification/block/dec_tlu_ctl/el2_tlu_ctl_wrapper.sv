@@ -275,9 +275,30 @@ import el2_pkg::*;
    assign lsu_error_pkt_r = '0;
    assign dec_tlu_packet_r = '0;
 
+// Async inputs are synchronized in el2_veer_wrapper, before the DCLS
+// main/shadow split. Model that synchronizer here so the block test sees the
+// same input latency as in the full core.
+logic nmi_int_sync, timer_int_sync, soft_int_sync;
+logic i_cpu_halt_req_sync, i_cpu_run_req_sync;
+logic mpc_debug_halt_req_sync, mpc_debug_run_req_sync;
+
+rvsyncss #(7) syncro_ff (
+   .clk  (free_clk),
+   .rst_l(rst_l),
+   .din ({nmi_int,      timer_int,      soft_int,      i_cpu_halt_req,      i_cpu_run_req,      mpc_debug_halt_req,      mpc_debug_run_req}),
+   .dout({nmi_int_sync, timer_int_sync, soft_int_sync, i_cpu_halt_req_sync, i_cpu_run_req_sync, mpc_debug_halt_req_sync, mpc_debug_run_req_sync})
+);
+
 el2_dec_tlu_ctl dut (
   .lsu_error_pkt_r(lsu_error_pkt_r),
   .dec_tlu_packet_r(dec_tlu_packet_r),
+  .nmi_int           (nmi_int_sync),
+  .timer_int         (timer_int_sync),
+  .soft_int          (soft_int_sync),
+  .i_cpu_halt_req    (i_cpu_halt_req_sync),
+  .i_cpu_run_req     (i_cpu_run_req_sync),
+  .mpc_debug_halt_req(mpc_debug_halt_req_sync),
+  .mpc_debug_run_req (mpc_debug_run_req_sync),
   .*
 );
 endmodule

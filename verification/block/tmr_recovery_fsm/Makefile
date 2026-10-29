@@ -24,6 +24,7 @@ COMPILE_ARGS = \
 VERILOG_SOURCES = \
     $(SRCDIR)/lib/el2_assert.sv \
     $(SRCDIR)/el2_mubi_pkg.sv \
+    $(SRCDIR)/tmr/el2_tmr_pkg.sv \
     $(SRCDIR)/tmr/el2_tmr_3way_fatal_check_mubi.sv \
     $(SRCDIR)/tmr/el2_tmr_recovery_fsm.sv
 

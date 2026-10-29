@@ -4,6 +4,7 @@ module tb_top_tmr #(
 
 import tb_top_pkg::*;
 import el2_mubi_pkg::*;
+import el2_tmr_pkg::*;
 
 // ============================================================================
 
@@ -2889,15 +2890,24 @@ always @(negedge core_clk) begin
 end
 
 // End of test monitor
+int expect_fatal, got_fatal;
+std::process veer_upset_thread, tmr_upset_thread;
 always @(negedge core_clk) begin
   if (mailbox_write && (mailbox_data[7:0] == 8'hFF)) begin
     $display("[%0t] TEST_PASSED",$time);
     $display("[%0t] \nFinished : minstret = %0d, mcycle = %0d",$time, `DEC.tlu.minstretl[31:0],`DEC.tlu.mcyclel[31:0]);
     $display("[%0t] See \"exec.log\" for execution trace with register updates..\n",$time);
+    if (veer_upset_thread != null && veer_upset_thread.status() != process::FINISHED)
+      veer_upset_thread.kill();
+    if (tmr_upset_thread != null && tmr_upset_thread.status() != process::FINISHED)
+      tmr_upset_thread.kill();
     // OpenOCD test breaks if simulation closes the TCP connection first.
     // This delay allows OpenOCD to close the connection before the #finish.
     #15000;
-    $finish;
+    if (expect_fatal & !got_fatal)
+      $fatal(0, "Test passed but TMR did not detect expected fatal error");
+    else
+      $finish;
   end
   else if(mailbox_write && mailbox_data[7:0] == 8'h01) begin
     $display("[%0t] TEST_FAILED",$time);
@@ -2932,6 +2942,7 @@ always @(posedge core_clk or negedge rst_l) begin
     end else begin
         if (mubi_check_true(tmr_fatal)) begin
             rst_l_cmd <= '0;
+            got_fatal = 1;
             $display("[%0t] TMR fatal fault! Resetting", $time);
         end else begin
             rst_l_cmd <= (rst_l_cmd << 1) | 1'b1;
@@ -3034,6 +3045,16 @@ initial begin
     $readmemh(hex_file, imem.mem);
     preload_dccm();
     preload_iccm();
+    wait (rst_l_combined === 1'b1);
+    forever begin
+      wait (rst_l_combined === 1'b0);
+        $display("Loading program from '%s'", hex_file);
+        $readmemh(hex_file, lmem.mem);
+        $readmemh(hex_file, imem.mem);
+        preload_dccm();
+        preload_iccm();
+      wait (rst_l_combined === 1'b1);
+    end
 end
 
 // ============================================================================
@@ -3042,11 +3063,12 @@ end
 // Randomly injects upsets to core GPRs. To enable run simulation with
 // "+upsets" plusarg. Upset intervals are counted in clock cycles.
 
-`define VEER0 rvtop_wrapper.rvtop.tmr_complex.cores[0].veer
-`define VEER1 rvtop_wrapper.rvtop.tmr_complex.cores[1].veer
-`define VEER2 rvtop_wrapper.rvtop.tmr_complex.cores[2].veer
+`define TMR rvtop_wrapper.rvtop.tmr_complex
+`define VEER0 `TMR.cores[0].veer
+`define VEER1 `TMR.cores[1].veer
+`define VEER2 `TMR.cores[2].veer
 
-task tmr_upsetter();
+task veer_upsetter();
 
   integer delay = 150; // Fixed delay to the first upset
   integer which_cpu;
@@ -3086,7 +3108,7 @@ task tmr_upsetter();
     do @(posedge core_clk); while (mubi_check_true(tmr_recovery_pending));
 
     which_reg = 1 + $urandom() % 31;
-    $display("[%0t] Upset! core:%0d, gpr:x%0d", $time, which_cpu, which_reg);
+    $display("[%0t] VeeR SEU! core:%0d, gpr:x%0d", $time, which_cpu, which_reg);
     if (which_cpu == 0) begin
       if (which_reg ==  1) `VEER0.dec.arf.gpr[ 1].gprff.gen_ff.genblock.dff.dout = 'hDEADBEEF;
       if (which_reg ==  2) `VEER0.dec.arf.gpr[ 2].gprff.gen_ff.genblock.dff.dout = 'hDEADBEEF;
@@ -3192,11 +3214,125 @@ task tmr_upsetter();
   end
 endtask
 
+int tmr_fsm_state [logic [8:0]] = '{
+   0: el2_tmr_pkg::IDLE,
+   1: el2_tmr_pkg::HALT_CORES,
+   2: el2_tmr_pkg::READ_REG,
+   3: el2_tmr_pkg::SET_FLAG_RD,
+   4: el2_tmr_pkg::RESET_CPU,
+   5: el2_tmr_pkg::SET_FLAG_CC,
+   6: el2_tmr_pkg::WRITE_REG,
+   7: el2_tmr_pkg::SET_FLAG_SR,
+   8: el2_tmr_pkg::RESTART_CPU,
+   9: el2_tmr_pkg::SET_FLAG_CR,
+  10: el2_tmr_pkg::CLEAR_FLAG_ERR,
+  11: el2_tmr_pkg::CLEAR_FLAG_RD,
+  12: el2_tmr_pkg::CLEAR_FLAG_CC,
+  13: el2_tmr_pkg::CLEAR_FLAG_SR,
+  14: el2_tmr_pkg::CLEAR_FLAG_CR
+};
+
+task tmr_upsetter(int fault_id, int fsm_state);
+  @(posedge rst_l);
+
+  if (!(fsm_state inside {-1, ['d0:'d14]})) begin
+    $fatal("fsm_state is out of legal range [-1 (random), 0:14], got: %0d", fsm_state);
+  end
+
+`ifndef RV_USER_MODE
+  if (fault_id inside {['d221:'d225]}) begin
+    $display("Selected User Mode CSR in Non-User Mode build, skipping test.");
+    $finish;
+  end
+`endif
+
+  if (fault_id > 249) begin
+    $fatal(0, "Selected fault ID (%0d) is too high, should be lower than 248.", fault_id);
+  end
+
+  // Some signal faults must be injected in certain states to make injection reasonable
+  if (fsm_state == -1) begin
+    case (fault_id) inside
+`ifdef RV_USER_MODE
+      ['d82:'d225]: begin  // {csr|gpr}_recovery_storage_ff
+`else
+      ['d82:'d220]: begin  // {csr|gpr}_recovery_storage_ff
+`endif
+        inject_fault(fault_id, el2_tmr_pkg::READ_REG);
+        inject_fault(fault_id, el2_tmr_pkg::WRITE_REG);
+      end
+      ['d226:'d228]: begin  // pc_recovery_storage_ff, pause_counter_storage_ff, pause_state_storage_ff
+        fsm_state = $urandom_range(3, 14); // state after READ_REG
+        inject_fault(fault_id, tmr_fsm_state[fsm_state]);
+      end
+      'd241: begin  // fsm_state_ff
+        inject_fault(fault_id, el2_tmr_pkg::IDLE);
+        inject_fault(fault_id, el2_tmr_pkg::HALT_CORES);
+        inject_fault(fault_id, el2_tmr_pkg::READ_REG);
+        inject_fault(fault_id, el2_tmr_pkg::SET_FLAG_RD);
+        inject_fault(fault_id, el2_tmr_pkg::RESET_CPU);
+        inject_fault(fault_id, el2_tmr_pkg::SET_FLAG_CC);
+        inject_fault(fault_id, el2_tmr_pkg::WRITE_REG);
+        inject_fault(fault_id, el2_tmr_pkg::SET_FLAG_SR);
+        inject_fault(fault_id, el2_tmr_pkg::RESTART_CPU);
+        inject_fault(fault_id, el2_tmr_pkg::SET_FLAG_CR);
+        inject_fault(fault_id, el2_tmr_pkg::CLEAR_FLAG_ERR);
+        inject_fault(fault_id, el2_tmr_pkg::CLEAR_FLAG_RD);
+        inject_fault(fault_id, el2_tmr_pkg::CLEAR_FLAG_CC);
+        inject_fault(fault_id, el2_tmr_pkg::CLEAR_FLAG_SR);
+        inject_fault(fault_id, el2_tmr_pkg::CLEAR_FLAG_CR);
+      end
+      'd246: begin // sync_rst_l_ff - recoverable
+        inject_fault(fault_id, el2_tmr_pkg::RESET_CPU);
+      end
+      default: begin
+        $display("No custom injection behavior, randomizing FSM state.");
+        inject_fault(fault_id, tmr_fsm_state[$urandom_range(0, 14)]);
+      end
+    endcase
+  end else inject_fault(fault_id, tmr_fsm_state[fsm_state]);
+endtask
+
+task inject_fault(int fault_id, logic [8:0] fsm_state);
+  int rand_bit;
+
+  while (`TMR.el2_tmr_recovery_fsm_u.recovery_state != fsm_state) begin
+    @(negedge core_clk);
+  end
+
+  case (fault_id)
+    `include "tmr_fault_targets.svh"
+    default: $fatal(0, "Unknown fault id %0d", fault_id);
+  endcase
+endtask
+
 initial begin
-  if ($test$plusargs("upsets")) begin
+  if ($test$plusargs("veer_upsets")) begin
     fork
-      tmr_upsetter();
+      begin
+        veer_upset_thread = process::self();
+        veer_upsetter();
+      end
     join_none
+  end
+
+  if ($test$plusargs("tmr_upsets")) begin
+    int fault_id, fault_fsm_state;
+    if ($value$plusargs("fault_id=%d", fault_id)) begin
+      if (!($value$plusargs("fault_fsm_state=%d", fault_fsm_state)))
+        fault_fsm_state = -1;
+
+      fork
+        begin
+          tmr_upset_thread = process::self();
+          tmr_upsetter(fault_id, fault_fsm_state);
+        end
+      join_none
+    end
+  end
+
+  if ($test$plusargs("expect_fatal")) begin
+    expect_fatal = 1;
   end
 end
 

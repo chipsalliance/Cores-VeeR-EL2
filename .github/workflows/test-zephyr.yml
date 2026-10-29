@@ -16,7 +16,7 @@ jobs:
       matrix:
         tmr: [0, 1]
         test: ["zephyr_hello_world", "zephyr_philosophers"]
-        tb_plusargs: ["", "+upsets"]
+        tb_plusargs: ["", "+veer_upsets"]
         include:
           - test: "zephyr_hello_world"
             zephyr_config: "-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"
@@ -24,7 +24,7 @@ jobs:
             zephyr_config: "-DCONFIG_VEER_EL2_TB_EXIT_AFTER_MS=5000"
         exclude:
           - tmr: 0
-            tb_plusargs: "+upsets"
+            tb_plusargs: "+veer_upsets"
     env:
       DEBIAN_FRONTEND: "noninteractive"
     steps:

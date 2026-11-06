@@ -24,6 +24,10 @@ jobs:
             zephyr_config: "-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"
           - test: "zephyr_philosophers"
             zephyr_config: "-DCONFIG_VEER_EL2_TB_EXIT_AFTER_MS=5000"
+          - tmr: 1
+            suffix: "-tmr"
+          - tmr: 0
+            suffix: ""
         exclude:
           - tmr: 0
             tb_plusargs: "+veer_upsets"
@@ -35,10 +39,7 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install dependencies and run test
-        env:
-          TMR_TB: ${{ matrix.tmr }}
-          TB_PLUSARGS: ${{ matrix.tb_plusargs }}
+      - name: Steup Zephyr
         run: |
           sudo apt -qqy update && sudo apt -qqy install zip cmake tree liblz4-dev
           python3 -m venv .venv
@@ -50,19 +51,40 @@ jobs:
           west packages pip --install
           pushd zephyr
             export ZEPHYR_BASE=`pwd`
-            west sdk install
+            west sdk install -t riscv64-zephyr-elf
           popd
-          export RV_ROOT=`pwd`
-          make TRACE_FORMAT=fst TB_EXTRA_ARGS="" ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" -f $RV_ROOT/tools/Makefile TEST="${{ matrix.test }}" CLK_PERIOD_NS=1 verilator
+          echo "ZEPHYR_BASE=$ZEPHYR_BASE" >> $GITHUB_ENV
+
+      - name: Setup environment
+        run: |
+          echo "RV_ROOT=$(pwd)" >> $GITHUB_ENV
+          echo "ARTIFACTS_DIR=$(pwd)/artifacts/${{ matrix.test }}" >> $GITHUB_ENV
+
+      - name: Build simulation
+        env:
+          TMR_TB: ${{ matrix.tmr }}
+        run: |
+          source .venv/bin/activate
+          make -j$(nproc) -f $RV_ROOT/tools/Makefile TEST=${{ matrix.test }} CLK_PERIOD_NS=1 \
+            ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" verilator-build${{ matrix.suffix }} program.hex
+
+      - name: Run test
+        env:
+          TMR_TB: ${{ matrix.tmr }}
+          TB_PLUSARGS: ${{ matrix.tb_plusargs }}
+        run: |
+          mkdir -p $ARTIFACTS_DIR
+          make TB_EXTRA_ARGS="" -f $RV_ROOT/tools/Makefile verilator
+          for f in console.log exec.log run.log trace_port.csv; do
+            if [ -f "$f" ]; then mv "$f" ${ARTIFACTS_DIR}/; fi
+          done
 
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: zephyr_${{ matrix.test }}_results
-          path: |
-            exec.log
-            console.log
+          path: artifacts
 
   generate-tmr-matrix:
     name: Generate test matrix
@@ -97,10 +119,7 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install dependencies and run test
-        env:
-          TMR_TB: 1
-          BASE_TB_PLUSARGS: "+veer_upsets +tmr_upsets"
+      - name: Steup Zephyr
         run: |
           sudo apt -qqy update && sudo apt -qqy install zip cmake tree liblz4-dev
           python3 -m venv .venv
@@ -112,22 +131,64 @@ jobs:
           west packages pip --install
           pushd zephyr
             export ZEPHYR_BASE=`pwd`
-            west sdk install
+            west sdk install -t riscv64-zephyr-elf
           popd
-          export RV_ROOT=`pwd`
+          echo "ZEPHYR_BASE=$ZEPHYR_BASE" >> $GITHUB_ENV
+
+      - name: Setup environment
+        run: |
+          echo "RV_ROOT=$(pwd)" >> $GITHUB_ENV
+          echo "ARTIFACTS_DIR=$(pwd)/artifacts/${TEST}" >> $GITHUB_ENV
+
+      - name: Build simulation
+        env:
+          TMR_TB: 1
+        run: |
+          source .venv/bin/activate
+          make -j$(nproc) -f $RV_ROOT/tools/Makefile TEST=${{ matrix.test }} CLK_PERIOD_NS=1 \
+            ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" verilator-build-tmr program.hex
+
+      - name: Run test
+        env:
+          TMR_TB: 1
+          BASE_TB_PLUSARGS: "+veer_upsets +tmr_upsets"
+        run: |
+          RESULTS=${ARTIFACTS_DIR}/results_${{ matrix.test-ids[0] }}.csv
+          N_PASSED=0
+          N_SKIPPED=0
+          N_FAILED=0
           for i in {${{ matrix.test-ids[0] }}..${{ matrix.test-ids[1] }}}; do
+            OUT=${ARTIFACTS_DIR}/fault_id_$i
+            mkdir -p ${OUT}
+            RC=0
             export TB_PLUSARGS="$BASE_TB_PLUSARGS +fault_id=$i"
-            mkdir fault_id_$i
-            pushd fault_id_$i
-              make ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" -f $RV_ROOT/tools/Makefile TEST="${{ matrix.test }}" CLK_PERIOD_NS=1 verilator
-            popd
+            make ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" -f $RV_ROOT/tools/Makefile \
+              TEST="${{ matrix.test }}" CLK_PERIOD_NS=1 verilator || RC=$?
+            for f in console.log exec.log run.log trace_port.csv; do
+              if [ -f "$f" ]; then mv "$f" ${OUT}/; fi
+            done
+            if   grep -q "skipping test"       ${OUT}/run.log; then RES=SKIPPED
+            elif grep -q "TEST_PASSED"         ${OUT}/run.log; then RES=PASSED
+            elif grep -q "Hit max cycle count" ${OUT}/run.log; then RES=TIMEOUT
+            elif grep -q "TEST_FAILED"         ${OUT}/run.log; then RES=FAILED
+            else                                                    RES=ERROR
+            fi
+            echo "Fault ID = ${FAULT_ID}, Result = ${RES}, Returncode = ${RC}" >> ${RESULTS}
+            case ${RES} in
+              PASSED)  N_PASSED=$((N_PASSED + 1)) ;;
+              SKIPPED) N_SKIPPED=$((N_SKIPPED + 1)) ;;
+              *)
+                N_FAILED=$((N_FAILED + 1))
+                ;;
+            esac
           done
+
+          echo "passed=${N_PASSED} skipped=${N_SKIPPED} failed=${N_FAILED} total=${NUM_OF_FAULTS}"
+          [[ ${N_FAILED} -eq 0 ]]
 
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: zephyr_${{ matrix.test }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results
-          path: |
-            exec.log
-            console.log
+          path: artifacts

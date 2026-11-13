@@ -297,7 +297,7 @@ module el2_tmr_dccm
     assign fault_l1 = mubi_or3(fault_dccm_addr_bank_aggr[i], fault_dccm_wr_data_bank_aggr[i], fault_dccm_wr_ecc_bank_aggr[i]);
     assign fault_l2 = mubi_or3(fault_dccm_ecc_single_error[i], fault_dccm_ecc_double_error[i], fault_dccm_write_readback_error[i]);
 
-    assign fault_any  = mubi_or3(fault_l0,  fault_l1, fault_l2);
+    assign fault_any = mubi_or3(fault_l0, fault_l1, fault_l2);
 
     el2_tmr_fault_storage storage (
       .*,
@@ -320,7 +320,7 @@ module el2_tmr_dccm
   assign crit_l1 = mubi_or3(crit_dccm_addr_bank_aggr, crit_dccm_wr_data_bank_aggr, crit_dccm_wr_ecc_bank_aggr);
   assign crit_l2 = mubi_or3(crit_dccm_ecc_single_error, crit_dccm_ecc_double_error, crit_dccm_write_readback_error);
 
-  assign crit_any  = mubi_or3(crit_l0,  crit_l1, crit_l2);
+  assign crit_any = mubi_or3(crit_l0, crit_l1, crit_l2);
 
   // ......................................................
 

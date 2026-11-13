@@ -34,9 +34,13 @@ jobs:
       - name: Select tests
         id: select
         run: |
-          echo "tests=$(python3 .github/scripts/select_tests.py \
-            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 \
-            'machine_external_ints,dbus_store_error,lsu_trigger_hit,machine_external_vec_ints,dside_pic_access_error,iside_fetch_precise_bus_error,dside_access_region_prediction_error,cmark,iside_core_local_unmapped_address_error,dside_access_across_region_boundary,nmi_pin_assertion,dside_size_misaligned_access_to_non_idempotent_address,dside_core_local_access_unmapped_address_error,dbus_nonblocking_load_error,internal_timer_ints,ebreak_ecall,illegal_instruction,illegal_instruction_mtval,mtvec_write_irq,read_only_csr_exception,clk_override,core_pause')" | tee -a $GITHUB_OUTPUT
+          SHA='${{ github.event.pull_request.head.sha || github.sha }}'
+          M=$(python3 .github/scripts/select_tests.py '${{ github.event_name }}' "$SHA" 4 \
+            'machine_external_ints,dbus_store_error,lsu_trigger_hit,machine_external_vec_ints,dside_pic_access_error,iside_fetch_precise_bus_error,dside_access_region_prediction_error,cmark,iside_core_local_unmapped_address_error,dside_access_across_region_boundary,nmi_pin_assertion,dside_size_misaligned_access_to_non_idempotent_address,dside_core_local_access_unmapped_address_error,dbus_nonblocking_load_error,internal_timer_ints,ebreak_ecall,illegal_instruction,illegal_instruction_mtval,mtvec_write_irq,read_only_csr_exception,mstatus_tw_rw,wfi_tw,clk_override,core_pause')
+          U=$(python3 .github/scripts/select_tests.py '${{ github.event_name }}' "$SHA-user" 1 \
+            'mstatus_tw_rw,wfi_tw')
+          echo "tests=$(jq -cn --argjson m "$M" --argjson u "$U" \
+            '[$m[]|{name:., priv:"0"}] + [$u[]|{name:., priv:"1"}]')" | tee -a $GITHUB_OUTPUT
 
   regression-tests:
     name: Regression exceptions tests
@@ -51,7 +55,6 @@ jobs:
         test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
         coverage: ["all"]
         cache_waypack: ["0", "1"]
-        priv: ["0"]
     env:
       DEBIAN_FRONTEND: "noninteractive"
       CCACHE_DIR: "/opt/regression/.cache/"
@@ -78,12 +81,12 @@ jobs:
           echo "PYTHONUNBUFFERED=$PYTHONUNBUFFERED" >> $GITHUB_ENV
           TEST_PATH=$RV_ROOT/test_results
           echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
-          echo "FULL_NAME=${{ matrix.bus }}-exceptions-${{ matrix.test }}-waypack${{ matrix.cache_waypack }}" >> $GITHUB_ENV
+          echo "FULL_NAME=${{ matrix.bus }}-exceptions-${{ matrix.test.name }}-waypack${{ matrix.cache_waypack }}-umode${{ matrix.test.priv }}" >> $GITHUB_ENV
 
       - name: Run tests
         run: |
           export RV_ROOT=`pwd`
-          .github/scripts/run_regression_test.sh $TEST_PATH ${{ matrix.bus }} ${{ matrix.test}} ${{ matrix.coverage }} ${{ matrix.priv }} ${{ matrix.cache_waypack }}
+          .github/scripts/run_regression_test.sh $TEST_PATH ${{ matrix.bus }} ${{ matrix.test.name }} ${{ matrix.coverage }} ${{ matrix.test.priv }} ${{ matrix.cache_waypack }}
 
       - name: Prepare coverage data
         run: |
@@ -101,7 +104,7 @@ jobs:
 
   custom-regression-exceptions-tests:
     # GitHub cuts the job names at 100 characters, which hid the waypacks, results overwrites in the tests dashboard
-    name: Custom regression exceptions tests (${{ matrix.test }}, ${{ matrix.waypack }})
+    name: Custom regression exceptions tests (${{ matrix.test.name }}, waypack${{ matrix.waypack }}, umode${{ matrix.test.priv }})
     if: inputs.run_custom && needs.generate-matrix.outputs.tests != '[]'
     needs: [generate-matrix]
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
@@ -111,7 +114,6 @@ jobs:
       matrix:
         bus: ["axi"]
         test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
-        priv: ["0"]
         waypack: ["0", "1"]
     env:
       GHA_EXTERNAL_DISK: additional-tools
@@ -124,7 +126,7 @@ jobs:
       - name: Run tests
         run: _secret_custom_regression_exceptions_tests:21
         env:
-          TEST: ${{ matrix.test }}
+          TEST: ${{ matrix.test.name }}
           BUS: ${{ matrix.bus }}
-          PRIV: ${{ matrix.priv }}
+          PRIV: ${{ matrix.test.priv }}
           WAYPACK: ${{ matrix.waypack }}

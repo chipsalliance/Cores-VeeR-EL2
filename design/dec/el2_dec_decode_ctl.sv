@@ -774,6 +774,7 @@ end : cam_array
          if (i0_dp.mret)                 i0_itype = MRET;
          if (i0_dp.condbr)               i0_itype = CONDBR;
          if (i0_dp.jal)                  i0_itype = JAL;
+         if (i0_dp.wfi)                  i0_itype = WFI;
       end
    end
 
@@ -1162,7 +1163,7 @@ end : cam_array
 
 
    // illegal/trap inst handling
-   rvdffe #(32) trap_inst_x_ff (.*, .en(dec_i0_decode_d & (~i0_legal | i0_dp.mret)), .din(i0_inst_d[31:0]), .dout(dec_illegal_inst[31:0]));
+   rvdffe #(32) trap_inst_x_ff (.*, .en(dec_i0_decode_d & (~i0_legal | i0_dp.mret | i0_dp.wfi)), .din(i0_inst_d[31:0]), .dout(dec_illegal_inst[31:0]));
 
    // allow illegals to flow down the pipe
    assign dec_i0_decode_d = i0_valid_d & ~i0_block_d    & ~dec_tlu_flush_lower_r & ~flush_final_r;
@@ -1794,11 +1795,9 @@ module el2_dec_dec_ctl
 
   assign out.zba = (i[29] & !i[27] & !i[12] & !i[6] & i[5] & i[4] & !i[2]);
 
-  assign out.pm_alu = (i[28]&i[20]&!i[13]&!i[12]&i[4]) | (!i[30]&!i[29]&!i[27]&!i[25]
-    &!i[6]&i[4]) | (!i[29]&!i[27]&!i[25]&!i[13]&i[12]&!i[6]&i[4]) | (
-    !i[29]&!i[27]&!i[25]&!i[14]&!i[6]&i[4]) | (i[13]&!i[5]&i[4]) | (i[4]
-    &i[2]) | (!i[12]&!i[5]&i[4]);
-
+  assign out.pm_alu = (!i[30]&!i[29]&!i[27]&!i[25]&!i[6]&i[4]) | (!i[29]&!i[27]&!i[25]
+    &!i[14]&!i[6]&i[4]) | (!i[29]&!i[27]&!i[25]&!i[13]&i[12]&!i[6]&i[4]) | (
+    i[13]&!i[5]&i[4]) | (i[4]&i[2]) | (!i[12]&!i[5]&i[4]);
 
   assign out.legal = (!i[31]&!i[30]&i[29]&i[28]&!i[27]&!i[26]&!i[25]&!i[24]&!i[23]
     &!i[22]&i[21]&!i[20]&!i[19]&!i[18]&!i[17]&!i[16]&!i[15]&!i[14]&!i[11]
@@ -1840,5 +1839,7 @@ module el2_dec_dec_ctl
     &i[0]) | (!i[14]&!i[12]&!i[6]&!i[4]&!i[3]&!i[2]&i[1]&i[0]) | (!i[13]
     &!i[6]&!i[5]&!i[4]&!i[3]&!i[2]&i[1]&i[0]) | (i[13]&!i[6]&!i[5]&i[4]
     &!i[3]&i[1]&i[0]) | (!i[6]&i[4]&!i[3]&i[2]&i[1]&i[0]);
+
+  assign out.wfi = (i[22]&!i[13]&!i[12]&i[6]&i[4]);
 
 endmodule  // el2_dec_dec_ctl

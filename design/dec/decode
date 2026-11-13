@@ -426,6 +426,7 @@ rv32i = {
       sh3add
       zba
       pm_alu
+      wfi
 }
 
 .decode
@@ -580,7 +581,7 @@ rv32i[ebreak] = {  alu rs1 imm12 rd lor ebreak postsync}
 rv32i[ecall] =  {  alu rs1 imm12 rd lor ecall  postsync}
 rv32i[mret] =   {  alu rs1 imm12 rd lor mret   postsync}
 
-rv32i[wfi] =    {  alu rs1 imm12 rd lor pm_alu }
+rv32i[wfi] =    {  alu rs1 imm12 rd lor wfi }
 
 # csr means read
 

@@ -97,7 +97,7 @@ RUN git clone https://github.com/antmicro/openocd openocd && \
   rm -rf openocd
 
 FROM base AS renode-build
-ARG RENODE_VERSION=1.17.1+20261214git9635e0025
+ARG RENODE_VERSION=1.17.1+20261222gitfb1ba5469
 ENV RENODE_VERSION=$RENODE_VERSION
 
 # Download and unpack Renode

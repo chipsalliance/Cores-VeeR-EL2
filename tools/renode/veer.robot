@@ -283,35 +283,49 @@ Should Pass Dhrystone Benchmark
     Wait For Line On Uart           Finished: PASSED  matchNextLine=false
 
 Should Implement Insn
+    # FIXME: Renode does not yet implement the WFI instruction and the mstatus.TW field.
+    # Remove the tag once CI uses version of Renode that implements both.
+    [Tags]                          robot:skip-on-failure
     Prepare Machine                 ${CURDIR}/insns.elf
 
     Wait For Line On Uart           Hello VeeR
     Wait For Line On Uart           testing EBREAK
-    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0x3, mepc=0x8000035e, insn=0x19002, mtval=0x8000035e
+    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0x3, mepc=0x800004be, insn=0x19002, mtval=0x800004be
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing ECALL
-    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0xb, mepc=0x800003b2, insn=0x73, mtval=0x0
+    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0xb, mepc=0x80000512, insn=0x73, mtval=0x0
     Wait For Line On Uart           pass
-    Wait For Line On Uart           testing WFI
+    Wait For Line On Uart           testing WFI, TW=0
+    Wait For Line On Uart           pass
+    Wait For Line On Uart           testing WFI, TW=1 (machine mode)
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing SRET
-    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0x2, mepc=0x80000428, insn=0x10200073, mtval=0x10200073
+    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0x2, mepc=0x800005c8, insn=0x10200073, mtval=0x10200073
     Wait For Line On Uart           pass
     Wait For Line On Uart           Hello from user_main()
     Wait For Line On Uart           testing EBREAK
-    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x3, mepc=0x800000f8, insn=0x19002, mtval=0x800000f8
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x3, mepc=0x8000011e, insn=0x19002, mtval=0x8000011e
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing ECALL
-    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x8, mepc=0x80000150, insn=0x73, mtval=0x0
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x8, mepc=0x8000017a, insn=0x73, mtval=0x0
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing WFI
     Wait For Line On Uart           pass
+    Wait For Line On Uart           testing WFI, TW=1 (user mode)
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x8, mepc=0x800001f2, insn=0x73, mtval=0x0
+    Wait For Line On Uart           pass
+    Wait For Line On Uart           trap! mstatus=0x200080, mcause=0x2, mepc=0x80000224, insn=0x10500073, mtval=0x10500073
+    Wait For Line On Uart           pass
+    Wait For Line On Uart           trap! mstatus=0x200080, mcause=0x8, mepc=0x8000025c, insn=0x73, mtval=0x0
+    Wait For Line On Uart           pass
+    Wait For Line On Uart           pass
     Wait For Line On Uart           testing SRET
-    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x2, mepc=0x800001b2, insn=0x10200073, mtval=0x10200073
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x2, mepc=0x800002b4, insn=0x10200073, mtval=0x10200073
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing MRET
-    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x2, mepc=0x800001f0, insn=0x30200073, mtval=0x30200073
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x2, mepc=0x800002f2, insn=0x30200073, mtval=0x30200073
     Wait For Line On Uart           pass
+    Wait For Line On Uart           TEST_PASSED
 
     Wait For Line On Uart           Finished: PASSED  matchNextLine=false
 

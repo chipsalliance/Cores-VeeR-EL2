@@ -21,6 +21,7 @@ The `mstatus` register is extended with the following fields:
 
 - *MPP* - 2-bit wide field - stores the previous core operating mode after entering an exception handler. It is implemented with a single FF (permissible if supervisor mode is not present in the design). The FF stores an inverted value, so that upon core reset, the field indicates machine mode (*2'b11*)
 - *MPEV* - allows temporarily changing the effective privilege mode for load and store instructions
+- *TW* (bit 21) - when set, executing `WFI` in user mode raises an illegal instruction exception. It has no effect on `WFI` in machine mode. When user mode is disabled, this bit reads as zero.
 
 ## Machine Environment Configuration Registers (menvcfg,menvcfgh)
 

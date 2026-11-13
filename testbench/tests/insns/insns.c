@@ -13,6 +13,7 @@
 }
 
 #define MISA_U  (1 << 20)
+#define MSTATUS_TW (1 << 21)
 
 #define do_ecall()  asm volatile ("ecall")
 #define do_ebreak() asm volatile ("ebreak\nnop") // EBREAK can translate to C.EBREAK. Insert a nop to align to 4
@@ -34,6 +35,7 @@ struct trap_info_t {
 };
 
 volatile struct trap_info_t trap_info;
+volatile uint32_t requested_tw; // Applied by the handler on U-mode ECALL.
 
 void trap_handler () {
 
@@ -45,6 +47,10 @@ void trap_handler () {
     trap_info.mtval  = read_csr(mtval);
     trap_info.insn   = *((uint32_t*)mepc);
 
+    // U-mode cannot write mstatus directly. Use ECALL to change TW.
+    if (trap_info.mcause == 0x8 && is_ecall(trap_info.insn)) {
+        write_csr(mstatus, (mstatus & ~MSTATUS_TW) | requested_tw);
+    }
     printf("trap! mstatus=0x%08X, mcause=0x%08X, mepc=0x%08X, insn=0x%08X, mtval=0x%08X\n",
         (unsigned int)mstatus, (unsigned int)trap_info.mcause,
         (unsigned int)mepc, (unsigned int)trap_info.insn,
@@ -95,10 +101,18 @@ int main () {
         && trap_info.mtval == 0);
 
     // Do WFI
-    printf("testing WFI\n");
+    write_csr(mstatus, read_csr(mstatus) & ~MSTATUS_TW);
+    printf("testing WFI, TW=0\n");
     clear_trap();
     do_wfi();
     check(!trap_info.mcause); // No trap expected
+
+    printf("testing WFI, TW=1 (machine mode)\n");
+    write_csr(mstatus, read_csr(mstatus) | MSTATUS_TW);
+    clear_trap();
+    do_wfi();
+    check(!trap_info.mcause);
+    write_csr(mstatus, read_csr(mstatus) & ~MSTATUS_TW);
 
     // Do SRET
     printf("testing SRET\n");
@@ -145,6 +159,27 @@ __attribute__((noreturn)) void user_main () {
     clear_trap();
     do_wfi();
     check(!trap_info.mcause); // No trap expected
+
+    printf("testing WFI, TW=1 (user mode)\n");
+    requested_tw = MSTATUS_TW;
+    clear_trap();
+    do_ecall();
+    check(trap_info.mcause == 0x8 && is_ecall(trap_info.insn)
+        && trap_info.mtval == 0);
+    clear_trap();
+    do_wfi();
+    check(trap_info.mcause == 0x2 && is_wfi(trap_info.insn)
+        && trap_info.mtval == 0x10500073);
+
+    // Clear TW and verify that WFI can retire again.
+    requested_tw = 0;
+    clear_trap();
+    do_ecall();
+    check(trap_info.mcause == 0x8 && is_ecall(trap_info.insn)
+        && trap_info.mtval == 0);
+    clear_trap();
+    do_wfi();
+    check(!trap_info.mcause);
 
     // Do SRET
     printf("testing SRET\n");

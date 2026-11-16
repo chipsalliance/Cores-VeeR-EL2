@@ -73,7 +73,7 @@ jobs:
         id: select
         run: |
           echo "test-id=$(python3 .github/scripts/select_pr_range_tests.py \
-            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 10 0 249)" | tee -a $GITHUB_OUTPUT
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 10 0 244)" | tee -a $GITHUB_OUTPUT
 
   tmr-recovery-tests:
     name: Test fault injection to recovery FSM

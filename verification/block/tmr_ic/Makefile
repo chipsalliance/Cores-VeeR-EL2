@@ -27,6 +27,8 @@ VERILOG_SOURCES = \
     $(SRCDIR)/lib/el2_mem_if.sv \
     $(SRCDIR)/tmr/el2_tmr_voter.sv \
     $(SRCDIR)/tmr/el2_tmr_mubidff.sv \
+    $(TEST_DIR)/../tmr_voter/el2_tmr_voter_cov_if.sv \
+    $(TEST_DIR)/../tmr_voter/el2_tmr_voter_cov_bind.sv \
     $(SRCDIR)/tmr/el2_tmr_fault_storage.sv \
     $(SRCDIR)/tmr/el2_tmr_ic.sv \
     $(TEST_DIR)/tmr_ic_wrapper.sv

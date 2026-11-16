@@ -193,7 +193,7 @@ jobs:
     name: TMR microarchitectural tests
     needs: generate-tmr-matrix
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20260923
+    container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
       matrix:
         test: ${{ fromJSON(needs.generate-tmr-matrix.outputs.tests) }}

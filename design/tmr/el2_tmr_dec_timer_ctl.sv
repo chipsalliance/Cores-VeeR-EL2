@@ -1,3 +1,4 @@
+`ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
 module el2_tmr_dec_timer_ctl
 import el2_pkg::*;
 (
@@ -294,3 +295,4 @@ import el2_pkg::*;
                                               );
   end
 endmodule // dec_timer_ctl
+`endif

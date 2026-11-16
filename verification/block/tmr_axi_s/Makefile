@@ -36,6 +36,8 @@ VERILOG_SOURCES = \
     $(SRCDIR)/el2_mubi_pkg.sv \
     $(SRCDIR)/tmr/el2_tmr_voter.sv \
     $(SRCDIR)/tmr/el2_tmr_mubidff.sv \
+    $(TEST_DIR)/../tmr_voter/el2_tmr_voter_cov_if.sv \
+    $(TEST_DIR)/../tmr_voter/el2_tmr_voter_cov_bind.sv \
     $(SRCDIR)/tmr/el2_tmr_fault_storage.sv \
     $(SRCDIR)/tmr/el2_tmr_axi_rdy.sv \
     $(SRCDIR)/tmr/el2_tmr_axi_s_ch_ax.sv \

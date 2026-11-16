@@ -31,5 +31,7 @@ VERILOG_SOURCES = \
     $(SRCDIR)/lib/beh_lib.sv \
     $(SRCDIR)/el2_mubi_pkg.sv \
     $(SRCDIR)/tmr/el2_tmr_voter.sv \
-    $(TEST_DIR)/el2_tmr_voter_wrapper.sv
+    $(TEST_DIR)/el2_tmr_voter_wrapper.sv \
+    $(TEST_DIR)/el2_tmr_voter_cov_if.sv \
+    $(TEST_DIR)/el2_tmr_voter_cov_bind.sv
 

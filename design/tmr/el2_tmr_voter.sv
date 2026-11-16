@@ -76,6 +76,10 @@ module el2_tmr_voter # (
     .O (critical)
   );
 
+`ifdef FCOV
+  el2_tmr_voter_cov_bind el2_tmr_voter_cov_bind();
+`endif
+
 endmodule
 
 `endif

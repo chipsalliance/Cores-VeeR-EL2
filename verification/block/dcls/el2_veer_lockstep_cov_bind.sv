@@ -1,7 +1,9 @@
 module el2_veer_lockstep_cov_bind
 #(
 `ifdef FCOV
+`ifndef VERILATOR
     `include "el2_param.vh"
+`endif
 `endif
 ) ();
 `ifndef VERILATOR

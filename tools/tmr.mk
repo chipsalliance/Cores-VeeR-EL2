@@ -69,6 +69,7 @@ verilator-build-tmr: ${TBFILES} ${BUILD_DIR}/defines.h $(if $(findstring $(FI),1
 		--coverage-max-width 20000 \
 		-CFLAGS "$(CFLAGS)" \
 		$(defines) \
+		$(VERILATOR_FCOV) \
 		-f $(RV_ROOT)/testbench/flist \
 		$(includes) -I${RV_ROOT}/testbench \
 		$(VERILATOR_SKIP_WARNINGS) \

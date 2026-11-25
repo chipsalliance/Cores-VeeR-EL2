@@ -395,6 +395,8 @@ module el2_tmr_complex
     // A fatal, unrecoverable fault has been detected. Once asserted it can only
     // be cleared by a hard reset via rst_l
     output el2_mubi_pkg::el2_mubi_t tmr_fatal,
+    // Initiate the recovery sequence manually
+    input el2_mubi_pkg::el2_mubi_t tmr_recovery_init,
     // A recoverable error has been detected and the recovery procedure is pending
     output el2_mubi_pkg::el2_mubi_t tmr_recovery_pending,
     // The recovery procedure has failed. Once asserted it can only be cleared
@@ -1112,7 +1114,7 @@ module el2_tmr_complex
   assign dma_inhibit_next  = mubi_check_true(tmr_fault_clr) ? El2MuBiFalse : dma_axi_inhibit;
   el2_tmr_mubidff dma_inhibit_dff (.*, .din(dma_inhibit_next), .dout(dma_inhibit_q));
 
-  assign fsm_external_flag = tmr_fault;
+  assign fsm_external_flag = mubi_or(tmr_recovery_init, tmr_fault);
 
   //-------------------------------------------------------------------
 

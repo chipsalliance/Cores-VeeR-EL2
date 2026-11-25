@@ -364,6 +364,7 @@ module veer_wrapper
 
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
     output el2_mubi_pkg::el2_mubi_t tmr_fatal,
+    output el2_mubi_pkg::el2_mubi_t tmr_recovery_init,
     output el2_mubi_pkg::el2_mubi_t tmr_recovery_pending,
     output el2_mubi_pkg::el2_mubi_t tmr_recovery_fault,
     output el2_mubi_pkg::el2_mubi_t tmr_core_fault_0,

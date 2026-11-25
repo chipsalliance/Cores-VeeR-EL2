@@ -1,3 +1,5 @@
+`include "common_defines.vh"
+
 module el2_veer_lockstep_cov_bind
 #(
 `ifdef FCOV
@@ -8,6 +10,7 @@ module el2_veer_lockstep_cov_bind
 ) ();
 `ifndef VERILATOR
 `ifdef FCOV
+`ifdef RV_LOCKSTEP_ENABLE
     if (pt.LOCKSTEP_DELAY > 0) begin
         bind el2_veer_lockstep el2_veer_lockstep_cov_if el2_veer_lockstep_cov(
 `ifdef RV_LOCKSTEP_REGFILE_ENABLE
@@ -25,6 +28,7 @@ module el2_veer_lockstep_cov_bind
              .*
         );
     end
+`endif
 `endif
 `endif
 

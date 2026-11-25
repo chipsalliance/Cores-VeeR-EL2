@@ -775,7 +775,9 @@ module tb_top
     logic next_ic_error;
     logic next_ic_addr_error;
     logic next_ic_hit_error;
+    logic next_ic_tag_error;
 `endif
+    logic [1:0] iccm_dma_32b_rd_mode;
     logic inject_veer_in_dist, inject_lockstep_in_dist;
     logic clear_inject_in_dist;
     logic [8:0] inject_veer_in_dist_no, inject_lockstep_in_dist_no;
@@ -1014,6 +1016,7 @@ module tb_top
         if (rst_l == 0) begin
             error_injection_mode <= '0;
             x_sanitizer_en <= 1'b0;
+            iccm_dma_32b_rd_mode <= 2'b00;
             next_dbus_error <= '0;
             next_ibus_error <= '0;
             inject_veer_in_dist <= '0;
@@ -1236,6 +1239,16 @@ module tb_top
                 error_injection_mode.dccm_wren_fault <= 1'b0;
                 error_injection_mode.dccm_access_fault <= 1'b0;
             end
+            // ICCM 32-bit word DMA slave read stimulus helpers (Issue #550 / PR #552)
+            else if(mailbox_write && (mailbox_data[7:0] == 8'hed)) begin
+                iccm_dma_32b_rd_mode <= 2'b01; // Force 32-bit even-word (`addr[2]=0, sz=3'b010`) on ICCM DMA reads
+            end
+            else if(mailbox_write && (mailbox_data[7:0] == 8'hee)) begin
+                iccm_dma_32b_rd_mode <= 2'b10; // Force 32-bit odd-word (`addr[2]=1, sz=3'b010`) on ICCM DMA reads
+            end
+            else if(mailbox_write && (mailbox_data[7:0] == 8'hef)) begin
+                iccm_dma_32b_rd_mode <= 2'b00; // Restore default 64-bit (`sz=3'b011`) ICCM DMA reads
+            end
             // Memory signature dump
             if(mailbox_write && (mailbox_data[7:0] == 8'hFF || mailbox_data[7:0] == 8'hFE || mailbox_data[7:0] == 8'h01)) begin
                 if (mem_signature_begin < mem_signature_end) begin
@@ -1405,8 +1418,10 @@ module tb_top
             next_ic_addr_error    <= 0;
             next_ic_addr_error_d1 <= 0;
             next_ic_hit_error     <= 0;
+            next_ic_tag_error     <= 0;
             ic_perr_r_d1          <= 0;
             ic_addr_err_cnt       <= '0;
+            release rvtop_wrapper.rvtop.ic_tag_perr;
             `ifdef RV_ASSERT_OR_VERILATOR
                 release `LOCKSTEP_CONST_DELAY_ASSERT_DISABLE;
             `endif
@@ -1474,6 +1489,22 @@ module tb_top
             end else if (next_ic_hit_error && ic_perr_r_d1) begin
                 next_ic_hit_error <= 0;
                 release rvtop_wrapper.rvtop.ic_rd_data;
+                `ifdef RV_ASSERT_OR_VERILATOR
+                    release `LOCKSTEP_CONST_DELAY_ASSERT_DISABLE;
+                `endif
+            end
+
+            // Mailbox 0x8D: Force single-bit ICache tag parity/ECC error on shared wrapper signal
+            // rvtop_wrapper.rvtop.ic_tag_perr (feeding both primary and lockstep cores).
+            if (mailbox_write && mailbox_data[7:0] == 8'h8D) begin
+                `ifdef RV_ASSERT_OR_VERILATOR
+                    force `LOCKSTEP_CONST_DELAY_ASSERT_DISABLE = '1;
+                `endif
+                next_ic_tag_error <= 1;
+                force rvtop_wrapper.rvtop.ic_tag_perr = 1'b1;
+            end else if (next_ic_tag_error && ic_perr_r_d1) begin
+                next_ic_tag_error <= 0;
+                release rvtop_wrapper.rvtop.ic_tag_perr;
                 `ifdef RV_ASSERT_OR_VERILATOR
                     release `LOCKSTEP_CONST_DELAY_ASSERT_DISABLE;
                 `endif
@@ -3833,6 +3864,28 @@ module tb_top
    //=========================================================================-
    // RTL instance
    //=========================================================================-
+`ifdef RV_BUILD_AHB_LITE
+`ifdef RV_ICCM_ENABLE
+    wire iccm_dma_ahb_32b_ovr = (iccm_dma_32b_rd_mode != 2'b00) && ~dma_hwrite &&
+                                (dma_haddr[31:`RV_ICCM_BITS] == 32'(`RV_ICCM_SADR) >> `RV_ICCM_BITS);
+`else
+    wire iccm_dma_ahb_32b_ovr = 1'b0;
+`endif
+    wire [31:0] dma_haddr_eff = iccm_dma_ahb_32b_ovr ?
+                                {dma_haddr[31:3], (iccm_dma_32b_rd_mode == 2'b10), 2'b00} : dma_haddr;
+    wire [2:0]  dma_hsize_eff = iccm_dma_ahb_32b_ovr ? 3'b010 : dma_hsize;
+`endif
+`ifdef RV_BUILD_AXI4
+`ifdef RV_ICCM_ENABLE
+    wire iccm_dma_axi_32b_ovr = (iccm_dma_32b_rd_mode != 2'b00) &&
+                                (lsu_axi_araddr[31:`RV_ICCM_BITS] == 32'(`RV_ICCM_SADR) >> `RV_ICCM_BITS);
+`else
+    wire iccm_dma_axi_32b_ovr = 1'b0;
+`endif
+    wire [31:0] dma_axi_araddr_eff = iccm_dma_axi_32b_ovr ?
+                                     {lsu_axi_araddr[31:3], (iccm_dma_32b_rd_mode == 2'b10), 2'b00} : lsu_axi_araddr;
+    wire [2:0]  dma_axi_arsize_eff = iccm_dma_axi_32b_ovr ? 3'b010 : lsu_axi_arsize;
+`endif
 veer_wrapper rvtop_wrapper (
     .rst_l                  ( rst_l_combined ),
     .dbg_rst_l              ( porst_l_combined ),
@@ -3891,11 +3944,11 @@ veer_wrapper rvtop_wrapper (
     // DMA Slave
     //---------------------------------------------------------------
 `ifdef RV_DCCM_WR_READBACK
-    .dma_haddr              (tb_dma_ahb_active ? tb_dma_haddr  : dma_haddr),
+    .dma_haddr              (tb_dma_ahb_active ? tb_dma_haddr  : dma_haddr_eff),
     .dma_hburst             (tb_dma_ahb_active ? 3'b000        : dma_hburst),
     .dma_hmastlock          (tb_dma_ahb_active ? 1'b0          : dma_hmastlock),
     .dma_hprot              (tb_dma_ahb_active ? 4'b0011       : dma_hprot),
-    .dma_hsize              (tb_dma_ahb_active ? 3'b010        : dma_hsize),
+    .dma_hsize              (tb_dma_ahb_active ? 3'b010        : dma_hsize_eff),
     .dma_htrans             (tb_dma_ahb_active ? tb_dma_htrans : dma_htrans),
     .dma_hwrite             (tb_dma_ahb_active ? tb_dma_hwrite : dma_hwrite),
     .dma_hwdata             (tb_dma_ahb_active ? tb_dma_hwdata : dma_hwdata),
@@ -3906,11 +3959,11 @@ veer_wrapper rvtop_wrapper (
     .dma_hreadyin           ( dma_hready_out  ),
     .dma_hreadyout          ( dma_hready_out  ),
 `else
-    .dma_haddr              (dma_haddr),
+    .dma_haddr              (dma_haddr_eff),
     .dma_hburst             (dma_hburst),
     .dma_hmastlock          (dma_hmastlock),
     .dma_hprot              (dma_hprot),
-    .dma_hsize              (dma_hsize),
+    .dma_hsize              (dma_hsize_eff),
     .dma_htrans             (dma_htrans),
     .dma_hwrite             (dma_hwrite),
     .dma_hwdata             (dma_hwdata),
@@ -4089,8 +4142,8 @@ veer_wrapper rvtop_wrapper (
     .dma_axi_arvalid        (tb_dma_axi_active ? tb_dma_axi_arvalid : dma_axi_arvalid),
     .dma_axi_arready        (dma_axi_arready),
     .dma_axi_arid           ('0),
-    .dma_axi_araddr         (tb_dma_axi_active ? tb_dma_addr        : lsu_axi_araddr),
-    .dma_axi_arsize         (tb_dma_axi_active ? 3'b010             : lsu_axi_arsize),
+    .dma_axi_araddr         (tb_dma_axi_active ? tb_dma_addr        : dma_axi_araddr_eff),
+    .dma_axi_arsize         (tb_dma_axi_active ? 3'b010             : dma_axi_arsize_eff),
     .dma_axi_arprot         (tb_dma_axi_active ? 3'b000             : lsu_axi_arprot),
     .dma_axi_arlen          (tb_dma_axi_active ? '0                 : lsu_axi_arlen),
     .dma_axi_arburst        (tb_dma_axi_active ? 2'b01              : lsu_axi_arburst),
@@ -4127,8 +4180,8 @@ veer_wrapper rvtop_wrapper (
     .dma_axi_arvalid        (dma_axi_arvalid),
     .dma_axi_arready        (dma_axi_arready),
     .dma_axi_arid           ('0),
-    .dma_axi_araddr         (lsu_axi_araddr),
-    .dma_axi_arsize         (lsu_axi_arsize),
+    .dma_axi_araddr         (dma_axi_araddr_eff),
+    .dma_axi_arsize         (dma_axi_arsize_eff),
     .dma_axi_arprot         (lsu_axi_arprot),
     .dma_axi_arlen          (lsu_axi_arlen),
     .dma_axi_arburst        (lsu_axi_arburst),

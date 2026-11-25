@@ -303,7 +303,7 @@ vcs-build: ${TBFILES} ${BUILD_DIR}/defines.h $(TB_ICACHE_FAULT_INJ_STAMP)
 	  +incdir+${RV_ROOT}/design/include ${BUILD_DIR}/common_defines.vh \
 	  +incdir+$(BUILD_DIR)  +libext+.v $(defines) -CFLAGS "${CFLAGS}" \
 	  -cm_hier $(CM_HIER_FILE) $(VCS_COVERAGE) -timescale=$(TIMESCALE) \
-	  -f ${RV_ROOT}/testbench/flist ${TBFILES} ${TB_DPI_SRCS} -l vcs.log
+	  -f ${RV_ROOT}/testbench/flist -top $(TB_TOP) ${TBFILES} ${TB_DPI_SRCS} -l vcs.log
 	touch vcs-build
 
 irun-build: ${TBFILES} ${BUILD_DIR}/defines.h $(TB_ICACHE_FAULT_INJ_STAMP)

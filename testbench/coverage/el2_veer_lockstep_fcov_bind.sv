@@ -28,11 +28,38 @@ module el2_veer_lockstep_fcov_bind #(
   ) el2_ifu_icache_ecc_recovery_cov_inst (
       .*
     );
-  bind el2_lsu_dccm_ctl el2_lsu_dccm_wr_readback_cov_if #(
+`ifndef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
+  bind el2_veer_wrapper el2_lsu_dccm_wr_readback_cov_if #(
     .pt(pt)
   ) el2_lsu_dccm_wr_readback_cov_inst (
-      .*
+      .clk                             (veer.lsu.dccm_ctl.clk),
+      .rst_l                           (veer.lsu.dccm_ctl.rst_l),
+      .stbuf_reqvld_any                (veer.lsu.dccm_ctl.stbuf_reqvld_any),
+      .dma_mem_req                     (veer.dma_ctrl.dma_mem_req),
+      .dma_mem_addr_in_dccm            (veer.dma_ctrl.dma_mem_addr_in_dccm),
+      .dma_mem_write                   (veer.dma_ctrl.dma_mem_write),
+      .dma_mem_sz_word_or_dw           (veer.dma_ctrl.dma_mem_sz[1]),
+      .lsu_stbuf_commit_any            (veer.lsu.dccm_ctl.lsu_stbuf_commit_any),
+      .ld_single_ecc_error_r_ff        (veer.lsu.dccm_ctl.ld_single_ecc_error_r_ff),
+      .dccm_rd_data_lo                 (veer.lsu.dccm_ctl.dccm_rd_data_lo),
+      .dccm_rd_data_hi                 (veer.lsu.dccm_ctl.dccm_rd_data_hi),
+      .dccm_wr_rdbk_pend_ff            (veer.lsu.dccm_ctl.dccm_wr_rdbk_pend_ff),
+      .dccm_wr_readback_error          (veer.lsu.dccm_ctl.dccm_wr_readback_error),
+      .dec_tlu_dccm_wr_readback_disable(veer.lsu.dccm_ctl.dec_tlu_dccm_wr_readback_disable),
+      .dccm_wr_rdbk_fault_valid        (veer.lsu.dccm_ctl.dccm_wr_rdbk_fault_valid),
+      .dccm_wr_rdbk_fault_addr         (veer.lsu.dccm_ctl.dccm_wr_rdbk_fault_addr),
+      .dccm_wr_rdbk_fault_data         (veer.lsu.dccm_ctl.dccm_wr_rdbk_fault_data),
+`ifdef RV_DCCM_WR_READBACK
+      .dccm_wr_rdbk_issue              (veer.lsu.dccm_ctl.dccm_wr_rdbk_issue),
+      .dccm_wr_rdbk_resolve            (veer.lsu.dccm_ctl.dccm_wr_rdbk_resolve),
+      .dccm_wr_rdbk_active             (veer.lsu.dccm_ctl.dccm_wr_rdbk_active),
+      .dccm_wr_rdbk_active_hi          (veer.lsu.dccm_ctl.dccm_wr_rdbk_active_hi),
+      .dccm_wr_rdbk_expect             (veer.lsu.dccm_ctl.dccm_wr_rdbk_expect),
+      .dccm_wr_rdbk_fault_capture_en   (veer.lsu.dccm_ctl.dccm_wr_rdbk_fault_capture_en),
+`endif
+      .dccm_wr_rdbk_fault_clear        (veer.lsu.dccm_ctl.dccm_wr_rdbk_fault_clear)
     );
+`endif
   bind el2_dec_tlu_ctl el2_core_ecc_threshold_cov_if #(
     .pt(pt)
   ) el2_core_ecc_threshold_cov_inst (

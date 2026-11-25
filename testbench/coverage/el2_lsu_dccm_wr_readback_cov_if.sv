@@ -26,7 +26,10 @@ interface el2_lsu_dccm_wr_readback_cov_if
     input logic                           clk,
     input logic                           rst_l,
     input logic                           stbuf_reqvld_any,
-    input logic                           dma_dccm_wen,
+    input logic                           dma_mem_req,
+    input logic                           dma_mem_addr_in_dccm,
+    input logic                           dma_mem_write,
+    input logic                           dma_mem_sz_word_or_dw,
     input logic                           lsu_stbuf_commit_any,
     input logic                           ld_single_ecc_error_r_ff,
     input logic [pt.DCCM_FDATA_WIDTH-1:0] dccm_rd_data_lo,
@@ -143,8 +146,13 @@ interface el2_lsu_dccm_wr_readback_cov_if
                                   ~dccm_wr_rdbk_fault_clear & ~fault_capture_en;
 
   // Deferral conditions while a write-readback window is pending (Issues #566 and #572)
+  // Note: `dma_dccm_wen` in `el2_lsu` is gated by `dccm_ready` (`~(dccm_wr_rdbk_pend_ff & dma_mem_write)`),
+  // so track the ungated pending word/dword DMA DCCM write request from `el2_dma_ctrl`.
+  logic dma_dccm_wr_req;
+  assign dma_dccm_wr_req            = dma_mem_req & dma_mem_addr_in_dccm &
+                                      dma_mem_write & dma_mem_sz_word_or_dw;
   assign stbuf_drain_deferred       = stbuf_reqvld_any & dccm_wr_rdbk_pend_ff;
-  assign dma_write_deferred         = dma_dccm_wen & dccm_wr_rdbk_pend_ff;
+  assign dma_write_deferred         = dma_dccm_wr_req & dccm_wr_rdbk_pend_ff;
   assign rdbk_deferred_by_ecc_scrub = dccm_wr_rdbk_pend_ff & ld_single_ecc_error_r_ff;
 
   assign cov_sample_en = lsu_stbuf_commit_any | rdbk_resolve | rdbk_active |

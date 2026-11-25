@@ -14,7 +14,7 @@ This directory contains testbench-level functional coverage interfaces and bindi
 - **`el2_veer_lockstep_asymmetric_fault_cov_if.sv`**: Dedicated SystemVerilog coverage interface encapsulating the `el2_veer_lockstep_asymmetric_fault_cov` IEEE 1800 covergroup for DCLS Asymmetric Shadow Core Fault Divergence.
 - **`el2_ifu_icache_ecc_recovery_cov_if.sv`**: Dedicated SystemVerilog coverage interface encapsulating the `el2_ifu_icache_ecc_recovery_cov` and `el2_ifu_icache_core_check_cov` IEEE 1800 covergroups for ICache core-side ECC/parity fault recovery and bank check alignment.
 - **`el2_veer_lockstep_internal_state_tamper_cov_if.sv`**: Dedicated SystemVerilog coverage interface encapsulating the `el2_veer_lockstep_internal_state_tamper_cov` IEEE 1800 covergroup for DCLS Internal Core Architectural State Tamper (`a5`/`x15` GPR, `q0pcff` PC, and `mtvec_ff` CSR across lockstep delays `0..4` and warm-reset recovery).
-- **`el2_veer_lockstep_fcov_bind.sv`**: Testbench binding module (`el2_veer_lockstep_fcov_bind`) that binds `el2_veer_lockstep_delay_cov_if`, `el2_veer_lockstep_debug_mode_cov_if`, `el2_veer_lockstep_mubi_sweep_cov_if`, and `el2_veer_lockstep_regfile_read_cov_if` to `el2_veer_lockstep`, and binds `el2_veer_lockstep_address_xor_infection_cov_if` to `el2_veer_wrapper`, along with `el2_lsu_dccm_wr_readback_cov_if` to `el2_lsu_dccm_ctl`, `el2_core_ecc_threshold_cov_if` to `el2_dec_tlu_ctl`, `el2_veer_lockstep_asymmetric_fault_cov_if` to `el2_veer_wrapper`, `el2_ifu_icache_ecc_recovery_cov_if` to `el2_ifu_mem_ctl`, `el2_veer_lockstep_internal_state_tamper_cov_if` to `el2_veer_wrapper`.
+- **`el2_veer_lockstep_fcov_bind.sv`**: Testbench binding module (`el2_veer_lockstep_fcov_bind`) that binds `el2_veer_lockstep_delay_cov_if`, `el2_veer_lockstep_debug_mode_cov_if`, `el2_veer_lockstep_mubi_sweep_cov_if`, and `el2_veer_lockstep_regfile_read_cov_if` to `el2_veer_lockstep`, and binds `el2_veer_lockstep_address_xor_infection_cov_if` to `el2_veer_wrapper`, along with `el2_lsu_dccm_wr_readback_cov_if` to `el2_veer_wrapper`, `el2_core_ecc_threshold_cov_if` to `el2_dec_tlu_ctl`, `el2_veer_lockstep_asymmetric_fault_cov_if` to `el2_veer_wrapper`, `el2_ifu_icache_ecc_recovery_cov_if` to `el2_ifu_mem_ctl`, `el2_veer_lockstep_internal_state_tamper_cov_if` to `el2_veer_wrapper`.
 
 ## Coverage Architecture
 
@@ -133,7 +133,7 @@ Tracks divergence on the register file read ports between the `rst_l`-aligned de
 
 #### 3. `target_register_divergence_cp`
 Tracks which architectural register differed on the active divergence cycle:
-- `zero_x0`: Zero register `x0` (`ignore_bins` in coverage, while non-coverage-gated SVA assertions in `testbench/veer_wrapper.sv` verify `x0` read ports always return zero).
+- Zero register `x0` (`5'd0`) is omitted from coverage bins (non-coverage-gated SVA assertions in `testbench/veer_wrapper.sv` verify `x0` read ports always return zero).
 - `ra`: Return address `x1`.
 - `sp`: Stack pointer `x2`.
 - `s0_fp`, `s1`: Saved registers `x8` and `x9`.

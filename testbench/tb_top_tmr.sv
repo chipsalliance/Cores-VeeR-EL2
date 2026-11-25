@@ -12,6 +12,7 @@ import el2_tmr_pkg::*;
 // ============================================================================
 
 el2_mubi_t tmr_fatal;
+el2_mubi_t tmr_recovery_init;
 el2_mubi_t tmr_recovery_pending;
 el2_mubi_t tmr_recovery_fault;
 el2_mubi_t tmr_core_fault[3];
@@ -2572,6 +2573,7 @@ veer_wrapper rvtop_wrapper (
     .dmi_active             (),
 
     .tmr_fatal              (tmr_fatal),
+    .tmr_recovery_init      (tmr_recovery_init),
     .tmr_recovery_pending   (tmr_recovery_pending),
     .tmr_recovery_fault     (tmr_recovery_fault),
     .tmr_core_fault_0       (tmr_core_fault[0]),
@@ -3308,6 +3310,31 @@ task inject_fault(int fault_id, logic [8:0] fsm_state);
   endcase
 endtask
 
+task ext_tmr_trig();
+  integer delay;
+
+  forever begin
+    $display("[%0t] Deasserting manual TMR trigger", $time);
+    if (mubi_check_true(tmr_recovery_init))
+      tmr_recovery_init = el2_mubi_pkg::El2MuBiFalse;
+
+    @(posedge core_clk);
+
+    if (mubi_check_false(tmr_recovery_pending)) begin
+      delay = 10000 + $urandom() % 5000;
+      repeat (delay) @(posedge core_clk);
+
+      $display("[%0t] Asserting manual TMR trigger", $time);
+      tmr_recovery_init = el2_mubi_pkg::El2MuBiTrue;
+      while (mubi_check_false(tmr_recovery_pending)) @(posedge core_clk);
+
+      // Deassert external trigger during recovery sequence
+      delay = $urandom() % 200;
+      repeat (delay) @(posedge core_clk);
+    end
+  end
+endtask
+
 initial begin
   if ($test$plusargs("veer_upsets")) begin
     fork
@@ -3335,6 +3362,12 @@ initial begin
 
   if ($test$plusargs("expect_fatal")) begin
     expect_fatal = 1;
+  end
+
+  if ($test$plusargs("ext_tmr_trig")) begin
+    fork
+      ext_tmr_trig();
+    join_none
   end
 end
 

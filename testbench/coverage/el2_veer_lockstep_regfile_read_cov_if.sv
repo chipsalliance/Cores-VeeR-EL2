@@ -288,8 +288,6 @@ interface el2_veer_lockstep_regfile_read_cov_if
     // 3. Coverpoint target_register_divergence_cp:
     // Individual bins tracking which architectural register differed when read
     target_register_divergence_cp: coverpoint target_reg_div iff (reg_divergence_active) {
-      // Zero register x0 (hardwired to 0; verified by SVA assertion)
-      ignore_bins zero_x0    = {5'd0};
       // Return address ra (x1)
       bins        ra         = {5'd1};
       // Stack pointer sp (x2)

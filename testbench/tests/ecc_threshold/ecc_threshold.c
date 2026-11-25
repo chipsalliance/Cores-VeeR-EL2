@@ -336,6 +336,109 @@ int main(void) {
     // Clear ICache threshold & counter
     write_micect(0);
 
+    // =================================================================
+    // Phase 4: Threshold Exponent Boundary Sweep (`T` in {0, 1, 2, 4, 8, 16, 26})
+    // =================================================================
+    printf("\n[Phase 4] Sweeping threshold exponents {0,1,2,4,8,16,26} across DCCM, ICCM (fetch + DMA), and ICache...\n");
+    static const uint32_t kExps[7] = {0U, 1U, 2U, 4U, 8U, 16U, 26U};
+    int phase4_pass = 1;
+
+    tohost = INJECT_DCCM_SINGLE_BIT;
+    __asm__ volatile ("fence");
+    for (uint32_t k = 0U; k <= 7U; k++) {
+        dccm_test_data[k] = 0x5A5A0000U | k;
+        __asm__ volatile ("fence");
+    }
+    tohost = DISABLE_ERROR_INJECTION;
+    __asm__ volatile ("fence");
+
+    tohost = INJECT_ICCM_SINGLE_BIT;
+    __asm__ volatile ("fence");
+    *(volatile uint32_t *)(ICCM_SADDR + 0x1FCU) = 0xDEADBEEFU;
+    __asm__ volatile ("fence");
+    for (uint32_t idx = 0U; idx < 7U; idx++) {
+        *(volatile uint32_t *)(ICCM_SADDR + 0x200U + (idx * 64U)) = 0x00008067U; // `ret`
+        *(volatile uint32_t *)(ICCM_SADDR + 0x500U + (idx * 16U)) = 0xCAFE0000U | idx;
+    }
+    __asm__ volatile ("fence");
+    for (int slp = 0; slp < 16; slp++) {
+        __asm__ volatile ("nop");
+    }
+    tohost = DISABLE_ERROR_INJECTION;
+    __asm__ volatile ("fence\n\tfence.i");
+
+    for (uint32_t idx = 0U; idx < 7U; idx++) {
+        uint32_t exp = kExps[idx];
+        uint32_t thresh = 1U << exp;
+        uint32_t init_csr = (exp << 27) | (thresh - 1U);
+
+        // 4a. DCCM SBE (`mdccmect`)
+        trap_count = 0;
+        write_mdccmect(init_csr);
+        enable_mceie();
+        volatile uint32_t d_rd = dccm_test_data[idx + 1U];
+        (void)d_rd;
+        for (int slp = 0; slp < 12; slp++) {
+            __asm__ volatile ("nop");
+        }
+        disable_mceie();
+        if (((read_mdccmect() & 0x7FFFFFFU) != thresh) || (trap_count != 1)) {
+            phase4_pass = 0;
+        }
+        write_mdccmect(0U);
+
+        // 4b. ICCM Fetch SBE (`miccmect` via IFU)
+        trap_count = 0;
+        write_miccmect(init_csr);
+        enable_mceie();
+        ((void (*)(void))(ICCM_SADDR + 0x200U + (idx * 64U)))();
+        for (int slp = 0; slp < 12; slp++) {
+            __asm__ volatile ("nop");
+        }
+        disable_mceie();
+        if (((read_miccmect() & 0x7FFFFFFU) < thresh) || (trap_count != 1)) {
+            phase4_pass = 0;
+        }
+        write_miccmect(0U);
+
+        // 4c. ICCM DMA Slave Read SBE (`miccmect` via DMA)
+        trap_count = 0;
+        write_miccmect(init_csr);
+        enable_mceie();
+        uint32_t dma_rd = *(volatile uint32_t *)(ICCM_SADDR + 0x500U + (idx * 16U));
+        __asm__ volatile ("fence");
+        for (int slp = 0; slp < 12; slp++) {
+            __asm__ volatile ("nop");
+        }
+        disable_mceie();
+        if ((dma_rd != (0xCAFE0000U | idx)) || ((read_miccmect() & 0x7FFFFFFU) != thresh) || (trap_count != 1)) {
+            phase4_pass = 0;
+        }
+        write_miccmect(0U);
+
+        // 4d. ICache SBE (`micect`)
+        icache_target_func();
+        trap_count = 0;
+        write_micect(init_csr);
+        enable_mceie();
+        tohost = CMD_INJECT_ICACHE_SINGLE_BIT;
+        __asm__ volatile ("fence");
+        icache_target_func();
+        for (int slp = 0; slp < 12; slp++) {
+            __asm__ volatile ("nop");
+        }
+        disable_mceie();
+        if (((read_micect() & 0x7FFFFFFU) < thresh) || (trap_count != 1)) {
+            phase4_pass = 0;
+        }
+        write_micect(0U);
+    }
+
+    if (!phase4_pass) {
+        printf("FAIL: Threshold exponent sweep failed!\n");
+        pass = 0;
+    }
+
     printf("\n=================================================================\n");
     if (pass) {
         printf(" Multi-Memory RAS ECC Threshold Test SUCCEEDED (All 3 Memories Passed)\n");

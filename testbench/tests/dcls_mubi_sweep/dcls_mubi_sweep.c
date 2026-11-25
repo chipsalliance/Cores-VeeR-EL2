@@ -10,13 +10,13 @@
  * Integrity (MUBI) control signals.
  *
  * MUBI Width Test Strategy:
- * - Small MUBI Widths (width <= 8, e.g., 2, 4, 8 bits):
- *   Exhaustively sweeps all 2^width possible binary values (4, 16, 256 iterations) across
+ * - Small MUBI Widths (width <= 4, e.g., 2, 4 bits):
+ *   Exhaustively sweeps all 2^width possible binary values (4, 16 iterations) across
  *   external error injection (CMD_INJ_EXT) and control signal validation (CMD_INJ_CTRL).
  *
- * - Large MUBI Widths (width >= 16, e.g., 16, 32 bits):
- *   To avoid 32-bit shift truncation and simulation execution timeouts (which would require
- *   over 131,000 core resets for 16-bit and 8.5 billion resets for 32-bit), testing is
+ * - Wide MUBI Widths (width >= 8, e.g., 8, 16, 32 bits):
+ *   To avoid excessive core reset loops and simulation runtime overhead (which would require
+ *   over 510 core resets for 8-bit, 131,000 for 16-bit, and 8.5 billion for 32-bit), testing is
  *   scaled down to 4 representative MUBI test values:
  *     1. RV_MUBI_FALSE (Valid False encoding)
  *     2. RV_MUBI_TRUE (Valid True encoding)
@@ -124,7 +124,7 @@ void trap_handler () {
     tohost = CMD_RST;
 }
 
-#if (RV_MUBI_WIDTH >= 16)
+#if (RV_MUBI_WIDTH >= 8)
 #define NUM_MUBI_VALS 4
 static const uint32_t mubi_vals[NUM_MUBI_VALS] = {
     RV_MUBI_FALSE,

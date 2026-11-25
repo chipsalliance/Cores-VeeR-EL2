@@ -55,7 +55,15 @@ jobs:
         test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
         coverage: ["all"]
         priv: ["0", "1"]
+        ecc: ["1"]
         tb_extra_args: ["+test_halt"]  # hello_world_iccm will also have +test_lsu_clk_ratio
+        include:
+          - bus: "axi"
+            test: "icache_ecc"
+            coverage: "all"
+            priv: "0"
+            ecc: "0"
+            tb_extra_args: "+test_halt"
         exclude:
           # These tests require user mode
           - priv: "0"
@@ -99,12 +107,13 @@ jobs:
           echo "PYTHONUNBUFFERED=$PYTHONUNBUFFERED" >> $GITHUB_ENV
           TEST_PATH=$RV_ROOT/test_results
           echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
-          echo "FULL_NAME=${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}-waypack${WAYPACK}-num-ways${NUM_WAYS}" >> $GITHUB_ENV
+          echo "FULL_NAME=${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}-waypack${WAYPACK}-num-ways${NUM_WAYS}${{ matrix.ecc == '0' && '-ecc0' || '' }}" >> $GITHUB_ENV
 
       - name: Run tests
         run: |
           export RV_ROOT=`pwd`
           export TB_EXTRA_ARGS="${{ matrix.tb_extra_args }}"
+          export ECC="${{ matrix.ecc }}"
           # Use hello_world_iccm for testing '+test_lsu_clk_ratio'
           if [ ${{ matrix.test }} = hello_world_iccm ]; then
               export TB_EXTRA_ARGS="$TB_EXTRA_ARGS +test_lsu_clk_ratio"

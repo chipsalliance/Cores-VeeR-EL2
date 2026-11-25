@@ -28,6 +28,8 @@ volatile uint32_t *mailbox = (uint32_t *)STDOUT_ADDR;
 
 // Mailbox Command Protocols
 #define CMD_INJECT_ICACHE_SINGLE_BIT 0x89
+#define CMD_INJECT_ICACHE_MULTIBIT   0x8B
+#define CMD_INJECT_ICACHE_TAG_ERR    0x8D
 #define CMD_TEST_PASSED              0xFF
 #define CMD_TEST_FAILED              0x01
 
@@ -96,6 +98,40 @@ int main(void) {
         return 1;
     }
     printf("[Phase 2] Post-fault execution continuation (counter = 3) verified successfully!\n");
+
+    // Phase 3: Inject single-bit ICache tag fault (0x8D) & verify micect CSR (0x7F0) increment
+    printf("[Phase 3] Triggering single-bit ICache tag fault via mailbox (0x8D)...\n");
+    target_inst();
+    count_before = read_csr(0x7F0);
+    *mailbox = CMD_INJECT_ICACHE_TAG_ERR;
+    __asm__ volatile ("fence");
+    target_inst();
+    count_after = read_csr(0x7F0);
+
+    if ((count_after != count_before + 1) || (counter != 5)) {
+        printf("FAIL: Phase 3 tag fault recovery failed (micect: %u -> %u, counter = %u)!\n",
+               count_before, count_after, counter);
+        *mailbox = CMD_TEST_FAILED;
+        return 1;
+    }
+    printf("[Phase 3] Tag fault recovery & continuation (counter = 5) verified successfully!\n");
+
+    // Phase 4: Inject multi-bit ICache data fault (0x8B) & verify micect CSR (0x7F0) increment
+    printf("[Phase 4] Triggering multi-bit ICache data fault via mailbox (0x8B)...\n");
+    target_inst();
+    count_before = read_csr(0x7F0);
+    *mailbox = CMD_INJECT_ICACHE_MULTIBIT;
+    __asm__ volatile ("fence");
+    target_inst();
+    count_after = read_csr(0x7F0);
+
+    if ((count_after != count_before + 1) || (counter != 7)) {
+        printf("FAIL: Phase 4 multi-bit fault recovery failed (micect: %u -> %u, counter = %u)!\n",
+               count_before, count_after, counter);
+        *mailbox = CMD_TEST_FAILED;
+        return 1;
+    }
+    printf("[Phase 4] Multi-bit fault recovery & continuation (counter = 7) verified successfully!\n");
 
     // Finish test cleanly with TEST_PASSED
     printf("All ICache ECC/Parity fault recovery test phases PASSED!\n");

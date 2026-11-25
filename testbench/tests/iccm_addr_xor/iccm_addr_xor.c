@@ -38,6 +38,9 @@ volatile char *stdout_reg = (char *)STDOUT_ADDR;
 #define INJECT_ICCM_ACCESS_FAULT 0xE7
 #define DISABLE_ICCM_FAULT       0xE8
 #define DISABLE_DCCM_FAULT       0xEC
+#define ICCM_DMA_32B_RD_EVEN     0xED
+#define ICCM_DMA_32B_RD_ODD      0xEE
+#define ICCM_DMA_32B_RD_OFF      0xEF
 
 #define ICCM_BASE 0xEE000000
 
@@ -116,6 +119,72 @@ void copy_code_to_iccm_dest(uint32_t dest_addr) {
     __asm__ volatile ("fence.i");
 }
 
+// Exercise 64-bit dword, 32-bit even-word, and 32-bit odd-word ICCM DMA slave reads (Issue #550)
+static int verify_iccm_dma_reads_with_xor(void) {
+    volatile uint32_t *iccm_even     = (volatile uint32_t *)(ICCM_BASE + 0x080U);
+    volatile uint32_t *iccm_odd      = (volatile uint32_t *)(ICCM_BASE + 0x094U);
+    volatile uint32_t *iccm_dword_lo = (volatile uint32_t *)(ICCM_BASE + 0x0A0U);
+    volatile uint32_t *iccm_dword_hi = (volatile uint32_t *)(ICCM_BASE + 0x0A4U);
+
+    printf("\n[Phase 1a] Testing ICCM DMA slave reads (32b even/odd & 64b dword) with Address-XOR...\n");
+
+    *iccm_even     = 0xCAFE1234U;
+    *iccm_odd      = 0xBEEF5678U;
+    *iccm_dword_lo = 0x13579BDFU;
+    *iccm_dword_hi = 0x2468ACE0U;
+    __asm__ volatile ("fence");
+    for (int slp = 0; slp < 32; slp++) {
+        __asm__ volatile ("nop");
+    }
+
+    uint32_t miccmect_before = read_csr_miccmect();
+
+    // 1. 64-bit dword DMA read (`sz=3'b011`)
+    uint32_t rd_dword_lo = *iccm_dword_lo;
+    if (rd_dword_lo != 0x13579BDFU) {
+        printf("FAIL [Phase 1a]: 64b dword DMA read mismatch: got 0x%08x\n", rd_dword_lo);
+        return 1;
+    }
+
+    // 2. 32-bit even-word DMA read (`addr[2]=0, sz=3'b010`)
+    putchar(ICCM_DMA_32B_RD_EVEN);
+    __asm__ volatile ("fence");
+    for (int slp = 0; slp < 16; slp++) {
+        __asm__ volatile ("nop");
+    }
+    uint32_t rd_even = *iccm_even;
+    if (rd_even != 0xCAFE1234U) {
+        putchar(ICCM_DMA_32B_RD_OFF);
+        printf("FAIL [Phase 1a]: 32b even DMA read mismatch: got 0x%08x\n", rd_even);
+        return 1;
+    }
+
+    // 3. 32-bit odd-word DMA read (`addr[2]=1, sz=3'b010`)
+    putchar(ICCM_DMA_32B_RD_ODD);
+    __asm__ volatile ("fence");
+    for (int slp = 0; slp < 16; slp++) {
+        __asm__ volatile ("nop");
+    }
+    uint32_t rd_odd = *iccm_odd;
+    __asm__ volatile ("fence");
+    putchar(ICCM_DMA_32B_RD_OFF);
+    __asm__ volatile ("fence");
+    if (rd_odd != 0xBEEF5678U) {
+        printf("FAIL [Phase 1a]: 32b odd DMA read mismatch: got 0x%08x\n", rd_odd);
+        return 1;
+    }
+
+    uint32_t miccmect_after = read_csr_miccmect();
+    if (miccmect_after != miccmect_before) {
+        printf("FAIL [Phase 1a]: Unexpected ICCM SBE count change (%u -> %u)\n",
+               miccmect_before, miccmect_after);
+        return 1;
+    }
+
+    printf("PASS [Phase 1a]: Verified clean 32b even/odd & 64b dword ICCM DMA reads with Address-XOR.\n");
+    return 0;
+}
+
 int main(void) {
     boot_phase++;
 
@@ -149,6 +218,14 @@ int main(void) {
             return 1;
         }
         printf("PASS [Phase 1]: Clean ICCM execution with Address-XOR successful (no ECC errors).\n");
+
+        // -------------------------------------------------------------
+        // Phase 1a: ICCM DMA Slave Read Word-Enable & De-XOR Check
+        // -------------------------------------------------------------
+        if (verify_iccm_dma_reads_with_xor() != 0) {
+            putchar(TEST_FAILED);
+            return 1;
+        }
 
         // -------------------------------------------------------------
         // Phase 1b: ICCM Read Address Fault Injection (0xE5)

@@ -2893,6 +2893,43 @@ always @(negedge core_clk) begin
   end
 end
 
+always @(negedge core_clk) begin
+  if (mailbox_write && mailbox_data[7:0] == 8'hB2) begin
+    $display("[%0t] Waiting for recovery pending to deassert",$time);
+    wait (tmr_recovery_pending == el2_mubi_pkg::El2MuBiFalse);
+    $display("[%0t] Initiate manual recovery sequence",$time);
+    tmr_recovery_init <= el2_mubi_pkg::El2MuBiTrue;
+    wait (`TMR_COMPLEX.tmr_fault_clr == el2_mubi_pkg::El2MuBiTrue);
+    $display("[%0t] Disable manual recovery sequence",$time);
+    tmr_recovery_init <= el2_mubi_pkg::El2MuBiFalse;
+  end
+end
+
+// TMR Recovery Count register
+localparam bit [31:0] TMR_CNT_ADDR= 32'hD058_0100;
+
+logic [31:0] tmr_cnt_reg;
+logic        tmr_recovery_pending_q;
+
+initial begin
+  tmr_cnt_reg = '0;
+  tmr_recovery_pending_q = '0;
+end
+
+always @(posedge core_clk) begin
+  tmr_recovery_pending_q <= tmr_recovery_pending;
+
+  if (tmr_recovery_pending_q & ~tmr_recovery_pending)
+    tmr_cnt_reg <= tmr_cnt_reg + 1;
+end
+
+always @(posedge core_clk) begin
+    lmem.mem[TMR_CNT_ADDR + 0] = tmr_cnt_reg[ 7: 0];
+    lmem.mem[TMR_CNT_ADDR + 1] = tmr_cnt_reg[15: 8];
+    lmem.mem[TMR_CNT_ADDR + 2] = tmr_cnt_reg[23:16];
+    lmem.mem[TMR_CNT_ADDR + 3] = tmr_cnt_reg[31:24];
+end
+
 // End of test monitor
 int expect_fatal, got_fatal;
 std::process veer_upset_thread, tmr_upset_thread;

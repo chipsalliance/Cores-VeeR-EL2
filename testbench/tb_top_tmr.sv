@@ -35,6 +35,9 @@ logic                       debug_brkpt_status;
 el2_mem_if el2_mem_export ();
 
 `define VEER rvtop_wrapper.rvtop.tmr_complex.cores[0].veer
+`define VEER0 rvtop_wrapper.rvtop.tmr_complex.cores[0].veer
+`define VEER1 rvtop_wrapper.rvtop.tmr_complex.cores[1].veer
+`define VEER2 rvtop_wrapper.rvtop.tmr_complex.cores[2].veer
 `define DEC  `VEER.dec
 
 `define TMR_COMPLEX rvtop_wrapper.rvtop.tmr_complex
@@ -2895,13 +2898,23 @@ end
 
 always @(negedge core_clk) begin
   if (mailbox_write && mailbox_data[7:0] == 8'hB2) begin
-    $display("[%0t] Waiting for recovery pending to deassert",$time);
+    $display("[%0t] Waiting for recovery pending to deassert", $time);
     wait (tmr_recovery_pending == el2_mubi_pkg::El2MuBiFalse);
-    $display("[%0t] Initiate manual recovery sequence",$time);
+    $display("[%0t] Initiate manual recovery sequence", $time);
     tmr_recovery_init <= el2_mubi_pkg::El2MuBiTrue;
-    wait (`TMR_COMPLEX.tmr_fault_clr == el2_mubi_pkg::El2MuBiTrue);
-    $display("[%0t] Disable manual recovery sequence",$time);
+    wait ((`TMR_COMPLEX.tmr_fault_clr == el2_mubi_pkg::El2MuBiTrue) || (tmr_recovery_fault == el2_mubi_pkg::El2MuBiTrue));
+    $display("[%0t] Disable manual recovery sequence", $time);
     tmr_recovery_init <= el2_mubi_pkg::El2MuBiFalse;
+  end
+end
+
+for (genvar i = 1; i < 32; i++) begin
+  always @(negedge core_clk) begin
+    if (mailbox_write && mailbox_data[7:0] == 8'hB3 && mailbox_data[15:8] == i) begin
+      `VEER0.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = 'hDEADBEEF;
+      `VEER1.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = 'hBAADF00D;
+      `VEER2.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = 'hFEEDFACE;
+    end
   end
 end
 
@@ -3104,10 +3117,6 @@ end
 // Randomly injects upsets to core GPRs. To enable run simulation with
 // "+upsets" plusarg. Upset intervals are counted in clock cycles.
 
-`define TMR rvtop_wrapper.rvtop.tmr_complex
-`define VEER0 `TMR.cores[0].veer
-`define VEER1 `TMR.cores[1].veer
-`define VEER2 `TMR.cores[2].veer
 
 task veer_upsetter();
 

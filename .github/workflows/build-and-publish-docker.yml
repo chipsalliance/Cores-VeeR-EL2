@@ -1,0 +1,75 @@
+name: Validate and publish VeeR EL2 Docker image
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Publish the image after the smoke tests on upstream main.
+        type: boolean
+        required: true
+
+jobs:
+  build-image:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Log in to GHCR
+        id: registry
+        if: inputs.publish && github.repository == 'chipsalliance/Cores-VeeR-EL2' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check publication tag
+        id: publication
+        if: inputs.publish && github.repository == 'chipsalliance/Cores-VeeR-EL2'
+        run: |
+          date_tag=$(date -u +'%Y%m%d')
+          image="ghcr.io/chipsalliance/cores-veer-el2:${date_tag}"
+          if docker manifest inspect "$image" > manifest-check.log 2>&1; then
+            echo "::warning::Image $image already exists. Publishing another image today overwrites the tag; pin images by digest."
+          elif ! grep -F -e 'manifest unknown' -e 'no such manifest' manifest-check.log; then
+            cat manifest-check.log >&2
+            # GHCR denies access to a missing or private package. The push reports real access errors.
+            if ! grep -Fq denied manifest-check.log; then
+              exit 1
+            fi
+            echo "::warning::Could not check whether $image exists."
+          fi
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: .github/scripts/Dockerfile
+          load: true
+          tags: veer-el2:smoke-test
+
+      - name: Run the Docker smoke tests
+        run: |
+          docker run --rm --pull never --network none \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/veer" \
+            --env RV_ROOT=/veer --workdir /tmp veer-el2:smoke-test \
+            bash /veer/.github/scripts/docker-smoke-test.sh
+
+      - name: Publish the tested image
+        if: steps.registry.outcome == 'success'
+        env:
+          IMAGE: ${{ steps.publication.outputs.image }}
+        run: |
+          docker tag veer-el2:smoke-test "$IMAGE"
+          docker push "$IMAGE"
+          docker buildx imagetools create --tag "${IMAGE%:*}:latest" "$IMAGE"
+          digest=$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')
+          echo "Published \`$IMAGE@$digest\` and \`latest\`" >> "$GITHUB_STEP_SUMMARY"

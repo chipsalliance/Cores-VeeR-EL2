@@ -55,7 +55,7 @@ jobs:
         test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
         coverage: ["all"]
         priv: ["0", "1"]
-        tb_extra_args: ["--test-halt"]  # hello_world_iccm will also have --test-lsu-clk-ratio
+        tb_extra_args: ["+test_halt"]  # hello_world_iccm will also have +test_lsu_clk_ratio
         exclude:
           # These tests require user mode
           - priv: "0"
@@ -105,9 +105,9 @@ jobs:
         run: |
           export RV_ROOT=`pwd`
           export TB_EXTRA_ARGS="${{ matrix.tb_extra_args }}"
-          # Use hello_world_iccm for testing '--test-lsu-clk-ratio'
+          # Use hello_world_iccm for testing '+test_lsu_clk_ratio'
           if [ ${{ matrix.test }} = hello_world_iccm ]; then
-              export TB_EXTRA_ARGS="$TB_EXTRA_ARGS --test-lsu-clk-ratio"
+              export TB_EXTRA_ARGS="$TB_EXTRA_ARGS +test_lsu_clk_ratio"
           fi
           .github/scripts/run_regression_test.sh $TEST_PATH ${{ matrix.bus }} ${{ matrix.test}} ${{ matrix.coverage }} ${{ matrix.priv }} $WAYPACK verilator $NUM_WAYS
 

@@ -16,6 +16,7 @@
 
 // connects LSU master (AHB) to external AXI slave and DMA slave (AHB)
 module ahb_lsu_dma_bridge
+    import el2_pkg::*;
 #(
   TAG = 1,
   `include "el2_param.vh"

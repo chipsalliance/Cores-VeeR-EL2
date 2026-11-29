@@ -16,7 +16,11 @@
 // Implementation derived from https://github.com/lowRISC/opentitan/blob/891c6079b2f19650f2bb6d248c28ea4cfbd746d2/hw/ip/prim/rtl/prim_mubi_pkg.sv#L31
 
 `include "common_defines.vh"
+// Only needed when el2_assert.sv was not compiled before this file (Bazel).
+// Other flows compile it first and may not have design/lib on the include path.
+`ifndef ASSERT_STATIC_IN_PACKAGE
 `include "el2_assert.sv"
+`endif
 
 package el2_mubi_pkg;
 

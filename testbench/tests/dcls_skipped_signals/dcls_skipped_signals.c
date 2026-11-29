@@ -419,7 +419,7 @@ int main(void) {
   // `fence.i` prior to each fault injection.
   write_csr(CSR_MRAC, 0x08010000UL);
 
-  // If the simulator ran with `--test-halt` (`tools/Makefile` default), initial
+  // If the simulator ran with `+test_halt` (`tools/Makefile` default), initial
   // boot exercised `mpc_debug_halt_req`, latching `dbg_detected = MuBiTrue` in
   // `el2_veer_lockstep` until `rst_l` asserts. Issue one clean warm reset
   // (`CMD_RST`) before starting the sweep so DCLS detection is active from ID 0.

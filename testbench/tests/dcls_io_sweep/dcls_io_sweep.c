@@ -915,7 +915,7 @@ static void inject_and_wait(uint32_t old_boot_count, uint32_t stim_raw) {
 static void (*volatile inject_and_wait_fn)(uint32_t, uint32_t) = inject_and_wait;
 
 int main(void) {
-  // If the simulator ran with `--test-halt` (`tools/Makefile` default), initial
+  // If the simulator ran with `+test_halt` (`tools/Makefile` default), initial
   // boot exercised `mpc_debug_halt_req`, latching `dbg_detected = MuBiTrue` in
   // `el2_veer_lockstep` until `rst_l` asserts. Issue one clean combined core +
   // debug reset (`CMD_DBG_RST`) before starting the sweep so DCLS detection is

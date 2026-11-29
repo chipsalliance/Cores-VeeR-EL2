@@ -60,14 +60,14 @@ use_repo(
     "org_theopenroadproject_asap7sc7p5t_28",
 )
 
-bazel_dep(name = "rules_hdl", version = "0.0.5")
+bazel_dep(name = "rules_hdl", version = "0.0.7")
 bazel_dep(name = "openroad", version = "0.0.0", repo_name = "org_theopenroadproject")
 bazel_dep(name = "rules_7zip", version = "0.0.1")
 
 git_override(
     module_name = "rules_hdl",
     # the develop branch
-    commit = "d33106da85bb08dd8b4e466a4c30009c44a8007f",
+    commit = "c8aa400cb7f6ccb202cc3d122c0c5e06621f5bef",
     remote = "https://github.com/antmicro/bazel_rules_hdl.git",
 )
 

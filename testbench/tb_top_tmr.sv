@@ -1325,6 +1325,34 @@ axi_slv # (
 `endif // RV_BUILD_AXI4
 
 // ------------------------------------------------------------------
+// ECC error injection (same mailbox commands as tb_top.sv: 0xe0-0xe4)
+// ------------------------------------------------------------------
+tb_top_pkg::veer_sram_error_injection_mode_t error_injection_mode = '0;
+
+always @(negedge core_clk) begin
+  if (mailbox_write && (mailbox_data[7:0] == 8'he0)) begin
+    $display("[%0t] Injecting single bit ICCM error", $time);
+    error_injection_mode.iccm_single_bit_error <= 1'b1;
+  end
+  else if (mailbox_write && (mailbox_data[7:0] == 8'he1)) begin
+    $display("[%0t] Injecting double bit ICCM error", $time);
+    error_injection_mode.iccm_double_bit_error <= 1'b1;
+  end
+  else if (mailbox_write && (mailbox_data[7:0] == 8'he2)) begin
+    $display("[%0t] Injecting single bit DCCM error", $time);
+    error_injection_mode.dccm_single_bit_error <= 1'b1;
+  end
+  else if (mailbox_write && (mailbox_data[7:0] == 8'he3)) begin
+    $display("[%0t] Injecting double bit DCCM error", $time);
+    error_injection_mode.dccm_double_bit_error <= 1'b1;
+  end
+  else if (mailbox_write && (mailbox_data[7:0] == 8'he4)) begin
+    $display("[%0t] Disable ECC error injection", $time);
+    error_injection_mode <= '0;
+  end
+end
+
+// ------------------------------------------------------------------
 // DCCM
 // ------------------------------------------------------------------
 if (pt.DCCM_ENABLE == 1) begin: Gen_dccm_enable
@@ -1343,9 +1371,21 @@ if (pt.DCCM_ENABLE == 1) begin: Gen_dccm_enable
     // 8 Banks, 16KB each (2048 x 72)
     logic [pt.DCCM_NUM_BANKS-1:0][pt.DCCM_FDATA_WIDTH-1:0] dccm_wr_fdata_bank;
     logic [pt.DCCM_NUM_BANKS-1:0][pt.DCCM_FDATA_WIDTH-1:0] dccm_bank_fdout;
+    logic [pt.DCCM_NUM_BANKS-1:0][pt.DCCM_FDATA_WIDTH-1:0] dccm_wdata_bitflip;
+    int ii;
+
+    always_ff @(el2_mem_export.clk) begin : inject_dccm_ecc_error
+        if (~error_injection_mode.dccm_single_bit_error && ~error_injection_mode.dccm_double_bit_error) begin
+            dccm_wdata_bitflip <= '{default:0};
+        end else if (el2_mem_export.dccm_clken & el2_mem_export.dccm_wren_bank) begin
+            for (ii=0; ii<pt.DCCM_NUM_BANKS; ii++) begin: dccm_bitflip_injection_loop
+                dccm_wdata_bitflip[ii] <= get_bitflip_mask(error_injection_mode.dccm_double_bit_error);
+            end
+        end
+    end
 
     for (genvar i=0; i<pt.DCCM_NUM_BANKS; i++) begin: dccm_loop
-        assign dccm_wr_fdata_bank[i][pt.DCCM_FDATA_WIDTH-1:0] = {el2_mem_export.dccm_wr_ecc_bank[i], el2_mem_export.dccm_wr_data_bank[i]};
+        assign dccm_wr_fdata_bank[i][pt.DCCM_FDATA_WIDTH-1:0] = {el2_mem_export.dccm_wr_ecc_bank[i], el2_mem_export.dccm_wr_data_bank[i]} ^ dccm_wdata_bitflip[i];
         assign el2_mem_export.dccm_bank_dout[i] = dccm_bank_fdout[i][31:0];
         assign el2_mem_export.dccm_bank_ecc[i]  = dccm_bank_fdout[i][38:32];
 
@@ -1508,9 +1548,21 @@ end :Gen_dccm_enable
 if (pt.ICCM_ENABLE) begin : Gen_iccm_enable
   logic [pt.ICCM_NUM_BANKS-1:0][38:0] iccm_bank_wr_fdata;
   logic [pt.ICCM_NUM_BANKS-1:0][38:0] iccm_bank_fdout;
+  logic [pt.ICCM_NUM_BANKS-1:0][38:0] iccm_wdata_bitflip;
+  int jj;
+
+  always_ff @(el2_mem_export.clk) begin : inject_iccm_ecc_error
+      if (~error_injection_mode.iccm_single_bit_error && ~error_injection_mode.iccm_double_bit_error) begin
+          iccm_wdata_bitflip <= '{default:0};
+      end else if (el2_mem_export.iccm_clken & el2_mem_export.iccm_wren_bank) begin
+          for (jj=0; jj<pt.ICCM_NUM_BANKS; jj++) begin: iccm_bitflip_injection_loop
+              iccm_wdata_bitflip[jj] <= get_bitflip_mask(error_injection_mode.iccm_double_bit_error);
+          end
+      end
+  end
 
     for (genvar i=0; i<pt.ICCM_NUM_BANKS; i++) begin: iccm_loop
-        assign iccm_bank_wr_fdata[i][32+pt.ICCM_ECC_WIDTH-1:0] = {el2_mem_export.iccm_bank_wr_ecc[i], el2_mem_export.iccm_bank_wr_data[i]};
+        assign iccm_bank_wr_fdata[i][32+pt.ICCM_ECC_WIDTH-1:0] = {el2_mem_export.iccm_bank_wr_ecc[i], el2_mem_export.iccm_bank_wr_data[i]} ^ iccm_wdata_bitflip[i];
         assign el2_mem_export.iccm_bank_dout[i] = iccm_bank_fdout[i][31:0];
         assign el2_mem_export.iccm_bank_ecc[i]  = iccm_bank_fdout[i][32+pt.ICCM_ECC_WIDTH-1:32];
 

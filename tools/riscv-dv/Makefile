@@ -45,21 +45,24 @@ else ifneq ("$(COVERAGE)", "")
 endif
 
 VERILATOR       = verilator
-VERILATOR_CFLAGS= "-std=c++14"
+VERILATOR_CFLAGS= "-std=c++14 -I$(RV_ROOT)/testbench/jtagdpi -I$(RV_ROOT)/testbench/tcp_server"
 VERILATOR_INC   = -I$(WORK_DIR) -I$(RV_ROOT)/testbench
-VERILATOR_EXE   = $(RV_ROOT)/testbench/test_tb_top.cpp
+# tb_top drives its own clock/reset and reads plusargs, so Verilator
+# generates main() (--main); only the DPI C sources are added.
+VERILATOR_EXE   = $(RV_ROOT)/testbench/jtagdpi/jtagdpi.c $(RV_ROOT)/testbench/tcp_server/tcp_server.c
 # Set `TB_SILENT_FAIL` as generated instruction sequences may cause TB errors
 # Errors are to be reported when execution flows discrepancy is encountered
 VERILATOR_EXTRA_DEFS = +define+TB_SILENT_FAIL
 
+# el2_def.sv (el2_pkg) must come before tb_top.sv, which imports it.
 HDL_FILES = $(WORK_DIR)/common_defines.vh \
+            $(RV_ROOT)/design/include/el2_def.sv \
             $(WORK_DIR)/el2_pdef.vh \
             $(RV_ROOT)/testbench/tb_top_if.sv \
             $(RV_ROOT)/testbench/tb_top_pkg.sv \
             $(RV_ROOT)/testbench/tb_top.sv \
             $(RV_ROOT)/testbench/ahb_sif.sv \
-            $(RV_ROOT)/testbench/axi_sif.sv \
-            $(RV_ROOT)/design/include/el2_def.sv
+            $(RV_ROOT)/testbench/axi_sif.sv
 
 # Determine verilator version if possible. Set the flag accordingly. Since
 # version v5.006 -Wno-IMPLICIT was renamed to -Wno-IMPLICITSTATIC
@@ -126,7 +129,7 @@ $(WORK_DIR)/defines.h: | $(WORK_DIR)
 $(WORK_DIR)/verilator/Vtb_top.mk: $(WORK_DIR)/defines.h
 	$(VERILATOR) --cc -CFLAGS $(VERILATOR_CFLAGS) $(VERILATOR_INC) $(VERILATOR_EXTRA_DEFS)\
         $(HDL_FILES) -f $(RV_ROOT)/testbench/flist --top-module tb_top \
-		-exe $(VERILATOR_EXE) -Wno-WIDTH -Wno-UNOPTFLAT $(VERILATOR_NOIMPLICIT) --autoflush \
+		--main -exe $(VERILATOR_EXE) -Wno-WIDTH -Wno-UNOPTFLAT $(VERILATOR_NOIMPLICIT) --autoflush \
 		--timing $(VERILATOR_COVERAGE) -fno-table -Wno-LATCH\
 		-Mdir $(WORK_DIR)/verilator
 
@@ -175,7 +178,7 @@ $(SIM_DIR)/%.log: $(TEST_DIR)/asm_test/%.hex $(TEST_DIR)/asm_test/%.sym $(WORK_D
 	mkdir -p $(basename $@)
 	cp $< $(basename $@)/program.hex
 	cp $(basename $<).sym $(basename $@)/program.sym
-	cd $(basename $@) && $(abspath $(WORK_DIR)/verilator/Vtb_top) --symbols program.sym --mailbox-sym tohost
+	cd $(basename $@) && $(abspath $(WORK_DIR)/verilator/Vtb_top) +symbols=program.sym +mailbox_sym=tohost
 	mv $(basename $@)/exec.log $@
 
 # Log conversion rules

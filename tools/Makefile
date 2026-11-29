@@ -27,7 +27,7 @@ TEST_CFLAGS = -g -gdwarf -O3 -funroll-all-loops
 ABI = -mabi=ilp32
 LD_ABI = $(ABI) -march=rv32imac
 
-TB_EXTRA_ARGS ?= --test-halt
+TB_EXTRA_ARGS ?= +test_halt
 
 DUMP_NAME ?= sim
 # can be fst, vcd or saif

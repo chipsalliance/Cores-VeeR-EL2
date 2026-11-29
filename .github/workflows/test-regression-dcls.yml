@@ -126,13 +126,13 @@ jobs:
             test: "perf_counters"
           # end tests which require user mode
         include:
-          # Use hello_world_iccm for testing '--test-lsu-clk-ratio'
+          # Use hello_world_iccm for testing '+test_lsu_clk_ratio'
           - test: "hello_world_iccm"
             bus: "axi"
             coverage: "all"
             priv: "0"
             delay: "2"
-            tb_extra_args: "--test-lsu-clk-ratio"
+            tb_extra_args: "+test_lsu_clk_ratio"
     env:
       DEBIAN_FRONTEND: "noninteractive"
       CCACHE_DIR: "/opt/regression/.cache/"

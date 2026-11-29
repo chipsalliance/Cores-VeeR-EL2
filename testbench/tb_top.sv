@@ -15,10 +15,8 @@
 // limitations under the License.
 //
 
-`include "el2_pdef.vh"
-
 module tb_top
-    import tb_top_pkg::*;
+    import tb_top_pkg::*, el2_pkg::*;
 #(
     parameter int MAX_CYCLES = 2_000_000,
     // HALF_PERIOD is passed at compile time in picoseconds.
@@ -3661,8 +3659,8 @@ module tb_top
             end
             $fclose(symbols_file);
         end
-        // Same precedence as the C++ TB: symbols < --mem-signature <
-        // --mailbox-addr < --mailbox-sym
+        // Same precedence as the old C++ TB: +symbols < +mem_signature_* <
+        // +mailbox_addr < +mailbox_sym
         scan_result = $value$plusargs("mem_signature_begin=%h", mem_signature_begin);
         scan_result = $value$plusargs("mem_signature_end=%h", mem_signature_end);
         scan_result = $value$plusargs("mailbox_addr=%h", mem_mailbox);

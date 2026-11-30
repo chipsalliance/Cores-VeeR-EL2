@@ -374,6 +374,9 @@ module el2_dec_wrapper
   logic        recovery_pause_state_rddata;
   logic [31:0] recovery_pause_wrdata;
   logic        recovery_pause_state_wrdata;
+  logic        recovery_priv_mode_rddata;
+  logic        recovery_priv_mode_write;
+  logic        recovery_priv_mode_wrdata;
 `endif
 
   el2_dec dut (

@@ -53,6 +53,10 @@ module el2_tmr_recovery_fsm
     output logic [31:0] recovery_pause_wrdata_veer[3],
     output logic        recovery_pause_state_wrdata_veer[3],
 
+    input  logic        recovery_priv_mode_rddata_veer[3],
+    output logic        recovery_priv_mode_write_veer[3],
+    output logic        recovery_priv_mode_wrdata_veer[3],
+
     // VeeR reset control
     output logic      sync_rst_l,
     output el2_mubi_t gate_outputs,
@@ -386,6 +390,40 @@ module el2_tmr_recovery_fsm
     assign recovery_pause_write_veer[i] = recovery_state == WRITE_REG;
     assign recovery_pause_wrdata_veer[i] = pause_counter_raw;
     assign recovery_pause_state_wrdata_veer[i] = pause_state_final;
+  end
+
+  // Privilege mode storage
+  //
+  // Resetting the cores puts them in machine mode, so the privilege mode
+  // they were halted in is saved in READ_REG and restored in WRITE_REG.
+  // Stored triplicated and kept in agreement, like the pause state.
+  logic        priv_mode_reg_we;
+  logic [ 2:0] priv_mode_diff;
+  logic [ 2:0] priv_mode_int;
+  logic [ 2:0] priv_mode_raw;
+
+  for(genvar i=0; i<3; ++i) begin : priv_mode_logic
+    logic priv_mode_rdata;
+    logic priv_mode_reg;
+    rvtmr #(1) priv_mode_rdata_tmr (.I(recovery_priv_mode_rddata_veer), .O(priv_mode_rdata));
+    rvtmr #(1) priv_mode_reg_tmr (.I({priv_mode_raw[0], priv_mode_raw[1], priv_mode_raw[2]}), .O(priv_mode_reg));
+    assign priv_mode_diff[i] = priv_mode_reg != priv_mode_raw[i];
+    assign priv_mode_int[i] = recovery_state == READ_REG ? priv_mode_rdata : priv_mode_reg;
+  end
+
+  assign priv_mode_reg_we = recovery_state == READ_REG | (|priv_mode_diff);
+  rvdffs #(3) priv_mode_storage_ff(
+    .*,
+    .din(priv_mode_int),
+    .dout(priv_mode_raw),
+    .en(priv_mode_reg_we)
+  );
+
+  for(genvar i=0; i<3; ++i) begin : priv_mode_restore
+    logic  priv_mode_final;
+    rvtmr #(1) priv_mode_tmr (.I({priv_mode_raw[0], priv_mode_raw[1], priv_mode_raw[2]}), .O(priv_mode_final));
+    assign recovery_priv_mode_write_veer[i] = recovery_state == WRITE_REG;
+    assign recovery_priv_mode_wrdata_veer[i] = priv_mode_final;
   end
 
   // Flags

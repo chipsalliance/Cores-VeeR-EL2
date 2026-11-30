@@ -483,6 +483,10 @@ import el2_pkg::*;
    input  logic [31:0] recovery_pause_wrdata,       // MCPC write value
    input  logic        recovery_pause_state_wrdata, // pasue state write value
 
+   output logic        recovery_priv_mode_rddata,   // Current privilege mode (1 - user)
+   input  logic        recovery_priv_mode_write,    // Restore the privilege mode
+   input  logic        recovery_priv_mode_wrdata,   // Privilege mode to restore
+
    output logic [31:1]             dec_tlu_npc,         // Next state of the PC register
    output logic        dec_tlu_force_halt,
    output logic        dec_tlu_bus_clk_override,

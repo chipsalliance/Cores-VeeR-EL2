@@ -1611,6 +1611,8 @@ class BaseTest(uvm_test):
         cocotb.top.recovery_pause_write.value = 0
         cocotb.top.recovery_pause_wrdata.value = 0
         cocotb.top.recovery_pause_state_wrdata.value = 0
+        cocotb.top.recovery_priv_mode_write.value = 0
+        cocotb.top.recovery_priv_mode_wrdata.value = 0
 
         # Issue reset
         await self.do_reset()

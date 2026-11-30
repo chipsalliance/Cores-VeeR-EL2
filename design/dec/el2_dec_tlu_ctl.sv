@@ -274,6 +274,10 @@ import el2_pkg::*;
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
    output logic [31:1] dec_tlu_npc,   // Next state of the PC register
 
+   output logic        recovery_priv_mode_rddata, // Current privilege mode (1 - user)
+   input  logic        recovery_priv_mode_write,  // Restore the privilege mode
+   input  logic        recovery_priv_mode_wrdata, // Privilege mode to restore
+
    output logic        dec_csr_wen_r_mod_tmr,  // csr write enable at wb
    output logic [11:0] dec_csr_wraddr_r_tmr,   // write address for csr
    output logic [31:0] dec_csr_wrdata_r_tmr,   // csr write data at wb
@@ -538,6 +542,12 @@ import el2_pkg::*;
 `endif
 
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
+`ifdef RV_USER_MODE
+   assign recovery_priv_mode_rddata = priv_mode;
+`else
+   assign recovery_priv_mode_rddata = 1'b0;
+`endif
+
    assign dec_csr_wen_r_mod_tmr = dec_csr_wen_r_mod;
    assign dec_csr_wraddr_r_tmr = dec_csr_wraddr_r;
    assign dec_csr_wrdata_r_tmr = dec_csr_wrdata_r;
@@ -1667,9 +1677,18 @@ end
    //
    // Privilege mode
    //
-   assign priv_mode_ns = (mret_r & mstatus[MSTATUS_MPP]) |
-                         (exc_or_int_valid_r & 1'b0 ) |
-                         ((~mret_r & ~exc_or_int_valid_r) & priv_mode);
+   logic priv_mode_ns_core;
+   assign priv_mode_ns_core = (mret_r & mstatus[MSTATUS_MPP]) |
+                              (exc_or_int_valid_r & 1'b0 ) |
+                              ((~mret_r & ~exc_or_int_valid_r) & priv_mode);
+
+`ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
+   // TMR recovery resets the cores, which returns them to machine mode.
+   // Restore the privilege mode saved before the reset.
+   assign priv_mode_ns = recovery_priv_mode_write ? recovery_priv_mode_wrdata : priv_mode_ns_core;
+`else
+   assign priv_mode_ns = priv_mode_ns_core;
+`endif
 
    rvdff #(1) priv_ff (
         .clk    (free_l2clk),

@@ -750,6 +750,11 @@ module el2_tmr_complex
   logic [31:0] recovery_pause_wrdata_veer[3];
   logic        recovery_pause_state_wrdata_veer[3];
 
+  // Privilege mode recovery signals
+  logic        recovery_priv_mode_rddata_veer[3];
+  logic        recovery_priv_mode_write_veer[3];
+  logic        recovery_priv_mode_wrdata_veer[3];
+
   // VeeR <-> Memories interfaces
   el2_mem_if local_ccm_export();
   el2_mem_if mem_export_veer[3]();
@@ -1209,6 +1214,14 @@ module el2_tmr_complex
       .dout(recovery_pause_state_rddata_veer[i])
     );
 
+    // Privilege mode recovery signal gating
+    logic        recovery_priv_mode_rddata_veer_g;
+    rvogate #(.WIDTH($bits(recovery_priv_mode_rddata_veer_g))) u_recovery_priv_mode_rdata_gate (
+      .*,
+      .din(recovery_priv_mode_rddata_veer_g),
+      .dout(recovery_priv_mode_rddata_veer[i])
+    );
+
 
     // Halt/run control gating & debug
     // Gates for debug_mode_status and debug_brkpt_status are inside el2_tmr_exec_ctl.sv
@@ -1513,6 +1526,9 @@ module el2_tmr_complex
         .recovery_pause_write(recovery_pause_write_veer[i]),
         .recovery_pause_wrdata(recovery_pause_wrdata_veer[i]),
         .recovery_pause_state_wrdata(recovery_pause_state_wrdata_veer[i]),
+        .recovery_priv_mode_rddata(recovery_priv_mode_rddata_veer_g),
+        .recovery_priv_mode_write(recovery_priv_mode_write_veer[i]),
+        .recovery_priv_mode_wrdata(recovery_priv_mode_wrdata_veer[i]),
         .dec_tlu_force_halt(dec_tlu_force_halt_veer[i]),
         .dec_tlu_bus_clk_override(dec_tlu_bus_clk_override_veer[i]),
         .dec_tlu_dccm_wr_readback_disable(dec_tlu_dccm_wr_readback_disable),

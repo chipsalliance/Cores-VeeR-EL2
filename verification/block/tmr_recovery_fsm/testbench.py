@@ -130,7 +130,6 @@ MCSR = [
     0x7B0,
     0x7B1,
     0x7C0,
-    0x7C2,
     0x7C4,
     0x7C6,
     0x7C8,
@@ -279,7 +278,6 @@ UCSR = [
     0x7B0,
     0x7B1,
     0x7C0,
-    0x7C2,
     0x7C4,
     0x7C6,
     0x7C8,
@@ -289,12 +287,6 @@ UCSR = [
     0x7CC,
     0x7CE,
     0x7CF,
-    0x7D2,
-    0x7D3,
-    0x7D4,
-    0x7D5,
-    0x7D6,
-    0x7D7,
     0x7F0,
     0x7F1,
     0x7F2,
@@ -1223,6 +1215,8 @@ class BaseTest(uvm_test):
         for sig in cocotb.top.recovery_pause_rddata_veer:
             sig.value = 0
         for sig in cocotb.top.recovery_pause_state_rddata_veer:
+            sig.value = 0
+        for sig in cocotb.top.recovery_priv_mode_rddata_veer:
             sig.value = 0
 
         for sig in cocotb.top.mpc_debug_halt_ack_veer:

@@ -833,6 +833,7 @@ module tb_top
     localparam logic [7:0]  MBX_CMD_ARM_DMA_RD_DEFER = 8'hB7; // WR_SYS_002B: Arm top-level DMA read steal deferral
     localparam logic [7:0]  MBX_CMD_ARM_ECC_SNOOP    = 8'hB8; // WR_SYS_003A: Arm 1-bit SRAM bit-flip on store to RDBK_ECC_SNOOP_ADDR
     localparam logic [7:0]  MBX_CMD_SEED_ECC_DEFER   = 8'hB9; // WR_SYS_003B: Seed 1-bit SRAM ECC error at RDBK_ECC_DEFER_SEED_ADDR
+    localparam logic [7:0]  MBX_CMD_DMI_GATED        = 8'hBA; // Once the core clock is gated: W1C (`subcmd=0`) or read (`subcmd=1`) `0x48`
     localparam logic [7:0]  MBX_CMD_RDBK_COUNTERS    = 8'hBB; // Reset (`subcmd=0`) or query (`subcmd=1..15`) RTL counters
     localparam logic [7:0]  MBX_CMD_ARM_ADDR_FLIP    = 8'hBC; // WR_FI_003: Arm 1-cycle address bit-0 flip on next store to test arena
     localparam logic [7:0]  MBX_CMD_ARM_WFI_WAKEUP   = 8'hBD; // WR_XFEAT_003: Arm low-power halt/wakeup sequencer (`subcmd=1` mpmc, `subcmd=2` i_cpu_halt_req)
@@ -863,12 +864,16 @@ module tb_top
     logic        rdbk_dcls_asym_mode;
     logic [6:0]  dmi_target_addr;
     logic [15:0] dmi_seq_id;
+    logic [9:0]  dmi_wait_cnt;
+    logic        dmi_gated_rd;
+    int          dmi_gated_timeout_count;
     typedef enum logic [2:0] {
         DMI_IDLE,
         DMI_RD_CYCLE1,
         DMI_RD_CYCLE2,
         DMI_WR_CYCLE1,
-        DMI_WR_CYCLE2
+        DMI_WR_CYCLE2,
+        DMI_WAIT_GATED
     } dmi_fsm_t;
     dmi_fsm_t dmi_fsm;
     assign dccm_wr_skip_active = dccm_wr_skip_armed && el2_mem_export.dccm_clken && (|el2_mem_export.dccm_wren_bank) &&
@@ -1563,6 +1568,9 @@ module tb_top
             rdbk_dcls_dmi_rdata_mismatch_count  <= 0;
             rdbk_dcls_asym_mode                 <= 1'b0;
             dmi_target_addr                     <= 7'h0;
+            dmi_wait_cnt                        <= '0;
+            dmi_gated_rd                        <= 1'b0;
+            dmi_gated_timeout_count             <= 0;
             dmi_seq_id                          <= 16'h0;
             dmi_fsm                             <= DMI_IDLE;
             wfi_fsm                             <= WFI_IDLE;
@@ -1781,6 +1789,13 @@ module tb_top
                                 dmi_seq_id      <= mailbox_data[31:16];
                                 dmi_fsm         <= DMI_WR_CYCLE1;
                             end
+                            MBX_CMD_DMI_GATED: begin
+                                dmi_target_addr <= DMI_ADDR_RDBK_STATUS;
+                                dmi_seq_id      <= mailbox_data[31:16];
+                                dmi_gated_rd    <= mailbox_data[8];
+                                dmi_wait_cnt    <= '0;
+                                dmi_fsm         <= DMI_WAIT_GATED;
+                            end
                             MBX_CMD_GET_PULSES: begin
                                 dmi_seq_id <= mailbox_data[31:16];
                                 write_dccm_word(RDBK_SCRATCHPAD_ADDR, dccm_wr_rdbk_err_pulse_count);
@@ -1931,6 +1946,7 @@ module tb_top
                                         chaos_first_fault_addr              <= '0;
                                         fuzz_dma_trxn_cnt                   <= 0;
                                         wfi_halt_observed_cnt               <= 0;
+                                        dmi_gated_timeout_count             <= 0;
                                         write_dccm_word(RDBK_SCRATCHPAD_ADDR, 32'h0);
                                     end
                                     8'd1:  write_dccm_word(RDBK_SCRATCHPAD_ADDR, rdbk_arm_count);
@@ -1948,6 +1964,7 @@ module tb_top
                                     8'd13: write_dccm_word(RDBK_SCRATCHPAD_ADDR, 32'(chaos_first_fault_addr));
                                     8'd14: write_dccm_word(RDBK_SCRATCHPAD_ADDR, fuzz_dma_trxn_cnt);
                                     8'd15: write_dccm_word(RDBK_SCRATCHPAD_ADDR, wfi_halt_observed_cnt);
+                                    8'd16: write_dccm_word(RDBK_SCRATCHPAD_ADDR, dmi_gated_timeout_count);
                                     default: write_dccm_word(RDBK_SCRATCHPAD_ADDR, 32'h0);
                                 endcase
                                 write_dccm_word(RDBK_HANDSHAKE_ADDR, {16'h0, mailbox_data[31:16]});
@@ -1968,6 +1985,17 @@ module tb_top
                     write_dccm_word(RDBK_HANDSHAKE_ADDR, {16'h0, dmi_seq_id});
                     $display("[%0t ns] [TB] DMI read reg 0x%0h returned 0x%08x (seq=%0d)", $time, dmi_target_addr, rvtop_wrapper.rvtop.dmi_rdata, dmi_seq_id);
                     dmi_fsm <= DMI_IDLE;
+                end
+
+                DMI_WAIT_GATED: begin
+                    if (!rvtop_wrapper.rvtop.veer.active_state || &dmi_wait_cnt) begin
+                        if (rvtop_wrapper.rvtop.veer.active_state) begin
+                            dmi_gated_timeout_count <= dmi_gated_timeout_count + 1;
+                        end
+                        dmi_fsm <= dmi_gated_rd ? DMI_RD_CYCLE1 : DMI_WR_CYCLE1;
+                    end else begin
+                        dmi_wait_cnt <= dmi_wait_cnt + 1'b1;
+                    end
                 end
 
                 DMI_WR_CYCLE1: begin
@@ -2244,19 +2272,20 @@ module tb_top
     assert_dccm_wr_rdbk_no_flushed_snoop: assert property (p_dccm_wr_rdbk_no_flushed_snoop)
         else $fatal(1, "[SVA] WR_PIPE_007: Cancelled/flushed D-stage load falsely asserted dccm_wr_rdbk_snoop_lo/hi");
 
-    // WR_XFEAT_003: Whenever `dccm_wr_rdbk_pend_ff` is asserted, `lsu_active` and `active_state`
-    // must remain asserted (`1'b1`) and `halt_state` / `pause_state` must remain deasserted (`1'b0`),
-    // preventing `active_l2clk` / `active_clk` from gating before the write-readback check resolves.
+    // WR_XFEAT_003: Whenever `dccm_wr_rdbk_pend_ff` or `dccm_wr_rdbk_active` is asserted, `lsu_active`
+    // and `active_state` must remain asserted (`1'b1`) and `halt_state` / `pause_state` must remain
+    // deasserted (`1'b0`), preventing `active_l2clk` / `active_clk` from gating before the
+    // write-readback check resolves and is compared.
     property p_dccm_wr_rdbk_clk_gate_interlock;
         @(posedge core_clk) disable iff (~rst_l_combined)
-        rvtop_wrapper.rvtop.veer.lsu.dccm_wr_rdbk_pend_ff
+        (rvtop_wrapper.rvtop.veer.lsu.dccm_wr_rdbk_pend_ff || rvtop_wrapper.rvtop.veer.lsu.dccm_ctl.dccm_wr_rdbk_active)
         |-> (rvtop_wrapper.rvtop.veer.lsu_active &&
              rvtop_wrapper.rvtop.veer.active_state &&
              ~rvtop_wrapper.rvtop.veer.halt_state &&
              ~rvtop_wrapper.rvtop.veer.pause_state);
     endproperty
     assert_dccm_wr_rdbk_clk_gate_interlock: assert property (p_dccm_wr_rdbk_clk_gate_interlock)
-        else $fatal(1, "[SVA] WR_XFEAT_003: Core entered halt/pause or gated active_state while dccm_wr_rdbk_pend_ff=1");
+        else $fatal(1, "[SVA] WR_XFEAT_003: Core entered halt/pause or gated active_state while dccm_wr_rdbk_pend_ff or dccm_wr_rdbk_active=1");
 
     // WR_FI_005: During autonomous DMA co-simulation fuzzing without fault injection,
     // `dccm_write_readback_error` must never assert falsely.

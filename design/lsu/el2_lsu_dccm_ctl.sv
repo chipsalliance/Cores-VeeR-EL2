@@ -39,6 +39,7 @@ import el2_pkg::*;
    input logic                             lsu_free_c2_clk,         // clocks
    input logic                             clk_override,            // Override non-functional clock gating
    input logic                             clk,                     // Clock only while core active.  Through one clock header.  For flops with    second clock header built in.  Connected to ACTIVE_L2CLK.
+   input logic                             free_l2clk,              // Clock always.                  Through one clock header.  For flops with    second header built in.
 
    input logic                             rst_l,                   // reset, active low
 
@@ -145,6 +146,7 @@ import el2_pkg::*;
    input logic [pt.DCCM_FDATA_WIDTH-1:0]   dccm_rd_data_hi,         // dccm read data back from the dccm
 
    output logic                            dccm_wr_rdbk_pend_ff,             // write-readback window open -- stall decode/dma
+   output logic                            dccm_wr_rdbk_active,              // dccm_rd_data_lo/hi valid this cycle for compare
    output logic                            dccm_wr_readback_error,           // write-readback mismatch fault pin
    input logic                             dec_tlu_dccm_wr_readback_disable, // runtime disable (MFDC), default enabled
 
@@ -193,7 +195,6 @@ import el2_pkg::*;
    logic                           dccm_wr_rdbk_resolve;          // window resolves this cycle (steal or snoop)
    logic [pt.DCCM_BITS-1:0]        dccm_wr_rdbk_addr_ff;          // captured word addr (lo==hi, single bank)
    logic [pt.DCCM_FDATA_WIDTH-1:0] dccm_wr_rdbk_data_ff;          // captured written data+ecc
-   logic                           dccm_wr_rdbk_active;           // dccm_rd_data_lo/hi valid this cycle for compare
    logic                           dccm_wr_rdbk_active_hi;        // compare should use dccm_rd_data_hi, not _lo
    logic [pt.DCCM_FDATA_WIDTH-1:0] dccm_wr_rdbk_expect;           // expected value, aligned with dccm_rd_data_lo/hi
    logic                           dccm_wr_rdbk_fault_capture_en; // latch this fault (first-fault-wins)
@@ -529,18 +530,19 @@ import el2_pkg::*;
       // DMI write clears it (dccm_wr_rdbk_fault_clear).
       rvdffsc #(.WIDTH(1)) dccm_wr_rdbk_fault_valid_ffi
          (.din(1'b1), .dout(dccm_wr_rdbk_fault_valid),
-          .en(dccm_wr_rdbk_fault_capture_en), .clear(dccm_wr_rdbk_fault_clear), .clk(clk), .*);
+          .en(dccm_wr_rdbk_fault_capture_en), .clear(dccm_wr_rdbk_fault_clear), .clk(free_l2clk), .*);
 
-      rvdffs #(pt.DCCM_BITS) dccm_wr_rdbk_fault_addr_ffi
+      rvdffe #(pt.DCCM_BITS) dccm_wr_rdbk_fault_addr_ffi
          (.din(dccm_wr_rdbk_addr_ff[pt.DCCM_BITS-1:0]), .dout(dccm_wr_rdbk_fault_addr[pt.DCCM_BITS-1:0]),
-          .en(dccm_wr_rdbk_fault_capture_en), .clk(clk), .*);
+          .en(dccm_wr_rdbk_fault_capture_en), .clk(free_l2clk), .*);
 
-      rvdffs #(pt.DCCM_FDATA_WIDTH) dccm_wr_rdbk_fault_data_ffi
+      rvdffe #(pt.DCCM_FDATA_WIDTH) dccm_wr_rdbk_fault_data_ffi
          (.din(dccm_wr_rdbk_active_hi ? dccm_rd_data_hi[pt.DCCM_FDATA_WIDTH-1:0] : dccm_rd_data_lo[pt.DCCM_FDATA_WIDTH-1:0]),
           .dout(dccm_wr_rdbk_fault_data[pt.DCCM_FDATA_WIDTH-1:0]),
-          .en(dccm_wr_rdbk_fault_capture_en), .clk(clk), .*);
+          .en(dccm_wr_rdbk_fault_capture_en), .clk(free_l2clk), .*);
 `else
       assign dccm_wr_rdbk_pend_ff     = 1'b0;
+      assign dccm_wr_rdbk_active      = 1'b0;
       assign dccm_wr_readback_error   = 1'b0;
       assign dccm_wr_rdbk_fault_valid = 1'b0;
       assign dccm_wr_rdbk_fault_addr  = '0;
@@ -558,6 +560,7 @@ import el2_pkg::*;
       assign ld_sec_addr_lo_r_ff[pt.DCCM_BITS-1:0] = '0;
 
       assign dccm_wr_rdbk_pend_ff     = 1'b0;
+      assign dccm_wr_rdbk_active      = 1'b0;
       assign dccm_wr_readback_error   = 1'b0;
       assign dccm_wr_rdbk_fault_valid = 1'b0;
       assign dccm_wr_rdbk_fault_addr  = '0;

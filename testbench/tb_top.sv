@@ -854,6 +854,7 @@ module tb_top
     localparam logic [7:0]  MBX_CMD_ARM_DMA_RD_DEFER = 8'hB7; // WR_SYS_002B: Arm top-level DMA read steal deferral
     localparam logic [7:0]  MBX_CMD_ARM_ECC_SNOOP    = 8'hB8; // WR_SYS_003A: Arm 1-bit SRAM bit-flip on store to RDBK_ECC_SNOOP_ADDR
     localparam logic [7:0]  MBX_CMD_SEED_ECC_DEFER   = 8'hB9; // WR_SYS_003B: Seed 1-bit SRAM ECC error at RDBK_ECC_DEFER_SEED_ADDR
+    localparam logic [7:0]  MBX_CMD_DMI_W1C_GATED    = 8'hBA; // W1C `0x48` once the core clock is gated; scratchpad = 1 if it never was
     localparam logic [7:0]  MBX_CMD_RDBK_COUNTERS    = 8'hBB; // Reset (`subcmd=0`) or query (`subcmd=1..15`) RTL counters
     localparam logic [7:0]  MBX_CMD_ARM_ADDR_FLIP    = 8'hBC; // WR_FI_003: Arm 1-cycle address bit-0 flip on next store to test arena
     localparam logic [7:0]  MBX_CMD_ARM_WFI_WAKEUP   = 8'hBD; // WR_XFEAT_003: Arm low-power halt/wakeup sequencer (`subcmd=1` mpmc, `subcmd=2` i_cpu_halt_req)
@@ -884,12 +885,15 @@ module tb_top
     logic        rdbk_dcls_asym_mode;
     logic [6:0]  dmi_target_addr;
     logic [15:0] dmi_seq_id;
+    logic [9:0]  dmi_wait_cnt;
+    logic        dmi_wait_timeout;
     typedef enum logic [2:0] {
         DMI_IDLE,
         DMI_RD_CYCLE1,
         DMI_RD_CYCLE2,
         DMI_WR_CYCLE1,
-        DMI_WR_CYCLE2
+        DMI_WR_CYCLE2,
+        DMI_WR_WAIT_GATED
     } dmi_fsm_t;
     dmi_fsm_t dmi_fsm;
     assign dccm_wr_skip_active = dccm_wr_skip_armed && el2_mem_export.dccm_clken && (|el2_mem_export.dccm_wren_bank) &&
@@ -1557,6 +1561,8 @@ module tb_top
             rdbk_dcls_dmi_rdata_mismatch_count  <= 0;
             rdbk_dcls_asym_mode                 <= 1'b0;
             dmi_target_addr                     <= 7'h0;
+            dmi_wait_cnt                        <= '0;
+            dmi_wait_timeout                    <= 1'b0;
             dmi_seq_id                          <= 16'h0;
             dmi_fsm                             <= DMI_IDLE;
             wfi_fsm                             <= WFI_IDLE;
@@ -1771,9 +1777,17 @@ module tb_top
                                 dmi_fsm         <= DMI_RD_CYCLE1;
                             end
                             MBX_CMD_DMI_WRITE: begin
-                                dmi_target_addr <= mailbox_data[14:8];
-                                dmi_seq_id      <= mailbox_data[31:16];
-                                dmi_fsm         <= DMI_WR_CYCLE1;
+                                dmi_target_addr  <= mailbox_data[14:8];
+                                dmi_seq_id       <= mailbox_data[31:16];
+                                dmi_wait_timeout <= 1'b0;
+                                dmi_fsm          <= DMI_WR_CYCLE1;
+                            end
+                            MBX_CMD_DMI_W1C_GATED: begin
+                                dmi_target_addr  <= DMI_ADDR_RDBK_STATUS;
+                                dmi_seq_id       <= mailbox_data[31:16];
+                                dmi_wait_cnt     <= '0;
+                                dmi_wait_timeout <= 1'b0;
+                                dmi_fsm          <= DMI_WR_WAIT_GATED;
                             end
                             MBX_CMD_GET_PULSES: begin
                                 dmi_seq_id <= mailbox_data[31:16];
@@ -1964,6 +1978,17 @@ module tb_top
                     dmi_fsm <= DMI_IDLE;
                 end
 
+                DMI_WR_WAIT_GATED: begin
+                    if (!rvtop_wrapper.rvtop.veer.active_state) begin
+                        dmi_fsm <= DMI_WR_CYCLE1;
+                    end else if (&dmi_wait_cnt) begin
+                        dmi_wait_timeout <= 1'b1;
+                        dmi_fsm          <= DMI_WR_CYCLE1;
+                    end else begin
+                        dmi_wait_cnt <= dmi_wait_cnt + 1'b1;
+                    end
+                end
+
                 DMI_WR_CYCLE1: begin
                     // Hold `dmi_en` and `dmi_wr_en` asserted across this clock edge so `el2_dbg`
                     // commits the write (e.g. `dmactive=1` on `0x10` or W1C clear on `0x48[31]`).
@@ -1975,7 +2000,7 @@ module tb_top
                         chaos_first_fault_captured <= 1'b0;
                         chaos_first_fault_addr     <= '0;
                     end
-                    write_dccm_word(RDBK_SCRATCHPAD_ADDR, 32'h0);
+                    write_dccm_word(RDBK_SCRATCHPAD_ADDR, {31'h0, dmi_wait_timeout});
                     write_dccm_word(RDBK_HANDSHAKE_ADDR, {16'h0, dmi_seq_id});
                     $display("[%0t ns] [TB] DMI write reg 0x%0h completed (seq=%0d)", $time, dmi_target_addr, dmi_seq_id);
                     dmi_fsm <= DMI_IDLE;
@@ -2272,6 +2297,22 @@ module tb_top
     endproperty
     assert_dccm_wr_rdbk_chaos_scoreboard: assert property (p_dccm_wr_rdbk_chaos_scoreboard)
         else $fatal(1, "[SVA] Phase B Chaos Scoreboard: Injected write fault was missed by dccm_wr_readback_error");
+
+    // The core clock must run in the readback compare/capture cycle and in the cycle of a DMI
+    // clear of `0x48`, even when a halt or pause is waiting (#638, #639).
+    property p_dccm_wr_rdbk_capture_clocked;
+        @(posedge core_clk) disable iff (~rst_l_combined)
+        rvtop_wrapper.rvtop.veer.lsu.dccm_ctl.dccm_wr_rdbk_active |-> rvtop_wrapper.rvtop.veer.active_state;
+    endproperty
+    assert_dccm_wr_rdbk_capture_clocked: assert property (p_dccm_wr_rdbk_capture_clocked)
+        else $fatal(1, "[SVA] Core clock gated during the DCCM write readback compare cycle");
+
+    property p_dccm_wr_rdbk_clear_clocked;
+        @(posedge core_clk) disable iff (~rst_l_combined)
+        rvtop_wrapper.rvtop.veer.dccm_wr_rdbk_fault_clear |-> rvtop_wrapper.rvtop.veer.active_state;
+    endproperty
+    assert_dccm_wr_rdbk_clear_clocked: assert property (p_dccm_wr_rdbk_clear_clocked)
+        else $fatal(1, "[SVA] Core clock gated during a DMI clear of the DCCM write readback fault");
 
 `ifdef RV_LOCKSTEP_ENABLE
     // WR_XFEAT_002 (DCLS Delay Pipeline Alignment): When `pt.LOCKSTEP_DELAY > 0`, the delayed main-core

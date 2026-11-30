@@ -414,6 +414,9 @@ def dec_pmp_ctl_verify(session, blockName, testName, coverage):
         "test_error",
         "test_no_halt",
         "test_dma_pending",
+        "test_halt_timeout_disabled",
+        "test_halt_timeout_fatal",
+        "test_halt_timeout_reset",
     ],
 )
 @nox.parametrize("coverage", coverageTypes)

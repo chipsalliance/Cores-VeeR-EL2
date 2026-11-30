@@ -20,6 +20,28 @@ COMPILE_ARGS = \
  +define+RV_MUBI_FALSE=1 \
  +define+RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE=1
 
+# Halt timeout build configuration (veer.config tmr_halt_timeout_cycles and
+# tmr_halt_timeout_action), selected by the test module:
+#   test_halt_timeout_fatal - action 0, random cycles
+#   test_halt_timeout_reset - action 1, random cycles
+#   anything else           - timeout disabled
+# Override HALT_TIMEOUT_CYCLES on the command line to reproduce a run.
+# Exported so that the tests can read it.
+
+HALT_TIMEOUT_ACTION ?= 0
+HALT_TIMEOUT_CYCLES ?= 100
+ifeq ($(MODULE),test_halt_timeout_reset)
+  HALT_TIMEOUT_ACTION := 1
+endif
+export HALT_TIMEOUT_CYCLES HALT_TIMEOUT_ACTION
+
+COMPILE_ARGS += \
+ +define+RV_TMR_HALT_TIMEOUT_CYCLES=$(HALT_TIMEOUT_CYCLES) \
+ +define+RV_TMR_HALT_TIMEOUT_ACTION=$(HALT_TIMEOUT_ACTION)
+
+# Separate build per halt timeout configuration
+SIM_BUILD ?= sim-build$(if $(COVERAGE_TYPE),-$(COVERAGE_TYPE))-tmo$(HALT_TIMEOUT_CYCLES)-$(HALT_TIMEOUT_ACTION)
+
 VERILOG_SOURCES = \
     $(SRCDIR)/lib/el2_assert.sv \
     $(SRCDIR)/el2_mubi_pkg.sv \

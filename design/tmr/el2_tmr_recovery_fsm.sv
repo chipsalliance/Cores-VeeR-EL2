@@ -68,6 +68,20 @@ module el2_tmr_recovery_fsm
 
     input  logic scan_mode
 );
+  // Halt timeout: number of cycles the recovery waits in HALT_CORES for the
+  // halt acknowledge of the non-faulty cores. 0 disables the timeout.
+`ifdef RV_TMR_HALT_TIMEOUT_CYCLES
+  localparam int unsigned HaltTimeoutCycles = `RV_TMR_HALT_TIMEOUT_CYCLES,
+`else
+  localparam int unsigned HaltTimeoutCycles = 0,
+`endif
+  // Action on halt timeout: 0 - report a fatal error,
+  //                         1 - reset all cores without recovery
+`ifdef RV_TMR_HALT_TIMEOUT_ACTION
+  localparam bit HaltTimeoutAction = `RV_TMR_HALT_TIMEOUT_ACTION
+`else
+  localparam bit HaltTimeoutAction = 0
+`endif
 
 `ifdef RV_USER_MODE
   localparam int csr_cnt = 144;
@@ -96,6 +110,12 @@ module el2_tmr_recovery_fsm
   logic int_mpc_debug_run_ack_veer,  int_mpc_debug_run_ack_veer_d;
   logic int_mpc_reset_run_req_veer;
   el2_mubi_t dma_pending_d;
+
+  // Halt timeout and cold reset
+  logic halt_acked;
+  logic halt_timeout;
+  logic halt_timeout_rst;
+  logic cold_rst;
 
   for (genvar i=0; i < 3; ++i) begin : mux_exec_ctrl_signals
     assign mpc_debug_halt_req_veer[i] = recovery_state == IDLE | recovery_state == '0 ? ext_mpc_debug_halt_req_veer[i] : int_mpc_debug_halt_req_veer;
@@ -134,6 +154,66 @@ module el2_tmr_recovery_fsm
 
   rvtmr #(1) run_ack_tmr_m (.I(mpc_debug_run_ack_veer), .O(int_mpc_debug_run_ack_veer));
 
+  assign halt_acked = int_mpc_debug_halt_ack_veer & int_mpc_debug_halt_ack_veer_d;
+
+  localparam bit HaltTimeoutEn  = HaltTimeoutCycles != 0;
+  localparam bit HaltTimeoutRst = HaltTimeoutEn && (HaltTimeoutAction == 1);
+  localparam int unsigned HaltCntW = HaltTimeoutEn ? $clog2(32'(HaltTimeoutCycles) + 32'd1) : 1;
+
+  if (HaltTimeoutEn) begin : g_halt_timeout
+    // Counts cycles spent in HALT_CORES, saturates at HaltTimeoutCycles and
+    // is cleared in any other state. Triplicated and voted.
+    logic [HaltCntW-1:0] halt_cnt [3];
+    logic [HaltCntW-1:0] halt_cnt_voted;
+    logic [HaltCntW-1:0] halt_cnt_ns;
+    logic                halt_cnt_expired;
+
+    rvtmr #(HaltCntW) halt_cnt_tmr (.I(halt_cnt), .O(halt_cnt_voted));
+    assign halt_cnt_expired = halt_cnt_voted >= HaltCntW'(HaltTimeoutCycles);
+    assign halt_cnt_ns      = (recovery_state != HALT_CORES) ? '0 :
+                              halt_cnt_expired ? halt_cnt_voted : HaltCntW'(halt_cnt_voted + 1'b1);
+    for (genvar i=0; i<3; ++i) begin : halt_timeout_counters
+      rvdff #(HaltCntW) halt_cnt_ff (.*, .din(halt_cnt_ns), .dout(halt_cnt[i]));
+    end
+
+    // Once the timeout expires it stays asserted for as long as the FSM is in
+    // HALT_CORES, so a late acknowledge does not resume the recovery.
+    assign halt_timeout = (recovery_state == HALT_CORES) & halt_cnt_expired;
+  end else begin : g_no_halt_timeout
+    assign halt_timeout = 1'b0;
+  end
+
+  assign halt_timeout_rst = halt_timeout & HaltTimeoutRst;
+
+  el2_mubi_t halt_timeout_fatal;
+  assign halt_timeout_fatal = mubi_from_bool(halt_timeout & !HaltTimeoutRst);
+
+  if (HaltTimeoutRst) begin : g_cold_rst
+    // Cold reset flag. Set when the halt timeout resets the cores without
+    // recovery. While set, register restore is skipped and the cores restart
+    // from rst_vec. Cleared when the FSM returns to IDLE.
+    el2_mubi_t cold_rst_flag_r[3];
+    el2_mubi_t cold_rst_flag;
+
+    for (genvar i=0; i<3; ++i) begin : cold_rst_flag_logic
+      el2_mubi_t cold_rst_flag_int;
+      el2_mubi_t nxcold_rst_flag;
+      rvdff #(El2MuBiWidth) cold_rst_flag_ff (.*,
+        .din(nxcold_rst_flag),
+        .dout(cold_rst_flag_r[i])
+      );
+      rvtmr #(El2MuBiWidth) cold_rst_flag_tmr (.I(cold_rst_flag_r), .O(cold_rst_flag_int));
+      assign nxcold_rst_flag = halt_timeout_rst                   ? El2MuBiTrue  :
+                               (recovery_state == IDLE)           ? El2MuBiFalse :
+                               mubi_check_true(cold_rst_flag_int) ? El2MuBiTrue  : El2MuBiFalse;
+    end
+
+    rvtmr #(El2MuBiWidth) cold_rst_flag_final_tmr (.I(cold_rst_flag_r), .O(cold_rst_flag));
+    assign cold_rst = mubi_check_true(cold_rst_flag);
+  end else begin : g_no_cold_rst
+    assign cold_rst = 1'b0;
+  end
+
   for (genvar i=0; i<3; ++i) begin : csr_address_counters
     logic [7:0] cnt_csr_int;
     rvdffsc #(8) cnt_csr_ff (.*, .din(cnt_nxtcsr[i]), .dout(cnt_csr[i]), .clear(cnt_csr_clr[i]), .en(1'b1));
@@ -158,8 +238,8 @@ module el2_tmr_recovery_fsm
     logic [11:0] csr_addr;
     el2_tmr_csr_addr_decode csr_cnt_to_csr_addr(.counter(cnt_csr[i]), .csr_addr(csr_addr));
     assign recovery_csr_en_veer[i] =
-      (recovery_state == READ_REG) | (recovery_state == WRITE_REG) ? El2MuBiTrue : El2MuBiFalse;
-    assign recovery_csr_wen_veer[i] = recovery_state == WRITE_REG ? 1'b1 : 1'b0;
+      (recovery_state == READ_REG) | (recovery_state == WRITE_REG & !cold_rst) ? El2MuBiTrue : El2MuBiFalse;
+    assign recovery_csr_wen_veer[i] = recovery_state == WRITE_REG & !cold_rst ? 1'b1 : 1'b0;
     assign recovery_csr_wraddr_veer[i] = csr_addr;
     assign recovery_csr_wrdata_veer[i] = recovery_state == WRITE_REG ? csr_wrdata : 32'b0;
     assign recovery_csr_rdaddr_veer[i] = csr_addr;
@@ -167,8 +247,8 @@ module el2_tmr_recovery_fsm
 
   for (genvar i=0; i < 3; ++i) begin : drive_gpr_access_signals
     assign recovery_gpr_en_veer[i] =
-      (recovery_state == READ_REG) | (recovery_state == WRITE_REG) ? El2MuBiTrue : El2MuBiFalse;
-    assign recovery_gpr_wen_veer[i] = recovery_state == WRITE_REG ? 1'b1 : 1'b0;
+      (recovery_state == READ_REG) | (recovery_state == WRITE_REG & !cold_rst) ? El2MuBiTrue : El2MuBiFalse;
+    assign recovery_gpr_wen_veer[i] = recovery_state == WRITE_REG & !cold_rst ? 1'b1 : 1'b0;
     assign recovery_gpr_wraddr_veer[i] = cnt_gpr[i][4:0];
     assign recovery_gpr_wrdata_veer[i] = recovery_state == WRITE_REG ? gpr_wrdata : 32'b0;
     assign recovery_gpr_rdaddr_veer[i] = cnt_gpr[i][4:0];
@@ -218,7 +298,7 @@ module el2_tmr_recovery_fsm
   assign gpr_ready_and_fatal = el2_mubi_mux_el2_mubi_true(
     .sel(all_gpr_ready), .match(gpr_fatal), .mismatch(El2MuBiFalse));
 
-  assign fatal_err = mubi_or(.a(csr_ready_and_fatal), .b(gpr_ready_and_fatal));
+  assign fatal_err = mubi_or3(.a(csr_ready_and_fatal), .b(gpr_ready_and_fatal), .c(halt_timeout_fatal));
 
   // GPR and CSR storage
 
@@ -317,9 +397,9 @@ module el2_tmr_recovery_fsm
   assign pc_we = (recovery_state == READ_REG | recovery_state == 0);
   rvdffs #(39) pc_recovery_storage_ff (.*, .din(pc_with_ecc_wr), .dout(pc_with_ecc_rd), .en(pc_we));
 
-  // PC restoration via the reset vector
+  // PC restoration via the reset vector. A cold reset starts from rst_vec.
   for(genvar i=0; i<3; ++i) begin : reset_vector
-    assign rst_vec_veer[i] = (recovery_state != IDLE & recovery_state != 0) ? pc_rdata : rst_vec;
+    assign rst_vec_veer[i] = (recovery_state != IDLE & recovery_state != 0 & !cold_rst) ? pc_rdata : rst_vec;
   end
 
   // MCPC storage
@@ -370,7 +450,7 @@ module el2_tmr_recovery_fsm
   for(genvar i=0; i<3; ++i) begin : MCPC_logic
     logic  pause_state_final;
     rvtmr #(1) pause_state_tmr (.I({pause_state_raw[0], pause_state_raw[1], pause_state_raw[2]}), .O(pause_state_final));
-    assign recovery_pause_write_veer[i] = recovery_state == WRITE_REG;
+    assign recovery_pause_write_veer[i] = recovery_state == WRITE_REG & !cold_rst;
     assign recovery_pause_wrdata_veer[i] = pause_counter_raw;
     assign recovery_pause_state_wrdata_veer[i] = pause_state_final;
   end
@@ -538,9 +618,10 @@ module el2_tmr_recovery_fsm
         recovery_state_en = mubi_check_true(external_flag);
       end
       HALT_CORES: begin : halt_cores
-        recovery_nxstate = READ_REG;
-        recovery_state_en = (int_mpc_debug_halt_ack_veer & int_mpc_debug_halt_ack_veer_d) &
-                            (mubi_check_false(dma_pending) & mubi_check_false(dma_pending_d));
+        recovery_nxstate = halt_timeout_rst ? SET_FLAG_RD : READ_REG;
+        recovery_state_en = ((int_mpc_debug_halt_ack_veer & int_mpc_debug_halt_ack_veer_d) &
+                             (mubi_check_false(dma_pending) & mubi_check_false(dma_pending_d)) &
+                             !halt_timeout) | halt_timeout_rst;
       end
       READ_REG: begin : read_reg
         recovery_nxstate = SET_FLAG_RD;
@@ -561,8 +642,8 @@ module el2_tmr_recovery_fsm
       end
       WRITE_REG: begin : write_reg
         recovery_nxstate = SET_FLAG_SR;
-        recovery_state_en = (cnt_gpr[0][5] & cnt_gpr[1][5] & cnt_gpr[2][5]) &
-          (cnt_csr[0] == 8'(csr_cnt) & cnt_csr[1] == 8'(csr_cnt) & cnt_csr[2] == 8'(csr_cnt));
+        recovery_state_en = cold_rst | ((cnt_gpr[0][5] & cnt_gpr[1][5] & cnt_gpr[2][5]) &
+          (cnt_csr[0] == 8'(csr_cnt) & cnt_csr[1] == 8'(csr_cnt) & cnt_csr[2] == 8'(csr_cnt)));
       end
       SET_FLAG_SR: begin : set_flag_sr
         recovery_nxstate = el2_mubi_mux_recovery_state_true(.sel(state_recovered_flag), .match(RESTART_CPU), .mismatch(SET_FLAG_SR));

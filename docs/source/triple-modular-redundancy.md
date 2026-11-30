@@ -204,6 +204,53 @@ To enable the latch based gating feature pass the following options to the `veer
 -set=triple_modular_redundancy_isolate_latch=1
 ```
 
+### Halt timeout
+
+The first recovery stage requests a halt from all cores and waits for the acknowledgement from every active core that is not marked as faulty.
+The halt acknowledgement is also compared by the execution control voter, so a single core that does not acknowledge is outvoted, marked as faulty and recovered like any other faulty core.
+The recovery stalls indefinitely when cores it awaits for never acknowledge, for example when:
+
+* all three cores fail to acknowledge, so no voter detects a mismatch,
+* two cores fail to acknowledge, so they outvote the acknowledging core, which gets marked as faulty instead,
+* one core is already faulty and the voter's mismatch on the halt acknowledge marks the acknowledging core as faulty, leaving only the stalled core being watched.
+
+The halt timeout bounds that wait.
+When the FSM spends the configured number of cycles in the halt step without receiving all acknowledges, it takes one of two actions:
+
+* Fatal error - `tmr_fatal` and `tmr_recovery_fault` are asserted, and the FSM stays in the halt step.
+  A late acknowledgement does not resume the recovery. Only a hard reset via `rst_l` clears this state.
+* Reset without recovery - state retrieval and state restoration are skipped.
+  All active cores are synchronously reset and restarted from `rst_vec`, not from the stored PC, with the GPRs, CSRs and the MCPC state at their reset values.
+  The fault flags are cleared as at the end of a regular recovery, and the FSM returns to idle. ICCM and DCCM contents are preserved.
+  `tmr_fatal`, if already latched, stays asserted until `rst_l` is asserted.
+
+The timeout is configured with the following `veer.config` options:
+
+:::{list-table} Halt timeout configuration
+:header-rows: 1
+* - **Option**
+  - **Values**
+  - **Default**
+  - **Description**
+* - `tmr_halt_timeout_cycles`
+  - 0 to 2^32-1
+  - 0
+  - Number of cycles to wait for the halt acknowledgement. 0 disables the timeout and removes its logic
+* - `tmr_halt_timeout_action`
+  - 0, 1
+  - 0
+  - Action on timeout: 0: fatal error, 1: reset all cores without recovery
+:::
+
+For example, to enable a 1000-cycle timeout with reset without recovery::
+```
+-set=triple_modular_redundancy_enable=1 -set=tmr_halt_timeout_cycles=1000 -set=tmr_halt_timeout_action=1
+```
+
+The timeout counter is triplicated and majority-voted, and is `$clog2(tmr_halt_timeout_cycles + 1)` bits wide.
+The FSM leaves the halt step only after the acknowledgements have been seen in two consecutive cycles, so values below 3 always expire, even when the cores acknowledge in the first cycle.
+Set `tmr_halt_timeout_cycles` above the worst-case halt latency of the cores.
+
 ## Low level implementation
 ### Majority voting
 

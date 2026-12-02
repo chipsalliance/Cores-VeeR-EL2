@@ -311,6 +311,11 @@ jobs:
       contents: write
     name: Publish-to-GH-Pages
     needs: [Check-PR-Origin, Report-Coverage, Build-Docs]
+    # Docs are published on every run, coverage only when it's merged at the end of a rotation cycle
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' &&
+      needs.Build-Docs.result == 'success' && needs.Report-Coverage.result != 'failure'
     uses: ./.github/workflows/publish-webpage.yml
     with:
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
+      coverage: ${{ needs.Report-Coverage.result == 'success' }}

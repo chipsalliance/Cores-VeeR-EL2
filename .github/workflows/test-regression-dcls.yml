@@ -3,6 +3,10 @@ name: Regression tests DCLS
 on:
   workflow_call:
     inputs:
+      rotation:
+        description: "Rotation bucket of the tests to run (<bucket>/<number of buckets>), all tests if empty"
+        type: string
+        default: ""
       run_custom:
         type: boolean
         default: true
@@ -10,6 +14,9 @@ on:
 defaults:
   run:
     shell: bash
+
+env:
+  ROTATION: ${{ inputs.rotation }}
 
 jobs:
   generate-matrix:
@@ -24,6 +31,9 @@ jobs:
       icache_addr_xor_delays: ${{ steps.select-icache-addr-xor-delays.outputs.delays }}
       icache_addr_xor_waypacks: ${{ steps.select-icache-addr-xor-waypacks.outputs.waypacks }}
       dccm_wr_readback_delays: ${{ steps.select-dccm-wr-readback-delays.outputs.delays }}
+      iccm_addr_xor_tests: ${{ steps.select-iccm-addr-xor.outputs.tests }}
+      dccm_addr_xor_tests: ${{ steps.select-dccm-addr-xor.outputs.tests }}
+      regfile_read_delays: ${{ steps.select-regfile-read-delays.outputs.delays }}
     steps:
       - uses: actions/checkout@v4
       - name: Select tests
@@ -60,8 +70,9 @@ jobs:
             '0,1,2,3,4')" | tee -a $GITHUB_OUTPUT
       - name: Select ICache address-XOR waypacks
         id: select-icache-addr-xor-waypacks
+        # Only the delays rotate, so that all the combinations are run in a cycle
         run: |
-          echo "waypacks=$(python3 .github/scripts/select_tests.py \
+          echo "waypacks=$(ROTATION= python3 .github/scripts/select_tests.py \
             '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-icache-addr-xor-waypack' 1 \
             '0,1')" | tee -a $GITHUB_OUTPUT
       - name: Select DCCM write-readback delays
@@ -73,33 +84,43 @@ jobs:
       - name: Select MUBI configs
         id: select-mubi
         run: |
-          python3 -c "
-          import json, random
-          all_configs = [
-              {'width': 2, 'true_val': '0x2', 'false_val': '0x1'},
-              {'width': 4, 'true_val': '0xE', 'false_val': '0x1'},
-              {'width': 4, 'true_val': '0xA', 'false_val': '0x5'},
-              {'width': 8, 'true_val': '0xFE', 'false_val': '0x1'},
-              {'width': 8, 'true_val': '0x55', 'false_val': '0xAA'},
-              {'width': 16, 'true_val': '0xFFFE', 'false_val': '0x0001'},
-              {'width': 16, 'true_val': '0x5555', 'false_val': '0xAAAA'},
-              {'width': 32, 'true_val': '0xFFFFFFFE', 'false_val': '0x00000001'},
-              {'width': 32, 'true_val': '0x55555555', 'false_val': '0xAAAAAAAA'},
-          ]
-          event_name = '${{ github.event_name }}'
-          seed = '${{ github.event.pull_request.head.sha || github.sha }}-mubi'
-          if event_name == 'pull_request':
-              pool = [c for c in all_configs if c['width'] != 8]
-              selected = random.Random(seed).sample(pool, min(2, len(pool)))
-              selected.sort(key=lambda c: (c['width'], c['true_val'], c['false_val']))
-          else:
-              selected = all_configs
-          print('configs=' + json.dumps(selected))
-          " | tee -a $GITHUB_OUTPUT
+          echo "configs=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-mubi' 2 \
+            '[
+              {"width": 2, "true_val": "0x2", "false_val": "0x1"},
+              {"width": 4, "true_val": "0xE", "false_val": "0x1"},
+              {"width": 4, "true_val": "0xA", "false_val": "0x5"},
+              {"width": 8, "true_val": "0xFE", "false_val": "0x1"},
+              {"width": 8, "true_val": "0x55", "false_val": "0xAA"},
+              {"width": 16, "true_val": "0xFFFE", "false_val": "0x0001"},
+              {"width": 16, "true_val": "0x5555", "false_val": "0xAAAA"},
+              {"width": 32, "true_val": "0xFFFFFFFE", "false_val": "0x00000001"},
+              {"width": 32, "true_val": "0x55555555", "false_val": "0xAAAAAAAA"}
+            ]' \
+            '[{"width": 8, "true_val": "0xFE", "false_val": "0x1"}, {"width": 8, "true_val": "0x55", "false_val": "0xAA"}]')" | tee -a $GITHUB_OUTPUT
+      - name: Select ICCM address-XOR tests
+        id: select-iccm-addr-xor
+        run: |
+          echo "tests=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-iccm-addr-xor' 100 \
+            'iccm_addr_xor,iccm_addr_xor_ecc_corr,hello_world_iccm,hello_world,ecc')" | tee -a $GITHUB_OUTPUT
+      - name: Select DCCM address-XOR tests
+        id: select-dccm-addr-xor
+        run: |
+          echo "tests=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-dccm-addr-xor' 100 \
+            'dccm_addr_xor,hello_world_dccm,ecc')" | tee -a $GITHUB_OUTPUT
+      - name: Select regfile read delays
+        id: select-regfile-read-delays
+        run: |
+          echo "delays=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-regfile-read-delay' 100 \
+            '0,1,2,3,4')" | tee -a $GITHUB_OUTPUT
 
   regression-tests:
     name: Regression tests
     needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.tests != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -185,6 +206,7 @@ jobs:
   regression-tests-dcls-extended:
     name: Regression tests (DCLS extended)
     needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.dcls_extended_tests != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -246,6 +268,8 @@ jobs:
 
   regression-tests-iccm-addr-xor:
     name: Regression tests (DCLS + ICCM address-XOR)
+    needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.iccm_addr_xor_tests != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -254,7 +278,7 @@ jobs:
         # ICCM-exercising subset, built with DCLS + RV_ICCM_ADDR_XOR enabled. The XOR feature
         # only affects the ICCM data path and is privilege-independent, so a single priv level
         # of these ICCM/ECC tests is enough to exercise it without re-running the full matrix.
-        test: ["iccm_addr_xor", "iccm_addr_xor_ecc_corr", "hello_world_iccm", "hello_world", "ecc"]
+        test: ${{ fromJSON(needs.generate-matrix.outputs.iccm_addr_xor_tests) }}
         coverage: ["all"]
         priv: ["0"]
         tb_extra_args: [""]
@@ -311,6 +335,7 @@ jobs:
   regression-tests-dccm-wr-readback:
     name: Regression tests (DCLS + DCCM write readback)
     needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.dccm_wr_readback_delays != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -378,6 +403,8 @@ jobs:
 
   regression-tests-dccm-addr-xor:
     name: Regression tests (DCLS + DCCM address-XOR)
+    needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.dccm_addr_xor_tests != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -386,7 +413,7 @@ jobs:
         # DCCM-exercising subset, built with DCLS + RV_DCCM_ADDR_XOR enabled. The XOR feature
         # only affects the DCCM data path and is privilege-independent, so a single priv level
         # of these DCCM/ECC tests is enough to exercise it without re-running the full matrix.
-        test: ["dccm_addr_xor", "hello_world_dccm", "ecc"]
+        test: ${{ fromJSON(needs.generate-matrix.outputs.dccm_addr_xor_tests) }}
         coverage: ["all"]
         priv: ["0"]
         tb_extra_args: [""]
@@ -443,6 +470,7 @@ jobs:
   regression-tests-icache-addr-xor:
     name: Regression tests (DCLS + ICache address-XOR)
     needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.icache_addr_xor_delays != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -514,6 +542,7 @@ jobs:
   regression-tests-icache-ecc:
     name: Regression tests (DCLS + ICache ECC/Parity)
     needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.icache_ecc_tests != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -589,6 +618,7 @@ jobs:
   regression-tests-mubi:
     name: DCLS MUBI Regression
     needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.mubi_configs != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -656,6 +686,8 @@ jobs:
 
   regression-tests-dcls-regfile-read:
     name: Regression tests (DCLS + Regfile Read)
+    needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.regfile_read_delays != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -667,7 +699,7 @@ jobs:
         regfile_read_enable: ["0", "1"]
         coverage: ["all"]
         priv: ["0"]
-        delay: ["0", "1", "2", "3", "4"]
+        delay: ${{ fromJSON(needs.generate-matrix.outputs.regfile_read_delays) }}
         tb_extra_args: [""]
         exclude:
           - test: "dcls_regfile_read"
@@ -729,7 +761,7 @@ jobs:
 
   custom-regression-tests:
     name: Custom regression tests
-    if: inputs.run_custom
+    if: inputs.run_custom && needs.generate-matrix.outputs.custom_tests != '[]'
     needs: [generate-matrix]
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: antmicro/centos-dev-tools

@@ -12,6 +12,7 @@ module el2_tmr_recovery_fsm
     input  logic clk,
     input  logic rst_l,
     input  el2_mubi_t   external_flag,
+    input  el2_mubi_t   dma_pending,
     output el2_mubi_t   clear_external_flag,
 
     input  el2_mubi_t   faulty_core[3],
@@ -96,6 +97,7 @@ module el2_tmr_recovery_fsm
   logic int_mpc_debug_run_req_veer;
   logic int_mpc_debug_run_ack_veer,  int_mpc_debug_run_ack_veer_d;
   logic int_mpc_reset_run_req_veer;
+  el2_mubi_t dma_pending_d;
 
   for (genvar i=0; i < 3; ++i) begin : mux_exec_ctrl_signals
     assign mpc_debug_halt_req_veer[i] = recovery_state == IDLE | recovery_state == '0 ? ext_mpc_debug_halt_req_veer[i] : int_mpc_debug_halt_req_veer;
@@ -117,9 +119,9 @@ module el2_tmr_recovery_fsm
   assign sync_rst_l = !sync_rst;
   assign gate_outputs = el2_mubi_reg_comp(32'(recovery_state), 32'(RESET_CPU));
 
-  rvdff #(.WIDTH(2)) cpu_exec_status_d (.*,
-    .din ({int_mpc_debug_halt_ack_veer,   int_mpc_debug_run_ack_veer  }),
-    .dout({int_mpc_debug_halt_ack_veer_d, int_mpc_debug_run_ack_veer_d})
+  rvdff #(.WIDTH(2+$bits(el2_mubi_t))) cpu_exec_status_d (.*,
+    .din ({int_mpc_debug_halt_ack_veer,   int_mpc_debug_run_ack_veer  , dma_pending  }),
+    .dout({int_mpc_debug_halt_ack_veer_d, int_mpc_debug_run_ack_veer_d, dma_pending_d})
   );
 
   assign int_mpc_debug_halt_req_veer = recovery_state == HALT_CORES;
@@ -539,7 +541,8 @@ module el2_tmr_recovery_fsm
       end
       HALT_CORES: begin : halt_cores
         recovery_nxstate = READ_REG;
-        recovery_state_en = (int_mpc_debug_halt_ack_veer & int_mpc_debug_halt_ack_veer_d);
+        recovery_state_en = (int_mpc_debug_halt_ack_veer & int_mpc_debug_halt_ack_veer_d) &
+                            (mubi_check_false(dma_pending) & mubi_check_false(dma_pending_d));
       end
       READ_REG: begin : read_reg
         recovery_nxstate = SET_FLAG_RD;

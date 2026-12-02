@@ -3,6 +3,10 @@ name: VeeR-EL2 Microarchitectural tests
 on:
   workflow_call:
     inputs:
+      rotation:
+        description: "Rotation bucket of the tests to run (<bucket>/<number of buckets>), all tests if empty"
+        type: string
+        default: ""
       run_custom:
         type: boolean
         default: true
@@ -10,6 +14,9 @@ on:
 defaults:
   run:
     shell: bash
+
+env:
+  ROTATION: ${{ inputs.rotation }}
 
 jobs:
   lint:
@@ -43,55 +50,13 @@ jobs:
           popd
   tests:
     name: Microarchitectural tests
+    needs: generate-matrix
+    if: needs.generate-matrix.outputs.tests != '[]'
     runs-on: ubuntu-24.04
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
       matrix:
-        include:
-          - test: "block/pic"
-            artifact: "block_pic"
-          - test: "block/pic_gw"
-            artifact: "block_pic_gw"
-          - test: "block/dma"
-            artifact: "block_dma"
-          - test: "block/ifu_compress"
-            artifact: "block_ifu_compress"
-          - test: "block/ifu_mem_ctl"
-            artifact: "block_ifu_mem_ctl"
-          - test: "block/dec_tl"
-            artifact: "block_dec_tl"
-          - test: "block/dec_ib"
-            artifact: "block_dec_ib"
-          - test: "block/exu_alu"
-            artifact: "block_exu_alu"
-          - test: "block/exu_mul"
-            artifact: "block_exu_mul"
-          - test: "block/exu_div"
-            artifact: "block_exu_div"
-          - test: "block/iccm"
-            artifact: "block_iccm"
-          - test: "block/dccm"
-            artifact: "block_dccm"
-          - test: "block/lib_axi4_to_ahb"
-            artifact: "block_lib_axi4_to_ahb"
-          - test: "block/lib_ahb_to_axi4"
-            artifact: "block_lib_ahb_to_axi4"
-          - test: "block/pmp"
-            artifact: "block_pmp"
-          - test: "block/pmp_random"
-            artifact: "block_pmp_random"
-          - test: "block/dec_pmp_ctl"
-            artifact: "block_dec_pmp_ctl"
-          - test: "block/dmi"
-            artifact: "block_dmi"
-          - test: "block/lsu_tl"
-            artifact: "block_lsu_tl"
-          - test: "block/dec_tlu_ctl"
-            artifact: "block_dec_tlu_ctl"
-          - test: "block/dec"
-            artifact: "block_dec"
-          - test: "block/dcls"
-            artifact: "block_dcls"
+        test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
     env:
       CCACHE_DIR: "/opt/verification/.cache/"
       DEBIAN_FRONTEND: "noninteractive"
@@ -123,6 +88,7 @@ jobs:
           echo "TEST_TYPE=$TEST_TYPE" >> $GITHUB_ENV
           echo "TEST_NAME=$TEST_NAME" >> $GITHUB_ENV
           echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
+          echo "ARTIFACT=${TEST_TYPE}_${TEST_NAME}" >> $GITHUB_ENV
 
           # Fix random generator seed
           echo "RANDOM_SEED=1377424946" >> $GITHUB_ENV
@@ -160,43 +126,51 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: uarch_tests_coverage_data-${{ matrix.artifact }}
+          name: uarch_tests_coverage_data-${{ env.ARTIFACT }}
           path: ./results/*.info
 
       - name: Upload test logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: uarch_tests_logs-${{ matrix.artifact }}
+          name: uarch_tests_logs-${{ env.ARTIFACT }}
           path: |
             verification/${{ matrix.test }}/*.log
             verification/${{ matrix.test }}/*.vcd.zip
 
-  generate-tmr-matrix:
-    name: Select TMR microarchitectural tests
+  generate-matrix:
+    name: Select microarchitectural tests
     runs-on: ubuntu-24.04
     outputs:
       tests: ${{ steps.select.outputs.tests }}
+      tmr_tests: ${{ steps.select-tmr.outputs.tests }}
     steps:
       - uses: actions/checkout@v4
       - name: Select tests
         id: select
+        run: |
+          echo "tests=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 100 \
+            'block/pic,block/pic_gw,block/dma,block/ifu_compress,block/ifu_mem_ctl,block/dec_tl,block/dec_ib,block/exu_alu,block/exu_mul,block/exu_div,block/iccm,block/dccm,block/lib_axi4_to_ahb,block/lib_ahb_to_axi4,block/pmp,block/pmp_random,block/dec_pmp_ctl,block/dmi,block/lsu_tl,block/dec_tlu_ctl,block/dec,block/dcls')" | tee -a $GITHUB_OUTPUT
+      - name: Select TMR tests
+        id: select-tmr
         # Entries are <test directory>:<nox session>. Pull requests run all
         # but the long tests listed last, which run in the nightly build.
         run: |
           echo "tests=$(python3 .github/scripts/select_tests.py \
-            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 100 \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-tmr' 100 \
             'tmr_voter:tmr_voter,ecc_counter:ecc_counter,tmr_axi_m:tmr_axi_m,tmr_axi_s:tmr_axi_s,tmr_axi_counter:tmr_axi_counter,tmr_iccm:tmr_iccm,tmr_dccm:tmr_dccm,tmr_ic:tmr_ic,tmr_pic:tmr_pic,tmr_dmi:tmr_dmi,tmr_misc:tmr_misc,tmr_exec:tmr_exec,tmr_boot_config:tmr_boot_config,tmr_recovery_fsm:tmr_recovery_fsm,tmr_cutoff:tmr_cutoff' \
             'tmr_recovery_fsm:tmr_recovery_fsm,tmr_cutoff:tmr_cutoff')" | tee -a $GITHUB_OUTPUT
 
   tmr_tests:
     name: TMR microarchitectural tests
-    needs: generate-tmr-matrix
+    needs: generate-matrix
+    if: needs.generate-matrix.outputs.tmr_tests != '[]'
     runs-on: ubuntu-24.04
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
       matrix:
-        test: ${{ fromJSON(needs.generate-tmr-matrix.outputs.tests) }}
+        test: ${{ fromJSON(needs.generate-matrix.outputs.tmr_tests) }}
     env:
       CCACHE_DIR: "/opt/verification/.cache/"
       DEBIAN_FRONTEND: "noninteractive"
@@ -237,34 +211,13 @@ jobs:
 
   custom_tests:
     name: Run custom Microarchitectural tests
-    if: inputs.run_custom
+    needs: generate-matrix
+    if: inputs.run_custom && needs.generate-matrix.outputs.tests != '[]'
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: antmicro/centos-dev-tools
     strategy:
       matrix:
-        test:
-          - "block/pic"
-          - "block/pic_gw"
-          - "block/dma"
-          - "block/ifu_compress"
-          - "block/ifu_mem_ctl"
-          - "block/dec_tl"
-          - "block/dec_ib"
-          - "block/exu_alu"
-          - "block/exu_mul"
-          - "block/exu_div"
-          - "block/iccm"
-          - "block/dccm"
-          - "block/lib_axi4_to_ahb"
-          - "block/lib_ahb_to_axi4"
-          - "block/pmp"
-          - "block/pmp_random"
-          - "block/dec_pmp_ctl"
-          - "block/dmi"
-          - "block/lsu_tl"
-          - "block/dec_tlu_ctl"
-          - "block/dec"
-          - "block/dcls"
+        test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
     env:
       GHA_EXTERNAL_DISK: additional-tools
       GHA_SA: gh-sa-veer-uploader
@@ -279,61 +232,27 @@ jobs:
         env:
           TEST: ${{ matrix.test }}
 
-  custom_tmr_tests_pr:
+  custom_tmr_tests:
     name: Run custom TMR Microarchitectural tests
-    if: inputs.run_custom
+    needs: generate-matrix
+    if: inputs.run_custom && needs.generate-matrix.outputs.tmr_tests != '[]'
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: antmicro/centos-dev-tools
     strategy:
       matrix:
-        test:
-          - "block/tmr_voter"
-          - "block/ecc_counter"
-          - "block/tmr_axi_m"
-          - "block/tmr_axi_s"
-          - "block/tmr_axi_counter"
-          - "block/tmr_iccm"
-          - "block/tmr_dccm"
-          - "block/tmr_ic"
-          - "block/tmr_pic"
-          - "block/tmr_dmi"
-          - "block/tmr_misc"
-          - "block/tmr_exec"
-          - "block/tmr_boot_config"
+        test: ${{ fromJSON(needs.generate-matrix.outputs.tmr_tests) }}
     env:
       GHA_EXTERNAL_DISK: additional-tools
       GHA_SA: gh-sa-veer-uploader
-      TEST: ${{ matrix.test }}
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: Perform custom tests
-        run: _secret_custom_uarch:23
-        env:
-          TEST: ${{ matrix.test }}
-
-  custom_tmr_tests_slow:
-    name: Run custom long TMR Microarchitectural tests
-    if: ${{ github.event_name != 'pull_request' && inputs.run_custom }}
-    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
-    container: antmicro/centos-dev-tools
-    strategy:
-      matrix:
-        test:
-          - "block/tmr_recovery_fsm"
-          - "block/tmr_cutoff"
-    env:
-      GHA_EXTERNAL_DISK: additional-tools
-      GHA_SA: gh-sa-veer-uploader
-      TEST: ${{ matrix.test }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
+      - name: Set test
+        run: |
+          TEST=${{ matrix.test }}
+          echo "TEST=block/${TEST%%:*}" >> $GITHUB_ENV
 
       - name: Perform custom tests
         run: _secret_custom_uarch:23
-        env:
-          TEST: ${{ matrix.test }}

@@ -286,6 +286,66 @@ jobs:
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
       coverage_run_ids: ${{ needs.Rotation.outputs.coverage_run_ids }}
 
+  Test-Status:
+    name: Collect test status
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    needs: [
+      Test-DCLS,
+      Test-TMR,
+      Test-Regression-Cache-Waypack-0-num-ways-2,
+      Test-Regression-Cache-Waypack-0-num-ways-4,
+      Test-Regression-Cache-Waypack-1-num-ways-2,
+      Test-Regression-Cache-Waypack-1-num-ways-4,
+      Test-Exceptions-Regression,
+      Test-Verification,
+      Test-Microarchitectural,
+      Test-RISCV-DV,
+      Test-RISCOF,
+      Test-UVM,
+      Test-Renode,
+      Test-Zephyr,
+      Test-OpenOCD
+    ]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    steps:
+      # jobs.<workflow>.<job>: {status, url, duration} of every finished test job, '.' is the dashboard's path separator
+      - name: Collect job results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir veer_el2_tests_tests
+          gh api --paginate -X GET repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs -f per_page=100 --jq '.jobs[]' \
+            | jq -s '
+              map(select((.name | startswith("Test-")) and (.name | test(" / (Generate|Select|Lint) ") | not)
+                and (.conclusion | IN("success", "failure", "cancelled"))))
+              | {units: {duration: "s"}, jobs: (reduce .[] as $job ({}; setpath($job.name | split(" / ") | map(gsub("\\."; "_"));
+                  {status: {success: "passed", failure: "failed", cancelled: "canceled"}[$job.conclusion], url: $job.html_url,
+                   duration: (($job.completed_at | fromdate) - ($job.started_at | fromdate))})))}
+            ' > veer_el2_tests_tests/tests_report.json
+          jq -r 'if [.. | .status? | select(. == "failed")] != [] then "failure" else "success" end' \
+            veer_el2_tests_tests/tests_report.json | tee veer_el2_tests_tests/job_status
+
+      - name: Upload test status
+        uses: actions/upload-artifact@v4
+        with:
+          name: veer_el2_tests_tests
+          path: veer_el2_tests_tests
+
+  Tests-Dashboard:
+    name: Tests-Dashboard
+    # After the webpage deployment, both deploy to gh-pages
+    needs: [Test-Status, Publish-to-GH-Pages]
+    if: ${{ !cancelled() && needs.Test-Status.result == 'success' }}
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: ./.github/workflows/metrics-dashboard.yml
+    with:
+      dashboard: tests_dashboard
+      artifacts: veer_el2_tests_
+
   Upload-PR-Info:
     name: Upload PR info
     if: github.event_name == 'pull_request'

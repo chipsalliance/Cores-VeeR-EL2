@@ -44,6 +44,7 @@ import el2_pkg::*;
    output logic                 free_l2clk,
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
    output logic                 active_state,
+   output logic                 lsu_idle_any,
 `endif
 
    output logic [31:0] trace_rv_i_insn_ip,
@@ -758,7 +759,9 @@ import el2_pkg::*;
    logic [31:0]  lsu_imprecise_error_addr_any;
    logic         lsu_load_stall_any;       // This is for blocking loads
    logic         lsu_store_stall_any;      // This is for blocking stores
+`ifndef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
    logic         lsu_idle_any;             // doesn't include DMA
+`endif
    logic         lsu_active;               // lsu is active. used for clock
 
 

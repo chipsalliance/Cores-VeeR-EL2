@@ -422,6 +422,7 @@ module el2_tmr_complex
   logic        free_l2clk_veer[3];
   logic        timer_int_veer[3];
   logic        soft_int_veer[3];
+  logic        lsu_idle_any_veer[3];
 
   logic [31:0] trace_rv_i_insn_ip_veer[3];
   logic [31:0] trace_rv_i_address_ip_veer[3];
@@ -923,6 +924,7 @@ module el2_tmr_complex
 
   logic dec_tlu_bus_clk_override_int;
   logic dec_tlu_force_halt_int;
+  logic lsu_idle_any_int;
 
   // PIC ports
   logic        pic_clk_override_int;
@@ -1081,10 +1083,12 @@ module el2_tmr_complex
   //-------------------------------------------------------------------
   // AXI incoming request transaction inhibit
 
+  rvtmr #(1) tmr_lsu_idle_voter (.I(lsu_idle_any_veer), .O(lsu_idle_any_int));
+
   el2_mubi_pkg::el2_mubi_t fsm_external_flag;
 
-  assign dma_axi_inhibit   = tmr_fault;
-  assign fsm_external_flag = mubi_and(tmr_fault, mubi_not(dma_axi_pending));
+  assign dma_axi_inhibit   = mubi_and(tmr_fault, mubi_from_bool(lsu_idle_any_int));
+  assign fsm_external_flag = tmr_fault;
 
   //-------------------------------------------------------------------
 
@@ -1167,6 +1171,7 @@ module el2_tmr_complex
       .*,
       .faulty_core(tmr_core_fault),
       .external_flag(fsm_external_flag),
+      .dma_pending(dma_axi_pending),
       .clear_external_flag(tmr_fault_clr),
       .sync_rst_l(sync_rst_l),
       .gate_outputs(tmr_output_inhibit),
@@ -1244,6 +1249,7 @@ module el2_tmr_complex
 
     // Internal timer
     logic active_state_ungated;
+    logic lsu_idle_any_ungated;
     logic dec_tlu_dec_clk_override_ungated;
     logic dec_csr_wen_r_mod_ungated;
     logic [11:0] dec_csr_wraddr_r_ungated;
@@ -1259,6 +1265,7 @@ module el2_tmr_complex
     logic internal_dbg_halt_timers_ungated;
 
     rvogate #(1) u_active_state_gate (.*, .din(active_state_ungated), .dout(active_state_veer[i]));
+    rvogate #(1) u_lsu_idle_any_gate (.*, .din(lsu_idle_any_ungated), .dout(lsu_idle_any_veer[i]));
     rvogate #(1) u_dec_tlu_dec_clk_override_gate (.*, .din(dec_tlu_dec_clk_override_ungated), .dout(dec_tlu_dec_clk_override_veer[i]));
     rvogate #(1) u_dec_csr_wen_r_mod_gate (.*, .din(dec_csr_wen_r_mod_ungated), .dout(dec_csr_wen_r_mod_veer[i]));
     rvogate #(12) u_dec_csr_wraddr_r_gate (.*, .din(dec_csr_wraddr_r_ungated), .dout(dec_csr_wraddr_r_veer[i]));
@@ -1283,6 +1290,7 @@ module el2_tmr_complex
         .nmi_vec(nmi_vec_veer[i]),
         .core_rst_l(core_rst_l_veer[i]),
         .active_state(active_state_ungated),
+        .lsu_idle_any(lsu_idle_any_ungated),
         .active_l2clk(active_l2clk_veer[i]),
         .free_l2clk(free_l2clk_veer[i]),
         .trace_rv_i_insn_ip(trace_rv_i_insn_ip_veer[i]),

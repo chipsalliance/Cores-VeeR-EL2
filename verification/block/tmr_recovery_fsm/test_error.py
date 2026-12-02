@@ -180,6 +180,7 @@ class TestFatalError(BaseTest):
             # Create sequences
             fsm_start_item = ExtFlagsItem()
             fsm_start_item.ext = MuBiTrue
+            fsm_start_item.dma = MuBiTrue
             fsm_start_item.faulty_core[faulty_core] = MuBiTrue
             fsm_start_item.drive_ext = True
             fsm_start_seq = TransactionSequence("fsm_start_seq", [fsm_start_item], flag_seqr)

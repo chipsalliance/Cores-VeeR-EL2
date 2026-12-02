@@ -184,7 +184,7 @@ jobs:
         # Entries are <test directory>:<nox session>. Pull requests run all
         # but the long tests listed last, which run in the nightly build.
         run: |
-          echo "tests=$(python3 .github/scripts/select_pr_tests.py \
+          echo "tests=$(python3 .github/scripts/select_tests.py \
             '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 100 \
             'tmr_voter:tmr_voter,ecc_counter:ecc_counter,tmr_axi_m:tmr_axi_m,tmr_axi_s:tmr_axi_s,tmr_axi_counter:tmr_axi_counter,tmr_iccm:tmr_iccm,tmr_dccm:tmr_dccm,tmr_ic:tmr_ic,tmr_pic:tmr_pic,tmr_dmi:tmr_dmi,tmr_misc:tmr_misc,tmr_exec:tmr_exec,tmr_boot_config:tmr_boot_config,tmr_recovery_fsm:tmr_recovery_fsm,tmr_cutoff:tmr_cutoff' \
             'tmr_recovery_fsm:tmr_recovery_fsm,tmr_cutoff:tmr_cutoff')" | tee -a $GITHUB_OUTPUT

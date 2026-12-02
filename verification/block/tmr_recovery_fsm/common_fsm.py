@@ -388,22 +388,28 @@ class ExternalFlagSequence(uvm_sequence):
     A sequence which drives external flag and responds to clear request
     """
 
-    def __init__(self, name, seqr, clear_delay=0, faulty_core=None):
+    def __init__(
+        self, name, seqr, set_flag_delay=0, set_dma_idle=0, clear_delay=0, faulty_core=None
+    ):
         self.seqr = seqr
         self.clear_delay = clear_delay
         self.faulty_core = faulty_core
+        self.set_flag_delay = set_flag_delay
+        self.set_dma_idle = set_dma_idle
         super().__init__(name)
 
     async def body(self):
-        item = ExtFlagsItem()
-        item.ext = MuBiTrue
-        item.faulty_core = [MuBiFalse for _ in range(3)]
-        if self.faulty_core is not None:
-            item.faulty_core[self.faulty_core] = MuBiTrue
-        item.drive_ext = True
-        await self.seqr.start_item(item)
-        await self.seqr.finish_item(item)
-        _ = await self.seqr.get_response()
+        for i in range(max(self.set_flag_delay, self.set_dma_idle) + 1):
+            item = ExtFlagsItem()
+            item.ext = MuBiTrue if i >= self.set_flag_delay else MuBiFalse
+            item.dma = MuBiFalse if i >= self.set_dma_idle else MuBiTrue
+            item.faulty_core = [MuBiFalse for _ in range(3)]
+            if self.faulty_core is not None:
+                item.faulty_core[self.faulty_core] = MuBiTrue
+            item.drive_ext = True
+            await self.seqr.start_item(item)
+            await self.seqr.finish_item(item)
+            _ = await self.seqr.get_response()
 
         item = ExtFlagsItem()
         item.wait_for_clr = True

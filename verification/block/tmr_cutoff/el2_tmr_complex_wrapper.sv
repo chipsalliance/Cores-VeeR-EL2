@@ -422,6 +422,7 @@ module el2_tmr_complex_wrapper
     output logic                 iccm_ecc_double_error,
     output logic                 dccm_ecc_single_error,
     output logic                 dccm_ecc_double_error,
+    output logic                 dccm_write_readback_error,
 
     input logic [pt.PIC_TOTAL_INT:1]           extintsrc_req,
     input logic                   timer_int,

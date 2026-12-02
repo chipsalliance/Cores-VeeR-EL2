@@ -353,6 +353,7 @@ class ExtFlagsItem(uvm_sequence_item):
     def __init__(self, name="ExtFlagsItem"):
         super().__init__(name)
         self.ext = MuBiFalse
+        self.dma = MuBiFalse
         self.faulty_core = [MuBiFalse for _ in range(3)]
         self.clr = MuBiFalse
         self.drive_ext = False
@@ -362,7 +363,7 @@ class ExtFlagsItem(uvm_sequence_item):
     def __str__(self):
         return (
             f"ExtFlagsItem(timestamp={self.timestamp}, "
-            + f"ext={self.ext}, faulty_core={self.faulty_core}, clr={self.clr}, "
+            + f"ext={self.ext}, dma={self.dma}, faulty_core={self.faulty_core}, clr={self.clr}, "
             + f"drive_ext={self.drive_ext}, wait_for_clr={self.wait_for_clr}"
             + ")"
         )
@@ -552,7 +553,7 @@ class ExternalFlagMonitor(uvm_monitor):
             await RisingEdge(self.clock_domain.clk)
             await ReadOnly()
 
-            curr_flags = {i: self.signals[i].value for i in ["ext", "clr"]}
+            curr_flags = {i: self.signals[i].value for i in ["ext", "clr", "dma"]}
             curr_flags["faulty_core"] = [sig.value for sig in self.signals["faulty_core"]]
 
             if prev_flags is None:
@@ -563,6 +564,7 @@ class ExternalFlagMonitor(uvm_monitor):
                 item.timestamp = get_sim_time(units="ps")
                 item.ext = curr_flags["ext"]
                 item.clr = curr_flags["clr"]
+                item.dma = curr_flags["dma"]
                 item.faulty_core = curr_flags["faulty_core"]
                 self.logger.debug(f"External flags: {str(item)}")
 
@@ -594,6 +596,7 @@ class ExternalFlagDriver(uvm_driver):
             if it.drive_ext:
                 self.logger.debug(f"Driving ext with {it.ext}")
                 self.signals["ext"].value = it.ext
+                self.signals["dma"].value = it.dma
                 for sig, value in zip(self.signals["faulty_core"], it.faulty_core):
                     sig.value = value
                 await RisingEdge(self.clock_domain.clk)
@@ -1022,6 +1025,7 @@ class BaseEnv(uvm_env):
             clock_domain=self.clock_domain,
             signals={
                 "ext": getattr(cocotb.top, "external_flag"),
+                "dma": getattr(cocotb.top, "dma_pending"),
                 "clr": getattr(cocotb.top, "clear_external_flag"),
                 "faulty_core": getattr(cocotb.top, "faulty_core"),
             },
@@ -1108,6 +1112,7 @@ class BaseEnv(uvm_env):
             clock_domain=self.clock_domain,
             signals={
                 "ext": getattr(cocotb.top, "external_flag"),
+                "dma": getattr(cocotb.top, "dma_pending"),
                 "clr": getattr(cocotb.top, "clear_external_flag"),
                 "faulty_core": getattr(cocotb.top, "faulty_core"),
             },
@@ -1218,6 +1223,8 @@ class BaseTest(uvm_test):
             sig.value = 0
         for sig in cocotb.top.recovery_priv_mode_rddata_veer:
             sig.value = 0
+
+        cocotb.top.dma_pending.value = MuBiFalse
 
         for sig in cocotb.top.mpc_debug_halt_ack_veer:
             sig.value = 0

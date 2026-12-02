@@ -2862,16 +2862,15 @@ end
 always @(negedge core_clk) begin
   if (mailbox_write && mailbox_data[7:0] == 8'hB0) begin
     case (mailbox_data[9:8])
-      0: begin
-        release `TMR_COMPLEX.tmr_core_fault[0];
-        release `TMR_COMPLEX.tmr_core_fault[1];
-        release `TMR_COMPLEX.tmr_core_fault[2];
-      end
-      1: force `TMR_COMPLEX.tmr_core_fault[0] = el2_mubi_pkg::El2MuBiTrue;
-      2: force `TMR_COMPLEX.tmr_core_fault[1] = el2_mubi_pkg::El2MuBiTrue;
-      3: force `TMR_COMPLEX.tmr_core_fault[2] = el2_mubi_pkg::El2MuBiTrue;
+      1: force `TMR_COMPLEX.tmr_fault_q[0] = el2_mubi_pkg::El2MuBiTrue;
+      2: force `TMR_COMPLEX.tmr_fault_q[1] = el2_mubi_pkg::El2MuBiTrue;
+      3: force `TMR_COMPLEX.tmr_fault_q[2] = el2_mubi_pkg::El2MuBiTrue;
       default: begin end
     endcase
+    repeat (3) @(posedge core_clk);
+    release `TMR_COMPLEX.tmr_fault_q[0];
+    release `TMR_COMPLEX.tmr_fault_q[1];
+    release `TMR_COMPLEX.tmr_fault_q[2];
   end
 end
 

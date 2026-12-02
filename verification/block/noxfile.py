@@ -413,6 +413,7 @@ def dec_pmp_ctl_verify(session, blockName, testName, coverage):
         "test_no_err",
         "test_error",
         "test_no_halt",
+        "test_dma_pending",
     ],
 )
 @nox.parametrize("coverage", coverageTypes)

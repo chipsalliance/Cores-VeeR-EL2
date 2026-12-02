@@ -8,7 +8,7 @@ defaults:
     shell: bash
 
 jobs:
-  tests:
+  base-tests:
     runs-on: ubuntu-24.04
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -16,7 +16,7 @@ jobs:
       matrix:
         tmr: [0, 1]
         test: ["zephyr_hello_world", "zephyr_philosophers"]
-        tb_plusargs: ["", "+upsets"]
+        tb_plusargs: ["", "+veer_upsets"]
         include:
           - test: "zephyr_hello_world"
             zephyr_config: "-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"
@@ -24,7 +24,7 @@ jobs:
             zephyr_config: "-DCONFIG_VEER_EL2_TB_EXIT_AFTER_MS=5000"
         exclude:
           - tmr: 0
-            tb_plusargs: "+upsets"
+            tb_plusargs: "+veer_upsets"
     env:
       DEBIAN_FRONTEND: "noninteractive"
     steps:
@@ -58,6 +58,73 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: zephyr_${{ matrix.test }}_results
+          path: |
+            exec.log
+            console.log
+
+  generate-tmr-matrix:
+    name: Generate test matrix
+    runs-on: ubuntu-24.04
+    outputs:
+      test-id: ${{ steps.select.outputs.test-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select tests
+        id: select
+        run: |
+          echo "test-id=$(python3 .github/scripts/select_pr_range_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 10 0 249)" | tee -a $GITHUB_OUTPUT
+
+  tmr-recovery-tests:
+    name: Test fault injection to recovery FSM
+    needs: [generate-tmr-matrix]
+    runs-on: ubuntu-24.04
+    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ["zephyr_hello_world"]
+        zephyr_config: ["-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"]
+        test-ids: ${{ fromJSON(needs.generate-tmr-matrix.outputs.test-id) }}
+    env:
+      DEBIAN_FRONTEND: "noninteractive"
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies and run test
+        env:
+          TMR_TB: 1
+          BASE_TB_PLUSARGS: "+veer_upsets +tmr_upsets"
+        run: |
+          sudo apt -qqy update && sudo apt -qqy install zip cmake tree liblz4-dev
+          python3 -m venv .venv
+          source .venv/bin/activate
+          pip install west
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.5.0 .
+          west config manifest.project-filter -- '-.*'
+          west update
+          west packages pip --install
+          pushd zephyr
+            export ZEPHYR_BASE=`pwd`
+            west sdk install
+          popd
+          export RV_ROOT=`pwd`
+          for i in {${{ matrix.test-ids[0] }}..${{ matrix.test-ids[1] }}}; do
+            export TB_PLUSARGS="$BASE_TB_PLUSARGS +fault_id=$i"
+            mkdir fault_id_$i
+            pushd fault_id_$i
+              make ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" -f $RV_ROOT/tools/Makefile TEST="${{ matrix.test }}" CLK_PERIOD_NS=1 verilator
+            popd
+          done
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zephyr_${{ matrix.test }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results
           path: |
             exec.log
             console.log

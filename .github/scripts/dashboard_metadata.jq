@@ -1,4 +1,4 @@
-# Metadata of a run for the dashboard: jq -n -f metadata.jq
+# Metadata of a run for the dashboards: jq -n -f dashboard_metadata.jq
 {
   is_pr: ($ENV.IS_PR == "true"),
   current_commit: $ENV.COMMIT,

@@ -1,13 +1,21 @@
-# Merges the metrics of the Bazel-Rules-HDL flow into the dashboard deployed at html/metrics_dashboard on gh-pages.
+# Merges the metrics of the run into the dashboard deployed at html/<dashboard> on gh-pages.
 name: Metrics dashboard
 
 on:
   workflow_call:
     inputs:
       pipeline_status:
-        description: "Status of the Bazel-Rules-HDL flow: passed, failed or canceled"
+        description: "Status of the flow: passed, failed or canceled"
         type: string
         default: passed
+      dashboard:
+        description: "Name of the dashboard, its config is in .github/scripts/<dashboard>"
+        type: string
+        default: metrics_dashboard
+      artifacts:
+        description: "Prefix of the artifacts with the metrics, one per configuration: <prefix><configuration>"
+        type: string
+        default: veer_el2_metrics_
 
 defaults:
   run:
@@ -15,11 +23,12 @@ defaults:
 
 env:
   DASHBOARD: metrics_dashboard
-  DASHBOARD_CONFIG_DIR: .github/scripts/dashboard
+  DASHBOARD_CONFIG_DIR: .github/scripts/${{ inputs.dashboard }}
   DATA: metrics_dashboard/metrics_dashboard/src/lib/data
-  DEPLOY_DIR: public.new/html/metrics_dashboard
+  DEPLOY_DIR: public.new/html/${{ inputs.dashboard }}
   # Metrics state kept across the deployments
-  DEPLOY_DATA_DIR: public.new/html/metrics_dashboard/data
+  DEPLOY_DATA_DIR: public.new/html/${{ inputs.dashboard }}/data
+  ARTIFACTS: ${{ inputs.artifacts }}
 
 jobs:
   deploy:
@@ -60,20 +69,20 @@ jobs:
           mv ./public.checkout/doctrees ./public.new/ || true
           mv ./public.checkout/html ./public.new/ || true
 
-      # One directory per config: metrics/veer_el2_metrics_<config>/{*_report.json,job_status}
+      # One directory per config: metrics/<artifacts><config>/{*_report.json,job_status}
       - name: Download metrics
         uses: actions/download-artifact@v4
         with:
-          pattern: veer_el2_metrics_*
+          pattern: ${{ inputs.artifacts }}*
           path: ./metrics
 
       - name: Merge power metrics into bus configurations
         run: |
           shopt -s nullglob
-          for power_dir in metrics/veer_el2_metrics_power_*/; do
-            config=${power_dir#metrics/veer_el2_metrics_power_}
+          for power_dir in metrics/"$ARTIFACTS"power_*/; do
+            config=${power_dir#metrics/"$ARTIFACTS"power_}
             config=${config%/}
-            config_dir="metrics/veer_el2_metrics_${config}"
+            config_dir="metrics/$ARTIFACTS${config}"
             mkdir -p "$config_dir"
 
             for report in "$power_dir"/*_report.json; do
@@ -112,9 +121,9 @@ jobs:
           # Generate metadata file per configuration
           shopt -s nullglob
           mkdir -p metrics_processed
-          for dir in metrics/veer_el2_metrics_*/; do
+          for dir in metrics/"$ARTIFACTS"*/; do
             export CONFIGURATION=$(basename "$dir")
-            CONFIGURATION=${CONFIGURATION#veer_el2_metrics_}
+            CONFIGURATION=${CONFIGURATION#"$ARTIFACTS"}
 
             # Per configuration status, the whole flow's if it's not known
             job_status=$(cat "$dir/job_status" 2>/dev/null || true)
@@ -125,7 +134,7 @@ jobs:
               *) export STATUS=$PIPELINE_STATUS ;;
             esac
 
-            if ! jq -n -f "$DASHBOARD_CONFIG_DIR/metadata.jq" > "$dir/metadata.json"; then
+            if ! jq -n -f .github/scripts/dashboard_metadata.jq > "$dir/metadata.json"; then
               echo "::warning::$CONFIGURATION: cannot generate the metadata, no run for the dashboard"
               continue
             fi
@@ -198,7 +207,7 @@ jobs:
       # Upload the dashboard before it's deployed to GH pages
       - uses: actions/upload-artifact@v4
         with:
-          name: metrics-dashboard
+          name: ${{ inputs.dashboard }}
           path: public.new
 
       - name: Deploy
@@ -206,5 +215,5 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./public.new
-          commit_message: Update the metrics dashboard
+          commit_message: Update the ${{ inputs.dashboard }}
           force_orphan: true

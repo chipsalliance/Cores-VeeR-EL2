@@ -67,6 +67,32 @@ jobs:
           pattern: veer_el2_metrics_*
           path: ./metrics
 
+      - name: Merge power metrics into bus configurations
+        run: |
+          shopt -s nullglob
+          for power_dir in metrics/veer_el2_metrics_power_*/; do
+            config=${power_dir#metrics/veer_el2_metrics_power_}
+            config=${config%/}
+            config_dir="metrics/veer_el2_metrics_${config}"
+            mkdir -p "$config_dir"
+
+            for report in "$power_dir"/*_report.json; do
+              mv "$report" "$config_dir/"
+            done
+
+            power_status=$(cat "$power_dir/job_status" 2>/dev/null || true)
+            config_status=$(cat "$config_dir/job_status" 2>/dev/null || true)
+            if [[ "$power_status" == failure || "$config_status" == failure ]]; then
+              echo failure > "$config_dir/job_status"
+            elif [[ "$power_status" == cancelled || "$config_status" == cancelled ]]; then
+              echo cancelled > "$config_dir/job_status"
+            elif [[ "$power_status" == success && "$config_status" == success ]]; then
+              echo success > "$config_dir/job_status"
+            fi
+
+            rm -rf "$power_dir"
+          done
+
       - name: Prepare runs
         env:
           IS_PR: ${{ github.event_name == 'pull_request' }}

@@ -78,9 +78,9 @@ jobs:
 
   Metrics-Dashboard:
     name: Metrics-Dashboard
-    needs: [Check-PR-Origin, Test-Bazel-Rules-HDL]
+    needs: [Check-PR-Origin, Test-Bazel-Rules-HDL, Run-VeeR-EL2-OpenROAD-Power-Estimation]
     if: >-
-      always() && needs.Test-Bazel-Rules-HDL.result != 'skipped' &&
+      always() && needs.Test-Bazel-Rules-HDL.result != 'skipped' && needs.Run-VeeR-EL2-OpenROAD-Power-Estimation.result != 'skipped' &&
       (github.ref == 'refs/heads/main' ||
        (github.event_name == 'pull_request' && github.base_ref == 'main' &&
         needs.Check-PR-Origin.outputs.is_internal == 'true'))
@@ -90,8 +90,8 @@ jobs:
     uses: ./.github/workflows/metrics-dashboard.yml
     with:
       pipeline_status: >-
-        ${{ needs.Test-Bazel-Rules-HDL.result == 'success' && 'passed'
-         || needs.Test-Bazel-Rules-HDL.result == 'cancelled' && 'canceled'
+        ${{ needs.Test-Bazel-Rules-HDL.result == 'success' && needs.Run-VeeR-EL2-OpenROAD-Power-Estimation.result == 'success' && 'passed'
+         || (needs.Test-Bazel-Rules-HDL.result == 'cancelled' || needs.Run-VeeR-EL2-OpenROAD-Power-Estimation.result == 'cancelled') && 'canceled'
          || 'failed' }}
 
   Run-VeeR-EL2-OpenROAD-Power-Estimation:

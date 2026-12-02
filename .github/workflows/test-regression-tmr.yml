@@ -3,6 +3,10 @@ name: Regression tests TMR
 on:
   workflow_call:
     inputs:
+      rotation:
+        description: "Rotation bucket of the tests to run (<bucket>/<number of buckets>), all tests if empty"
+        type: string
+        default: ""
       run_custom:
         type: boolean
         default: true
@@ -10,6 +14,9 @@ on:
 defaults:
   run:
     shell: bash
+
+env:
+  ROTATION: ${{ inputs.rotation }}
 
 jobs:
   generate-matrix:
@@ -31,6 +38,7 @@ jobs:
   regression-tests:
     name: Regression tests
     needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.tests != '[]'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:

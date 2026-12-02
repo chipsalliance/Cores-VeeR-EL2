@@ -33,6 +33,41 @@ jobs:
             echo "PR from external fork ($HEAD_REPO_OWNER). Custom CI checks will be skipped."
           fi
 
+  Rotation:
+    name: Select test rotation bucket
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    outputs:
+      rotation: ${{ steps.select.outputs.rotation }}
+      cycle_end: ${{ steps.select.outputs.cycle_end }}
+      coverage_run_ids: ${{ steps.select.outputs.coverage_run_ids }}
+    steps:
+      # Pushes and nightly builds of a day run one of BUCKETS parts of the tests, the coverage of the
+      # whole cycle is merged on its last day from the latest run of every day.
+      - name: Select bucket
+        id: select
+        if: github.event_name == 'push' || github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUCKETS: 5
+        run: |
+          day() { echo $(( $(date -u -d "$1" +%s) / 86400 )); }
+          today=$(day "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID --jq .created_at)")
+          bucket=$(( today % BUCKETS ))
+          echo "rotation=$bucket/$BUCKETS" | tee -a $GITHUB_OUTPUT
+          if [ $bucket -eq $(( BUCKETS - 1 )) ]; then
+            echo "cycle_end=true" | tee -a $GITHUB_OUTPUT
+            since=$(date -u -d "@$(( (today - bucket) * 86400 ))" +%FT%TZ)
+            ids=$(gh api --paginate -X GET repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs \
+                -f branch=main -f "created=>=$since" -f per_page=100 \
+                --jq '.workflow_runs[] | select((.event == "push" or .event == "schedule") and .conclusion != "cancelled") | "\(.created_at) \(.id)"' \
+              | sort | while read created id; do echo "$(day $created) $id"; done \
+              | awk -v today=$today '$1 < today { last[$1] = $2 } END { for (d in last) print d, last[d] }' \
+              | sort -n | cut -d' ' -f2 | xargs)
+            echo "coverage_run_ids=$ids $GITHUB_RUN_ID" | tee -a $GITHUB_OUTPUT
+          fi
+
   Detect-Changes:
     name: Detect changed paths
     runs-on: ubuntu-24.04
@@ -53,18 +88,20 @@ jobs:
 
   Test-DCLS:
     name: Test-DCLS-Regression
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-regression-dcls.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-TMR:
     name: Test-TMR-Regression
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-regression-tmr.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-Bazel-Rules-HDL:
@@ -114,50 +151,55 @@ jobs:
 
   Test-Regression-Cache-Waypack-0-num-ways-2:
     name: Test-Regression Cache Waypack 0 Num Ways 2
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-regression-cache-waypack.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       waypack: 0
       num_ways: 2
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-Regression-Cache-Waypack-0-num-ways-4:
     name: Test-Regression Cache Waypack 0 Num Ways 4
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-regression-cache-waypack.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       waypack: 0
       num_ways: 4
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-Regression-Cache-Waypack-1-num-ways-2:
     name: Test-Regression Cache Waypack 1 Num Ways 2
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-regression-cache-waypack.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       waypack: 1
       num_ways: 2
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-Regression-Cache-Waypack-1-num-ways-4:
     name: Test-Regression Cache Waypack 1 Num Ways 4
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-regression-cache-waypack.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       waypack: 1
       num_ways: 4
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-Exceptions-Regression:
     name: Test-Exceptions-Regression
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-regression-exceptions.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-Verification:
@@ -170,18 +212,20 @@ jobs:
 
   Test-Microarchitectural:
     name: Test-Microarchitectural
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-uarch.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-RISCV-DV:
     name: Test-RISCV-DV
-    needs: [Check-PR-Origin, Detect-Changes]
+    needs: [Check-PR-Origin, Detect-Changes, Rotation]
     if: needs.Detect-Changes.outputs.code_changed == 'true'
     uses: ./.github/workflows/test-riscv-dv.yml
     with:
+      rotation: ${{ needs.Rotation.outputs.rotation }}
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-RISCOF:

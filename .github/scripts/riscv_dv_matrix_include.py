@@ -1,6 +1,7 @@
 from yaml import load, Loader
-from json import dumps
+from json import dumps, loads
 from itertools import product
+import os
 import sys
 
 RISCV_DV_TESTS = ['riscv_arithmetic_basic_test']
@@ -9,12 +10,12 @@ RISCV_DV_TESTS = ['riscv_arithmetic_basic_test']
 if __name__ == "__main__":
     arg1 = sys.argv[1].strip()
 
-    # Entries with pyflow for every RISCV_DV_TESTS.
+    # Entries with pyflow for every RISCV_DV_TESTS selected in TESTS.
     # These are included in `generate` job matrix but it's also a base for `run*` jobs.
     entries = [{
         "test": test,
         "version": "pyflow",
-    } for test in RISCV_DV_TESTS]
+    } for test in RISCV_DV_TESTS if test in loads(os.environ["TESTS"])]
 
     # The argument passed needs to match the job name as variants are generated based on its matrix.
     if arg1.startswith('run'):

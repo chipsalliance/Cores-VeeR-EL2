@@ -169,6 +169,17 @@ jobs:
           # Restore currently tracked metrics
           cp "$DEPLOY_DATA_DIR/data.json" "$DATA/" || true
 
+          # Keep only the run files within the dashboard's retention period, if it has one
+          RETENTION_PERIOD=$(jq -r '.retention_period // empty' "$DASHBOARD_CONFIG_DIR/config.json")
+          if [ -n "$RETENTION_PERIOD" ]; then
+            oldest=$(date -u -d "$RETENTION_PERIOD ago" +%F)
+            for metadata in "$DEPLOY_DATA_DIR"/*_report.metadata.json; do
+              if [[ ! "$(jq -r '.date[:10]' "$metadata")" > "$oldest" ]]; then
+                rm -f -- "$metadata" "${metadata%.metadata.json}.json"
+              fi
+            done
+          fi
+
           # Prune PRs that are not on the list
           MAIN_BRANCH=$(jq -r '.main_branch' "$DASHBOARD_CONFIG_DIR/config.json")
           OPEN_PRS=$(gh pr list --base "$MAIN_BRANCH" --limit 1000 --json number --jq '.[].number')

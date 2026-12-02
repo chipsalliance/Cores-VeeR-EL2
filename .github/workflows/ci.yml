@@ -262,9 +262,10 @@ jobs:
 
   Report-Coverage:
     name: Report-Coverage
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch' || needs.Rotation.outputs.cycle_end == 'true'
     needs: [
       Check-PR-Origin,
+      Rotation,
       Test-DCLS,
       Test-Regression-Cache-Waypack-0-num-ways-2,
       Test-Regression-Cache-Waypack-0-num-ways-4,
@@ -277,9 +278,13 @@ jobs:
       Test-RISCOF,
       Test-OpenOCD
     ]
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/report-coverage.yml
     with:
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
+      coverage_run_ids: ${{ needs.Rotation.outputs.coverage_run_ids }}
 
   Upload-PR-Info:
     name: Upload PR info

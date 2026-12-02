@@ -6,6 +6,10 @@ on:
       run_custom:
         type: boolean
         default: true
+      coverage:
+        description: "Publish the coverage reports, otherwise the previously published ones are kept"
+        type: boolean
+        default: true
 
 jobs:
   build:
@@ -28,13 +32,14 @@ jobs:
           echo $run_information
 
       - name: Download coverage reports
+        if: inputs.coverage
         uses: actions/download-artifact@v4
         with:
           name: data_verilator
           path: data_verilator/
 
       - name: Download coverage reports merged
-        if: inputs.run_custom
+        if: inputs.run_custom && inputs.coverage
         uses: actions/download-artifact@v4
         with:
           name: data_both
@@ -96,32 +101,34 @@ jobs:
 
           mkdir -p $TARGET_DIR
 
-          # data
-          cd data_verilator
-          zip $TARGET_DIR/data.zip *
-          cd ..
-          if [ -d data_both ]; then
-            cd data_both
-            zip $TARGET_DIR/data_both.zip *
+          if [ -d data_verilator ]; then
+            # data
+            cd data_verilator
+            zip $TARGET_DIR/data.zip *
             cd ..
-          fi
+            if [ -d data_both ]; then
+              cd data_both
+              zip $TARGET_DIR/data_both.zip *
+              cd ..
+            fi
 
-          # get coverview
-          git clone https://github.com/antmicro/coverview
-          cd coverview
-          npm install
-          npm run build
-          if [ -f $TARGET_DIR/data_both.zip ]; then
-            python3 embed.py --inject-data $TARGET_DIR/data_both.zip
-          else
-            python3 embed.py --inject-data $TARGET_DIR/data.zip
-          fi
-          cd ..
+            # get coverview
+            git clone https://github.com/antmicro/coverview
+            cd coverview
+            npm install
+            npm run build
+            if [ -f $TARGET_DIR/data_both.zip ]; then
+              python3 embed.py --inject-data $TARGET_DIR/data_both.zip
+            else
+              python3 embed.py --inject-data $TARGET_DIR/data.zip
+            fi
+            cd ..
 
-          # dashboard
-          rm -rf $TARGET_DIR/coverage_dashboard*
-          mkdir -p $TARGET_DIR/coverage_dashboard/all
-          cp -a coverview/dist/* $TARGET_DIR/coverage_dashboard/all
+            # dashboard
+            rm -rf $TARGET_DIR/coverage_dashboard*
+            mkdir -p $TARGET_DIR/coverage_dashboard/all
+            cp -a coverview/dist/* $TARGET_DIR/coverage_dashboard/all
+          fi
 
           # docs
           rm -rf $TARGET_DIR/docs_rendered

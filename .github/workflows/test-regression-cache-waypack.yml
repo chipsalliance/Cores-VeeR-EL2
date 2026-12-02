@@ -3,6 +3,10 @@ name: Regression tests cache waypack
 on:
   workflow_call:
     inputs:
+      rotation:
+        description: "Rotation bucket of the tests to run (<bucket>/<number of buckets>), all tests if empty"
+        type: string
+        default: ""
       waypack:
         required: true
         type: number
@@ -18,6 +22,7 @@ defaults:
     shell: bash
 
 env:
+  ROTATION: ${{ inputs.rotation }}
   WAYPACK: ${{ inputs.waypack }}
   NUM_WAYS: ${{ inputs.num_ways }}
 
@@ -47,6 +52,7 @@ jobs:
   regression-tests:
     name: Regression tests
     needs: [generate-matrix]
+    if: needs.generate-matrix.outputs.tests != '[]'
     runs-on: ubuntu-24.04
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
@@ -135,7 +141,7 @@ jobs:
 
   custom-regression-tests:
     name: Custom regression tests
-    if: inputs.run_custom
+    if: inputs.run_custom && needs.generate-matrix.outputs.custom_tests != '[]'
     needs: [generate-matrix]
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: antmicro/centos-dev-tools

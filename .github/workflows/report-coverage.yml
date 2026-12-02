@@ -6,14 +6,46 @@ on:
       run_custom:
         type: boolean
         default: true
+      coverage_run_ids:
+        description: "Space-separated IDs of the runs (oldest first) whose coverage is merged, the current run only if empty"
+        type: string
+        default: ""
 
 defaults:
   run:
     shell: bash
 
 jobs:
+  collect-coverage-data:
+    name: Collect coverage data of the rotation cycle
+    if: inputs.coverage_run_ids != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download coverage data of the previous runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_IDS: ${{ inputs.coverage_run_ids }}
+        run: |
+          mkdir coverage_data
+          for id in $RUN_IDS; do
+            # The current run's data is downloaded by the merge job
+            [ "$id" = "$GITHUB_RUN_ID" ] && continue
+            gh run download "$id" -R "$GITHUB_REPOSITORY" -p '*coverage_data*' -D "run_$id" \
+              || echo "::warning::No coverage data in run $id"
+            # Newer runs overwrite the results of the older ones
+            find "run_$id" -name '*.info' -exec cp {} coverage_data/ \;
+          done
+
+      - name: Pack artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rotation_coverage_data
+          path: coverage_data/*.info
+
   merge-verilator-reports:
     name: Merge Verilator info data
+    needs: collect-coverage-data
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-24.04
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     env:
@@ -73,7 +105,9 @@ jobs:
         run: _secret_prepare_env:7
 
       - name: Generate custom reports
-        run: _secret_custom_report:70
+        run: _secret_custom_report:73
+        env:
+          COVERAGE_RUN_IDS: ${{ inputs.coverage_run_ids }}
 
       - name: Pack artifacts
         uses: actions/upload-artifact@v4

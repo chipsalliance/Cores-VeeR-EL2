@@ -5,6 +5,9 @@ name: VeeR-EL2 Microarchitectural tests
 on:
   workflow_call:
     inputs:
+      test_image:
+        type: string
+        required: true
       rotation:
         description: "Rotation bucket of the tests to run (<bucket>/<number of buckets>), all tests if empty"
         type: string
@@ -24,7 +27,7 @@ jobs:
   lint:
     name: Lint microarchitectural tests
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     steps:
       - name: Setup repository
         uses: actions/checkout@v4
@@ -55,7 +58,7 @@ jobs:
     needs: generate-matrix
     if: needs.generate-matrix.outputs.tests != '[]'
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -170,7 +173,7 @@ jobs:
     needs: generate-matrix
     if: needs.generate-matrix.outputs.tmr_tests != '[]'
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:

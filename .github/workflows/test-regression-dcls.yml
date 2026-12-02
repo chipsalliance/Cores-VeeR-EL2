@@ -5,6 +5,9 @@ name: Regression tests DCLS
 on:
   workflow_call:
     inputs:
+      test_image:
+        type: string
+        required: true
       rotation:
         description: "Rotation bucket of the tests to run (<bucket>/<number of buckets>), all tests if empty"
         type: string
@@ -124,7 +127,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.tests != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -211,7 +214,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.dcls_extended_tests != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -275,7 +278,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.iccm_addr_xor_tests != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -342,7 +345,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.dccm_wr_readback_delays != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -412,7 +415,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.dccm_addr_xor_tests != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -479,7 +482,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.icache_addr_xor_delays != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -552,7 +555,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.icache_ecc_tests != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -629,7 +632,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.mubi_configs != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -698,7 +701,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.regfile_read_delays != '[]'
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:

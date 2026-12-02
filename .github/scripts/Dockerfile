@@ -47,10 +47,11 @@ RUN cpanm --notest Module::Pluggable
 RUN cpanm Bit::Vector Capture::Tiny DateTime DateTime::Format::W3CDTF Devel::Cover Digest::MD5 File::Spec JSON::XS Memory::Process Time::HiRes
 
 FROM base AS riscv-toolchain-build
+ARG RISCV_TOOLCHAIN_VERSION=317ee3dd0f45156fbfbd112db9899e0933fb2911
 # Clone and build RISC-V toolchain
 RUN git clone https://github.com/riscv-collab/riscv-gnu-toolchain.git riscv
 # This is a workaround for unstable upstream dependency servers
-RUN cd riscv && sed -i \
+RUN cd riscv && git checkout "${RISCV_TOOLCHAIN_VERSION}" && sed -i \
   -e 's#url = https://sourceware.org/git/binutils-gdb.git#url = git://sourceware.org/git/binutils-gdb.git#' \
   -e 's#url = https://sourceware.org/git/glibc.git#url = git://sourceware.org/git/glibc.git#' \
   -e 's#url = https://gcc.gnu.org/git/gcc.git#url = git://gcc.gnu.org/git/gcc.git#' \
@@ -62,9 +63,8 @@ RUN cd riscv && ./configure --prefix=/opt/riscv --enable-multilib && \
   rm -rf riscv
 
 FROM base AS verilator-build
-ARG VERILATOR_VERSION
+ARG VERILATOR_VERSION=bbb60a403932a9f695cb6ff001ceb73de6ad9234
 ENV VERILATOR_VERSION=$VERILATOR_VERSION
-RUN : "${VERILATOR_VERSION:?Environment variable VERILATOR_VERSION is not set or empty}"
 
 # Clone and build Verilator
 RUN git clone https://github.com/verilator/verilator verilator && \
@@ -78,9 +78,8 @@ RUN git clone https://github.com/verilator/verilator verilator && \
   rm -rf verilator
 
 FROM base AS openocd-build
-ARG OPENOCD_VERSION
+ARG OPENOCD_VERSION=121c916fc98ef93c8fe3eb6fedfc966ac84045be
 ENV OPENOCD_VERSION=$OPENOCD_VERSION
-RUN : "${OPENOCD_VERSION:?Environment variable OPENOCD_VERSION is not set or empty}"
 
 # Clone and build OpenOCD
 RUN git clone https://github.com/antmicro/openocd openocd && \
@@ -94,9 +93,8 @@ RUN git clone https://github.com/antmicro/openocd openocd && \
   rm -rf openocd
 
 FROM base AS renode-build
-ARG RENODE_VERSION
+ARG RENODE_VERSION=1.17.0+20261109git4bd0c02c2
 ENV RENODE_VERSION=$RENODE_VERSION
-RUN : "${RENODE_VERSION:?Environment variable RENODE_VERSION is not set or empty}"
 
 # Download and unpack Renode
 RUN wget https://builds.renode.io/renode-${RENODE_VERSION}.linux-portable.tar.gz && \
@@ -106,9 +104,8 @@ RUN wget https://builds.renode.io/renode-${RENODE_VERSION}.linux-portable.tar.gz
   rm /opt/renode.tar.gz
 
 FROM base AS spike-build
-ARG SPIKE_VERSION
+ARG SPIKE_VERSION=d70ea67df7e85a8d92a8baa254afde67c33c43a9
 ENV SPIKE_VERSION=$SPIKE_VERSION
-RUN : "${SPIKE_VERSION:?Environment variable SPIKE_VERSION is not set or empty}"
 
 # Clone and build Spike
 # FIXME: sed replacements in this part should be done in a VeeR-specific Spike fork
@@ -135,10 +132,6 @@ RUN git clone https://github.com/riscv-software-src/riscv-isa-sim spike && \
 
 
 FROM base AS aggregate
-ARG VERILATOR_VERSION
-ARG OPENOCD_VERSION
-ARG RENODE_VERSION
-ARG SPIKE_VERSION
 
 COPY --from=riscv-toolchain-build /opt/riscv /opt/riscv
 COPY --from=renode-build /opt/renode /opt/renode

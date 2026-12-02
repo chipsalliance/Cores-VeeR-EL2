@@ -4,6 +4,10 @@ name: Zephyr tests
 
 on:
   workflow_call:
+    inputs:
+      test_image:
+        type: string
+        required: true
 
 defaults:
   run:
@@ -12,7 +16,7 @@ defaults:
 jobs:
   base-tests:
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:
@@ -104,7 +108,7 @@ jobs:
     name: Test fault injection to recovery FSM (${{ join(matrix.test-ids, ', ') }})
     needs: [generate-tmr-matrix]
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:

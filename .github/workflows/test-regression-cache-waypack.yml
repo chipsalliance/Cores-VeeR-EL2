@@ -5,6 +5,9 @@ name: Regression tests cache waypack
 on:
   workflow_call:
     inputs:
+      test_image:
+        type: string
+        required: true
       rotation:
         description: "Rotation bucket of the tests to run (<bucket>/<number of buckets>), all tests if empty"
         type: string
@@ -56,7 +59,7 @@ jobs:
     needs: [generate-matrix]
     if: needs.generate-matrix.outputs.tests != '[]'
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       fail-fast: false
       matrix:

@@ -3,6 +3,9 @@ name: TMR Faultergeist tests
 on:
   workflow_call:
     inputs:
+      test_image:
+        type: string
+        required: true
       rotation:
         description: "Rotation bucket of the tests to run (<bucket>/<number of buckets>), all tests if empty"
         type: string
@@ -27,7 +30,7 @@ jobs:
   build-yosys:
     name: Build Yosys
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     steps:
       - name: Install cache dependencies
         run: |
@@ -85,7 +88,7 @@ jobs:
   build-faultergeist:
     name: Build Faultergeist
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     steps:
       - name: Install cache dependencies
         run: |
@@ -141,7 +144,7 @@ jobs:
     name: TMR synthesis
     needs: [build-yosys]
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     env:
       DEBIAN_FRONTEND: "noninteractive"
       GHA_MACHINE_TYPE: n2-standard-16
@@ -261,7 +264,7 @@ jobs:
   generate-matrix:
     name: Generate TMR faultergeist test matrix
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     env:
       DEBIAN_FRONTEND: "noninteractive"
     outputs:
@@ -284,7 +287,7 @@ jobs:
     name: TMR Faultergeist fault campaign tests
     needs: [build-faultergeist, build-yosys, tmr-synthesis, generate-matrix]
     runs-on: ubuntu-latest
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     env:
       DEBIAN_FRONTEND: "noninteractive"
       CCACHE_DIR: "/opt/regression/.cache/"

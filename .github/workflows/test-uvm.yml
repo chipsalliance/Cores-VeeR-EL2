@@ -4,12 +4,16 @@ name: VeeR-EL2 verification
 
 on:
   workflow_call:
+    inputs:
+      test_image:
+        type: string
+        required: true
 
 jobs:
   tests:
     name: UVM tests
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     env:
       CCACHE_DIR: "/opt/uvm/.cache/"
       DEBIAN_FRONTEND: "noninteractive"

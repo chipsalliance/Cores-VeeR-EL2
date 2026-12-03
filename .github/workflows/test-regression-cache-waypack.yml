@@ -166,9 +166,10 @@ jobs:
           submodules: recursive
 
       - name: Run tests
-        run: _secret_custom_regression_tests_waypack:9
+        run: _secret_custom_regression_tests_waypack:10
         env:
           TEST: ${{ matrix.test }}
           BUS: ${{ matrix.bus }}
           PRIV: ${{ matrix.priv }}
           ECC: ${{ matrix.ecc }}
+          FULL_NAME: ${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == '0' && 'm' || 'mu' }}-waypack${{ inputs.waypack }}-num-ways${{ inputs.num_ways }}-ecc${{ matrix.ecc }}

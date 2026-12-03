@@ -27,6 +27,8 @@
 struct trap_info_t {
     uint32_t mcause;
     uint32_t insn;
+    uint32_t mepc;
+    uint32_t mtval;
 };
 
 volatile struct trap_info_t trap_info;
@@ -37,15 +39,21 @@ void trap_handler () {
     uint32_t mepc    = read_csr(mepc);
 
     trap_info.mcause = read_csr(mcause);
+    trap_info.mepc   = mepc;
+    trap_info.mtval  = read_csr(mtval);
     trap_info.insn   = *((uint32_t*)mepc);
 
-    printf("trap! mstatus=0x%08X, mcause=0x%08X, mepc=0x%08X, insn=0x%08X\n",
-        mstatus, trap_info.mcause, mepc, trap_info.insn);
+    printf("trap! mstatus=0x%08X, mcause=0x%08X, mepc=0x%08X, insn=0x%08X, mtval=0x%08X\n",
+        (unsigned int)mstatus, (unsigned int)trap_info.mcause,
+        (unsigned int)mepc, (unsigned int)trap_info.insn,
+        (unsigned int)trap_info.mtval);
 }
 
 void clear_trap () {
     trap_info.mcause = 0x00;
     trap_info.insn   = 0x00;
+    trap_info.mepc   = 0x00;
+    trap_info.mtval  = 0x00;
 }
 
 volatile int global_result = 1; // Success
@@ -74,13 +82,15 @@ int main () {
     printf("testing EBREAK\n");
     clear_trap();
     do_ebreak();
-    check(trap_info.mcause == 0x3 && is_ebreak(trap_info.insn));
+    check(trap_info.mcause == 0x3 && is_ebreak(trap_info.insn)
+        && trap_info.mtval == trap_info.mepc);
 
     // Do ECALL
     printf("testing ECALL\n");
     clear_trap();
     do_ecall();
-    check(trap_info.mcause == 0xb && is_ecall(trap_info.insn));
+    check(trap_info.mcause == 0xb && is_ecall(trap_info.insn)
+        && trap_info.mtval == 0);
 
     // Do WFI
     printf("testing WFI\n");
@@ -92,7 +102,8 @@ int main () {
     printf("testing SRET\n");
     clear_trap();
     do_sret();
-    check(trap_info.mcause == 0x2 && is_sret(trap_info.insn));
+    check(trap_info.mcause == 0x2 && is_sret(trap_info.insn)
+        && trap_info.mtval == 0x10200073);
 
     // Do not test MRET here. It is going to be used to go to user mode later
     // anyways.
@@ -117,13 +128,15 @@ __attribute__((noreturn)) void user_main () {
     printf("testing EBREAK\n");
     clear_trap();
     do_ebreak();
-    check(trap_info.mcause == 0x3 && is_ebreak(trap_info.insn));
+    check(trap_info.mcause == 0x3 && is_ebreak(trap_info.insn)
+        && trap_info.mtval == trap_info.mepc);
 
     // Do ECALL
     printf("testing ECALL\n");
     clear_trap();
     do_ecall();
-    check(trap_info.mcause == 0x8 && is_ecall(trap_info.insn));
+    check(trap_info.mcause == 0x8 && is_ecall(trap_info.insn)
+        && trap_info.mtval == 0);
 
     // Do WFI
     printf("testing WFI\n");
@@ -135,13 +148,15 @@ __attribute__((noreturn)) void user_main () {
     printf("testing SRET\n");
     clear_trap();
     do_sret();
-    check(trap_info.mcause == 0x2 && is_sret(trap_info.insn));
+    check(trap_info.mcause == 0x2 && is_sret(trap_info.insn)
+        && trap_info.mtval == 0x10200073);
 
     // Do MRET
     printf("testing MRET\n");
     clear_trap();
     do_mret();
-    check(trap_info.mcause == 0x2 && is_mret(trap_info.insn));
+    check(trap_info.mcause == 0x2 && is_mret(trap_info.insn)
+        && trap_info.mtval == 0x30200073);
 
     // Terminate the simulation
     // set the exit code to 0xFF or 0x1 and jump to _finish.

@@ -285,30 +285,30 @@ Should Implement Insn
 
     Wait For Line On Uart           Hello VeeR
     Wait For Line On Uart           testing EBREAK
-    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0x3, mepc=0x800002f6, insn=0x19002
+    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0x3, mepc=0x8000035e, insn=0x19002, mtval=0x8000035e
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing ECALL
-    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0xb, mepc=0x80000342, insn=0x73
+    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0xb, mepc=0x800003b2, insn=0x73, mtval=0x0
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing WFI
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing SRET
-    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0x2, mepc=0x800003a8, insn=0x10200073
+    Wait For Line On Uart           trap! mstatus=0x1800, mcause=0x2, mepc=0x80000428, insn=0x10200073, mtval=0x10200073
     Wait For Line On Uart           pass
     Wait For Line On Uart           Hello from user_main()
     Wait For Line On Uart           testing EBREAK
-    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x3, mepc=0x800000f0, insn=0x19002
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x3, mepc=0x800000f8, insn=0x19002, mtval=0x800000f8
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing ECALL
-    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x8, mepc=0x80000140, insn=0x73
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x8, mepc=0x80000150, insn=0x73, mtval=0x0
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing WFI
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing SRET
-    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x2, mepc=0x80000192, insn=0x10200073
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x2, mepc=0x800001b2, insn=0x10200073, mtval=0x10200073
     Wait For Line On Uart           pass
     Wait For Line On Uart           testing MRET
-    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x2, mepc=0x800001c8, insn=0x30200073
+    Wait For Line On Uart           trap! mstatus=0x80, mcause=0x2, mepc=0x800001f0, insn=0x30200073, mtval=0x30200073
     Wait For Line On Uart           pass
 
     Wait For Line On Uart           Finished: PASSED  matchNextLine=false

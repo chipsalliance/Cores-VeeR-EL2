@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
+      fail-fast: false
       matrix:
         bus: ["ahb", "axi"]
         test: ["test_pyuvm"]
@@ -105,6 +106,7 @@ jobs:
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: antmicro/centos-dev-tools
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         test: ["test_pyuvm"]

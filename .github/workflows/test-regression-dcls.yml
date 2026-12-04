@@ -124,6 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
@@ -210,6 +211,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         test: ${{ fromJSON(needs.generate-matrix.outputs.dcls_extended_tests) }}
@@ -273,6 +275,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         # ICCM-exercising subset, built with DCLS + RV_ICCM_ADDR_XOR enabled. The XOR feature
@@ -339,6 +342,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         # DCCM-exercising subset, built with DCLS + RV_DCCM_WR_READBACK enabled. The readback
@@ -408,6 +412,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         # DCCM-exercising subset, built with DCLS + RV_DCCM_ADDR_XOR enabled. The XOR feature
@@ -474,6 +479,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         # ICache address-infection & DCLS boundary subset, built with DCLS across both enabled (1)
@@ -546,6 +552,7 @@ jobs:
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         test: ${{ fromJSON(needs.generate-matrix.outputs.icache_ecc_tests) }}
@@ -766,6 +773,7 @@ jobs:
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: antmicro/centos-dev-tools
     strategy:
+      fail-fast: false
       matrix:
         bus: ["axi", "ahb"]
         test: ${{ fromJSON(needs.generate-matrix.outputs.custom_tests) }}

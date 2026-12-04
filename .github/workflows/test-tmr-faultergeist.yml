@@ -113,10 +113,11 @@ jobs:
     name: TMR Faultergeist fault campaign tests
     if: github.event_name != 'pull_request'
     needs: [build-yosys, build-faultergeist]
-    runs-on: ubuntu-latest
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     env:
       DEBIAN_FRONTEND: "noninteractive"
+      GHA_MACHINE_TYPE: n2-standard-16
       CCACHE_DIR: "/opt/regression/.cache/"
       TEST: zephyr_hello_world
       TMR_TB: 1

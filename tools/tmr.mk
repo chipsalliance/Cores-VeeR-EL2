@@ -93,6 +93,8 @@ endif
 LIB_ARGS := $(foreach f,$(LIB_FILES),-liberty $(f))
 
 $(NETLIST_JSON): $(RV_ROOT)/tools/synth.tcl $(BUILD_DIR)/defines.h
+	ulimit -s unlimited 2>/dev/null || ulimit -s "$$(ulimit -H -s)"; \
+	echo "Stack limit for synthesis: $$(ulimit -s)" && \
 	export BUILD_DIR="$(BUILD_DIR)" && \
 	export LIB_FILES="$(LIB_FILES)" && \
 	export LIB_ARGS="$(LIB_ARGS)" && \

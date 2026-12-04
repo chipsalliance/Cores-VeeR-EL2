@@ -20,10 +20,16 @@ defaults:
 jobs:
   build-yosys:
     name: Build Yosys
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     steps:
+      - name: Restore cached Yosys
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: yosys_${{ env.YOSYS_VERSION }}.tar.zst
+          key: yosys_${{ env.YOSYS_VERSION }}.tar.zst
+
       - name: Install build dependencies
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
@@ -31,13 +37,6 @@ jobs:
           apt-get -qqy install --no-install-recommends \
             bison build-essential ca-certificates cmake flex gawk git \
             libffi-dev libfl-dev libreadline-dev pkg-config python3 tcl-dev zlib1g-dev zstd
-
-      - name: Restore cached Yosys
-        id: cache
-        uses: actions/cache@v6
-        with:
-          path: yosys_${{ env.YOSYS_VERSION }}.tar.zst
-          key: yosys_${{ env.YOSYS_VERSION }}.tar.zst
 
       - name: Checkout Yosys
         if: steps.cache.outputs.cache-hit != 'true'
@@ -67,23 +66,22 @@ jobs:
 
   build-faultergeist:
     name: Build Faultergeist
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     steps:
-      - name: Install build dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          apt-get -qq update
-          apt-get -qqy install --no-install-recommends \
-            build-essential ca-certificates cmake git pkg-config zstd
-
       - name: Restore cached Faultergeist
         id: cache
         uses: actions/cache@v6
         with:
           path: faultergeist_${{ env.FAULTERGEIST_VERSION }}.tar.zst
           key: faultergeist_${{ env.FAULTERGEIST_VERSION }}.tar.zst
+
+      - name: Install build dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          apt-get -qq update
+          apt-get -qqy install --no-install-recommends \
+            build-essential ca-certificates cmake git pkg-config zstd
 
       - name: Checkout Faultergeist
         if: steps.cache.outputs.cache-hit != 'true'
@@ -109,10 +107,94 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  tmr-synthesis:
+    name: TMR synthesis
+    needs: [build-yosys]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    env:
+      DEBIAN_FRONTEND: "noninteractive"
+      GHA_MACHINE_TYPE: n2-standard-16
+      TEST: zephyr_hello_world
+      TMR_TB: 1
+      FI: 1
+      PDK_LIBS: >-
+        asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+        asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib
+        asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib
+        asap7sc7p5t_OA_RVT_TT_nldm_211120.lib
+        asap7sc7p5t_AO_RVT_TT_nldm_211120.lib
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get -qq update
+          # 7zip for the PDK; the rest are Yosys runtime deps
+          apt-get -qqy install --no-install-recommends 7zip ca-certificates git pkg-config zstd \
+            libffi-dev libreadline-dev tcl-dev zlib1g-dev
+
+      - name: Setup repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up environment
+        run: |
+          echo "RV_ROOT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "PDK_PATH=$GITHUB_WORKSPACE/asap7" >> "$GITHUB_ENV"
+          echo "/opt/yosys/bin" >> "$GITHUB_PATH"
+
+      - name: Download Yosys
+        uses: actions/download-artifact@v8
+        with:
+          name: yosys
+
+      - name: Unpack Yosys
+        run: |
+          tar -C /opt -I zstd -xf yosys_*.tar.zst
+          rm yosys_*.tar.zst
+          yosys -V
+
+      - name: Checkout ASAP7 PDK
+        uses: actions/checkout@v7
+        with:
+          repository: The-OpenROAD-Project/asap7sc7p5t_28
+          ref: ${{ env.ASAP7_VERSION }}
+          path: asap7
+
+      - name: Prepare ASAP7 PDK
+        run: |
+          find "$PDK_PATH" -type f \( $(printf -- '-name %s.7z -o ' $PDK_LIBS) -false \) \
+            -execdir 7z x -y -bso0 -bsp0 {} \;
+
+      - name: Synthesis
+        run: |
+          # Yosys only reports the progress to snapshots/default/synth.log, show its end on failure
+          if ! make -f "$RV_ROOT/tools/Makefile" synth; then
+            echo "::error::Synthesis failed, the last lines of snapshots/default/synth.log:"
+            tail -n 100 snapshots/default/synth.log || true
+            exit 1
+          fi
+
+      - name: Upload netlist
+        uses: actions/upload-artifact@v7
+        with:
+          name: tmr-netlist
+          path: snapshots/default
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload synthesis log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tmr-synthesis-log
+          path: snapshots/default/synth.log
+          if-no-files-found: ignore
+          retention-days: 3
+
   tmr-faultergeist-tests:
     name: TMR Faultergeist fault campaign tests
-    if: github.event_name != 'pull_request'
-    needs: [build-yosys, build-faultergeist]
+    needs: [build-faultergeist, build-yosys, tmr-synthesis]
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: ghcr.io/antmicro/cores-veer-el2:20261118
     env:
@@ -134,6 +216,7 @@ jobs:
         asap7sc7p5t_AO_RVT_TT_nldm_211120.lib
       PKG_CONFIG_PATH: /opt/faultergeist/lib/pkgconfig
     strategy:
+      fail-fast: false
       matrix:
         fi_veer_idx: ["0", "1", "2"]
         test_name: [hello_world, cmark, dhry, zephyr_hello_world, zephyr_philosophers]
@@ -241,8 +324,21 @@ jobs:
           find "$PDK_PATH" -type f \( $(printf -- '-name %s.7z -o ' $PDK_LIBS) -false \) \
             -execdir 7z x -y -bso0 -bsp0 {} \;
 
-      - name: Synthesis
-        run: make -f "$RV_ROOT/tools/Makefile" synth
+      - name: Download netlist
+        uses: actions/download-artifact@v8
+        with:
+          name: tmr-netlist
+          path: snapshots/default
+
+      - name: Reuse netlist
+        run: |
+          # Artifacts don't keep the timestamps: make the netlist newer than its
+          # prerequisites (synth.tcl, defines.h) so it's not synthesized again
+          touch snapshots/default/netlist.json
+          if ! make -q -f "$RV_ROOT/tools/Makefile" snapshots/default/netlist.json; then
+            echo "::error::The downloaded netlist is out of date, make would synthesize it again"
+            exit 1
+          fi
 
       - name: Generate fault injection campaign
         run: make -f "$RV_ROOT/tools/Makefile" faultergeist

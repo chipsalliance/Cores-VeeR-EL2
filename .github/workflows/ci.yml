@@ -47,7 +47,7 @@ jobs:
       # whole cycle is merged on its last day from the latest run of every day.
       - name: Select bucket
         id: select
-        if: github.event_name == 'push' || github.event_name == 'schedule'
+        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           BUCKETS: 5
@@ -60,8 +60,8 @@ jobs:
             echo "cycle_end=true" | tee -a $GITHUB_OUTPUT
             since=$(date -u -d "@$(( (today - bucket) * 86400 ))" +%FT%TZ)
             ids=$(gh api --paginate -X GET repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs \
-                -f branch=main -f "created=>=$since" -f per_page=100 \
-                --jq '.workflow_runs[] | select((.event == "push" or .event == "schedule") and .conclusion != "cancelled") | "\(.created_at) \(.id)"' \
+                -f branch=$GITHUB_REF_NAME -f "created=>=$since" -f per_page=100 \
+                --jq '.workflow_runs[] | select((.event == "push" or .event == "schedule" or .event == "workflow_dispatch") and .conclusion != "cancelled") | "\(.created_at) \(.id)"' \
               | sort | while read created id; do echo "$(day $created) $id"; done \
               | awk -v today=$today '$1 < today { last[$1] = $2 } END { for (d in last) print d, last[d] }' \
               | sort -n | cut -d' ' -f2 | xargs)
@@ -262,7 +262,7 @@ jobs:
 
   Report-Coverage:
     name: Report-Coverage
-    if: github.event_name == 'workflow_dispatch' || needs.Rotation.outputs.cycle_end == 'true'
+    if: needs.Rotation.outputs.cycle_end == 'true'
     needs: [
       Check-PR-Origin,
       Rotation,
@@ -288,7 +288,7 @@ jobs:
 
   Test-Status:
     name: Collect test status
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     needs: [
       Test-DCLS,
       Test-TMR,
@@ -377,9 +377,7 @@ jobs:
     name: Publish-to-GH-Pages
     needs: [Check-PR-Origin, Report-Coverage, Build-Docs]
     # Docs are published on every run, coverage only when it's merged at the end of a rotation cycle
-    if: >-
-      !cancelled() && github.event_name != 'pull_request' &&
-      needs.Build-Docs.result == 'success' && needs.Report-Coverage.result != 'failure'
+    if: false
     uses: ./.github/workflows/publish-webpage.yml
     with:
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}

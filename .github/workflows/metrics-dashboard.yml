@@ -35,7 +35,7 @@ jobs:
     name: Update metrics dashboard
     runs-on: ubuntu-24.04
     concurrency:
-      group: gh-pages
+      group: gh-pages-110571
     permissions:
       contents: write
       pull-requests: read
@@ -60,7 +60,7 @@ jobs:
       - name: Checkout gh-pages
         uses: actions/checkout@v4
         with:
-          ref: gh-pages
+          ref: gh-pages-110571
           path: ./public.checkout
 
       - name: Preserve only valid items
@@ -228,3 +228,4 @@ jobs:
           publish_dir: ./public.new
           commit_message: Update the ${{ inputs.dashboard }}
           force_orphan: true
+          publish_branch: gh-pages-110571

@@ -1,0 +1,371 @@
+name: TMR Faultergeist tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+  YOSYS_VERSION: 6f876ae0e2095753bac358c88f93bc27a62b3d9b
+  FAULTERGEIST_VERSION: 5078c4b83e5694ca9f93d21c57d91c3a529c4f3c
+  ASAP7_VERSION: 472f7b3f6680ffb1109d6792219e6ea5570c26a0
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-yosys:
+    name: Build Yosys
+    runs-on: ubuntu-latest
+    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    steps:
+      - name: Restore cached Yosys
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: yosys_${{ env.YOSYS_VERSION }}.tar.zst
+          key: yosys_${{ env.YOSYS_VERSION }}.tar.zst
+
+      - name: Install build dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          apt-get -qq update
+          apt-get -qqy install --no-install-recommends \
+            bison build-essential ca-certificates cmake flex gawk git \
+            libffi-dev libfl-dev libreadline-dev pkg-config python3 tcl-dev zlib1g-dev zstd
+
+      - name: Checkout Yosys
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: YosysHQ/yosys
+          ref: ${{ env.YOSYS_VERSION }}
+          path: yosys
+          submodules: recursive
+
+      - name: Build and install Yosys
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: yosys
+        run: |
+          cmake -B build . -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release --parallel "$(nproc)"
+          cmake --install build --strip --prefix /opt/yosys
+          /opt/yosys/bin/yosys -V
+          tar -C /opt -I zstd -cf "$GITHUB_WORKSPACE/yosys_${YOSYS_VERSION}.tar.zst" yosys
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: yosys
+          path: yosys_${{ env.YOSYS_VERSION }}.tar.zst
+          if-no-files-found: error
+          retention-days: 1
+
+  build-faultergeist:
+    name: Build Faultergeist
+    runs-on: ubuntu-latest
+    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    steps:
+      - name: Restore cached Faultergeist
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: faultergeist_${{ env.FAULTERGEIST_VERSION }}.tar.zst
+          key: faultergeist_${{ env.FAULTERGEIST_VERSION }}.tar.zst
+
+      - name: Install build dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          apt-get -qq update
+          apt-get -qqy install --no-install-recommends \
+            build-essential ca-certificates cmake git pkg-config zstd
+
+      - name: Checkout Faultergeist
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: antmicro/faultergeist
+          ref: ${{ env.FAULTERGEIST_VERSION }}
+          path: faultergeist
+
+      - name: Build and install Faultergeist
+        if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: faultergeist
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build -j "$(nproc)"
+          cmake --install build --prefix /opt/faultergeist
+          tar -C /opt -I zstd -cf "$GITHUB_WORKSPACE/faultergeist_${FAULTERGEIST_VERSION}.tar.zst" faultergeist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: faultergeist
+          path: faultergeist_${{ env.FAULTERGEIST_VERSION }}.tar.zst
+          if-no-files-found: error
+          retention-days: 1
+
+  tmr-synthesis:
+    name: TMR synthesis
+    needs: [build-yosys]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    env:
+      DEBIAN_FRONTEND: "noninteractive"
+      GHA_MACHINE_TYPE: n2-standard-16
+      TEST: zephyr_hello_world
+      TMR_TB: 1
+      FI: 1
+      PDK_LIBS: >-
+        asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+        asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib
+        asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib
+        asap7sc7p5t_OA_RVT_TT_nldm_211120.lib
+        asap7sc7p5t_AO_RVT_TT_nldm_211120.lib
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get -qq update
+          # 7zip for the PDK; the rest are Yosys runtime deps
+          apt-get -qqy install --no-install-recommends 7zip ca-certificates git pkg-config zstd \
+            libffi-dev libreadline-dev tcl-dev zlib1g-dev
+
+      - name: Setup repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up environment
+        run: |
+          echo "RV_ROOT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "PDK_PATH=$GITHUB_WORKSPACE/asap7" >> "$GITHUB_ENV"
+          echo "/opt/yosys/bin" >> "$GITHUB_PATH"
+
+      - name: Download Yosys
+        uses: actions/download-artifact@v8
+        with:
+          name: yosys
+
+      - name: Unpack Yosys
+        run: |
+          tar -C /opt -I zstd -xf yosys_*.tar.zst
+          rm yosys_*.tar.zst
+          yosys -V
+
+      - name: Checkout ASAP7 PDK
+        uses: actions/checkout@v7
+        with:
+          repository: The-OpenROAD-Project/asap7sc7p5t_28
+          ref: ${{ env.ASAP7_VERSION }}
+          path: asap7
+
+      - name: Prepare ASAP7 PDK
+        run: |
+          find "$PDK_PATH" -type f \( $(printf -- '-name %s.7z -o ' $PDK_LIBS) -false \) \
+            -execdir 7z x -y -bso0 -bsp0 {} \;
+
+      - name: Synthesis
+        run: |
+          # Yosys only reports the progress to snapshots/default/synth.log, show its end on failure
+          if ! make -f "$RV_ROOT/tools/Makefile" synth; then
+            echo "::error::Synthesis failed, the last lines of snapshots/default/synth.log:"
+            tail -n 100 snapshots/default/synth.log || true
+            exit 1
+          fi
+
+      - name: Upload netlist
+        uses: actions/upload-artifact@v7
+        with:
+          name: tmr-netlist
+          path: snapshots/default
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload synthesis log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tmr-synthesis-log
+          path: snapshots/default/synth.log
+          if-no-files-found: ignore
+          retention-days: 3
+
+  tmr-faultergeist-tests:
+    name: TMR Faultergeist fault campaign tests
+    needs: [build-faultergeist, build-yosys, tmr-synthesis]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    env:
+      DEBIAN_FRONTEND: "noninteractive"
+      GHA_MACHINE_TYPE: n2-standard-16
+      CCACHE_DIR: "/opt/regression/.cache/"
+      TEST: zephyr_hello_world
+      TMR_TB: 1
+      FI: 1
+      FI_NUM_OF_EVENTS: ${{ matrix.fi_num_of_events }}
+      FI_SIM_TIME: ${{ matrix.fi_sim_time }}
+      FI_VEER_IDX: ${{ matrix.fi_veer_idx }}
+      TEST_NAME: ${{ matrix.test_name }}
+      PDK_LIBS: >-
+        asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+        asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib
+        asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib
+        asap7sc7p5t_OA_RVT_TT_nldm_211120.lib
+        asap7sc7p5t_AO_RVT_TT_nldm_211120.lib
+      PKG_CONFIG_PATH: /opt/faultergeist/lib/pkgconfig
+    strategy:
+      fail-fast: false
+      matrix:
+        fi_veer_idx: ["0", "1", "2"]
+        test_name: [hello_world, cmark, dhry, zephyr_hello_world, zephyr_philosophers]
+        include:
+          - test_name: hello_world
+            fi_num_of_events: "15"
+            fi_sim_time: 10us
+          - test_name: cmark
+            tb_max_cycles: "100000000"
+            fi_num_of_events: "200"
+            fi_sim_time: 10ms
+          - test_name: dhry
+            tb_max_cycles: "100000000"
+            fi_num_of_events: "200"
+            fi_sim_time: 10ms
+          - test_name: zephyr_hello_world
+            zephyr_config: -DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y
+            tb_max_cycles: "100000000"
+            fi_num_of_events: "200"
+            fi_sim_time: 10ms
+          - test_name: zephyr_philosophers
+            zephyr_config: -DCONFIG_VEER_EL2_TB_EXIT_AFTER_MS=5000
+            tb_max_cycles: "100000000"
+            fi_num_of_events: "200"
+            fi_sim_time: 10ms
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get -qq update
+          # 7zip for the PDK; the rest are Yosys runtime deps
+          apt-get -qqy install --no-install-recommends 7zip ca-certificates git pkg-config zstd \
+            libffi-dev libreadline-dev tcl-dev zlib1g-dev
+
+      - name: Setup repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up environment
+        run: |
+          if [ -n "${{ matrix.tb_max_cycles }}" ]; then
+            echo "TB_MAX_CYCLES=${{ matrix.tb_max_cycles }}" >> "$GITHUB_ENV"
+          fi
+
+          if [ -n "${{ matrix.zephyr_config }}" ]; then
+            echo "ZEPHYR_CONFIG=${{ matrix.zephyr_config }}" >> "$GITHUB_ENV"
+          fi
+
+          echo "RV_ROOT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "PDK_PATH=$GITHUB_WORKSPACE/asap7" >> "$GITHUB_ENV"
+
+          echo "/opt/yosys/bin" >> "$GITHUB_PATH"
+          echo "/opt/faultergeist/bin" >> "$GITHUB_PATH"
+
+          python3 -m venv .venv
+
+      - name: Download Yosys
+        uses: actions/download-artifact@v8
+        with:
+          name: yosys
+
+      - name: Download Faultergeist
+        uses: actions/download-artifact@v8
+        with:
+          name: faultergeist
+
+      - name: Unpack Yosys and Faultergeist
+        run: |
+          for pkg in yosys_*.tar.zst faultergeist_*.tar.zst; do
+            tar -C /opt -I zstd -xf "$pkg"
+            rm "$pkg"
+          done
+          yosys -V
+          pkg-config --libs faultergeist
+
+      # ---------------- Zephyr only ----------------
+      - name: Setup Zephyr
+        if: startsWith(matrix.test_name, 'zephyr_')
+        run: |
+          apt install -y --no-install-recommends git cmake ninja-build gperf ccache dfu-util \
+            device-tree-compiler wget python3-dev python3-venv python3-tk xz-utils file \
+            make gcc gcc-multilib g++-multilib libsdl2-dev libmagic1
+          source .venv/bin/activate
+          pip install west
+          west init -m https://github.com/zephyrproject-rtos/zephyr .
+          west config manifest.project-filter -- '-.*'
+          west update
+          west packages pip --install
+          pushd zephyr
+            export ZEPHYR_BASE=`pwd`
+            west sdk install -t riscv64-zephyr-elf
+          popd
+          echo "ZEPHYR_BASE=$ZEPHYR_BASE" >> $GITHUB_ENV
+      # ----------------------------------------------
+
+      - name: Checkout ASAP7 PDK
+        uses: actions/checkout@v7
+        with:
+          repository: The-OpenROAD-Project/asap7sc7p5t_28
+          ref: ${{ env.ASAP7_VERSION }}
+          path: asap7
+
+      - name: Prepare ASAP7 PDK
+        run: |
+          find "$PDK_PATH" -type f \( $(printf -- '-name %s.7z -o ' $PDK_LIBS) -false \) \
+            -execdir 7z x -y -bso0 -bsp0 {} \;
+
+      - name: Download netlist
+        uses: actions/download-artifact@v8
+        with:
+          name: tmr-netlist
+          path: snapshots/default
+
+      - name: Reuse netlist
+        run: |
+          # Artifacts don't keep the timestamps: make the netlist newer than its
+          # prerequisites (synth.tcl, defines.h) so it's not synthesized again
+          touch snapshots/default/netlist.json
+          if ! make -q -f "$RV_ROOT/tools/Makefile" snapshots/default/netlist.json; then
+            echo "::error::The downloaded netlist is out of date, make would synthesize it again"
+            exit 1
+          fi
+
+      - name: Generate fault injection campaign
+        run: make -f "$RV_ROOT/tools/Makefile" faultergeist
+
+      - name: Build and run simulation with fault injection
+        run: |
+          source .venv/bin/activate
+          make ${ZEPHYR_CONFIG:+ZEPHYR_CONFIG="$ZEPHYR_CONFIG"} \
+            -f "$RV_ROOT/tools/Makefile" \
+            TB_MAX_CYCLES="${TB_MAX_CYCLES:-}" TEST="$TEST_NAME" verilator
+
+      - name: Collect artifacts
+        if: always()
+        run: |
+          mkdir -p ../artifacts
+          for pattern in '*.log' 'test_*.xml' '*.vcd' 'coverage.dat' 'netlist.json' \
+                         'zephyr.elf' 'zephyr.dts' 'zephyr.bin' 'build_info.yml'; do
+            find . -path ./.venv -prune -o -type f -name "$pattern" -exec cp -vf {} ../artifacts/ \;
+          done
+          rm -rf artifacts && mv ../artifacts ./
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: faultergeist-${{ matrix.test_name }}-veer${{ matrix.fi_veer_idx }}
+          path: |
+            snapshots
+            artifacts
+          if-no-files-found: ignore
+          retention-days: 3

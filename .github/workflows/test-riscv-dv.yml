@@ -3,6 +3,9 @@ name: RISCV-DV tests
 on:
   workflow_call:
     inputs:
+      test_image:
+        type: string
+        required: true
       run_custom:
         type: boolean
         default: true
@@ -103,7 +106,7 @@ jobs:
   run-tests:
     name: Run RISC-V DV tests
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     needs: [ generate-config, generate-code ]
     strategy:
       fail-fast: false

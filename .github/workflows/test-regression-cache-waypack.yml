@@ -3,6 +3,9 @@ name: Regression tests cache waypack
 on:
   workflow_call:
     inputs:
+      test_image:
+        type: string
+        required: true
       waypack:
         required: true
         type: number
@@ -48,7 +51,7 @@ jobs:
     name: Regression tests
     needs: [generate-matrix]
     runs-on: ubuntu-24.04
-    container: ghcr.io/antmicro/cores-veer-el2:20261118
+    container: ${{ inputs.test_image }}
     strategy:
       matrix:
         bus: ["axi", "ahb"]

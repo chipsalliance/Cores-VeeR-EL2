@@ -1,0 +1,11 @@
+{
+  "is_pr": false,
+  "current_commit": "a925a24",
+  "configuration": "axi4",
+  "commit_message": "Fix Makefile-based CI flows after the plusarg testbench rework\n\n- tb_top.sv: import el2_pkg instead of including el2_pdef.vh at file\n  scope. The Makefile flows pass el2_pdef.vh as a source, so the include\n  re-declared el2_param_t (\"Duplicate declaration of TYPEDEF\").\n- el2_mubi_pkg.sv: include el2_assert.sv only if its macro is not yet\n  defined. Block tests compile it first and lack design/lib on the\n  include path (\"Cannot find include file\").\n- Switch the remaining C++ testbench options to plusargs: --test-halt ->\n  +test_halt (Makefile default, waypack workflow), --test-lsu-clk-ratio\n  -> +test_lsu_clk_ratio (waypack, DCLS workflows).\n- riscv-dv: drop the removed test_tb_top.cpp, build with --main and the\n  DPI sources, compile el2_pkg before tb_top, and run with\n  +symbols= / +mailbox_sym=.",
+  "source_branch": "main",
+  "source_repository": "chipsalliance/Cores-VeeR-EL2",
+  "date": "2026-12-01 02:39",
+  "pipeline_status": "passed",
+  "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/46559655281"
+}

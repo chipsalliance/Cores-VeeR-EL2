@@ -1,0 +1,11 @@
+{
+  "is_pr": false,
+  "current_commit": "4f4887e",
+  "configuration": "ahb_lite",
+  "commit_message": "Restore the privilege mode after recovery\n\nTMR recovery resets the cores and restores the PC, CSRs and GPRs, but not\nthe current privilege mode, which is the internal priv_mode flop in\ndec_tlu and not a CSR. A reset puts the core in machine mode, so after a\nrecovery during user-mode code the program kept running in machine\nmode: e.g. the perf_counters test with +upsets saw no illegal\ninstruction traps for counter accesses that mcounteren disallows.\n\nSave the voted privilege mode in READ_REG and write it back to all cores\nin WRITE_REG, the same way as the pause state.\n\nSigned-off-by: Maciej Dudek <mdudek@antmicro.com>",
+  "source_branch": "main",
+  "source_repository": "chipsalliance/Cores-VeeR-EL2",
+  "date": "2026-12-02 03:13",
+  "pipeline_status": "passed",
+  "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/46793667902"
+}

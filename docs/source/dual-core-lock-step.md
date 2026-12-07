@@ -1219,6 +1219,12 @@ An integrator targeting silicon (or fault-injection / safety hardening) **must**
 
 Failing to do either leaves the DCLS protection unverified against logic-optimization removal.
 
+## Synthesis: Shadow Core reset muxes (`el2_prim_rst_mux2`)
+
+The Shadow Core's scan-mode reset muxes are instantiated as `el2_prim_rst_mux2`, which selects its implementation through the `RV_PRIM_RST_MUX2_IMPL` macro.
+The default `el2_prim_generic_rst_mux2` is a plain AND/OR mux and is **not** guaranteed to be glitchless after synthesis.
+Integrators targeting silicon must replace it with a qualified glitchless reset mux cell or override `RV_PRIM_RST_MUX2_IMPL` (e.g. Caliptra uses `caliptra_prim_rst_mux2`).
+
 ## Validation Plan
 
 The DCLS feature and its associated memory integrity countermeasures are verified across:

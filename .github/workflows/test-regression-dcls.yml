@@ -28,6 +28,13 @@ jobs:
       tests: ${{ steps.select.outputs.tests }}
       dcls_extended_tests: ${{ steps.select-dcls-extended.outputs.tests }}
       custom_tests: ${{ steps.select-custom.outputs.tests }}
+      custom_dcls_delays: ${{ steps.select-custom-dcls-delays.outputs.delays }}
+      custom_iccm_addr_xor_tests: ${{ steps.select-custom-iccm-addr-xor.outputs.tests }}
+      custom_dccm_wr_readback_tests: ${{ steps.select-custom-dccm-wr-readback.outputs.tests }}
+      custom_dccm_addr_xor_tests: ${{ steps.select-custom-dccm-addr-xor.outputs.tests }}
+      custom_icache_addr_xor_tests: ${{ steps.select-custom-icache-addr-xor.outputs.tests }}
+      custom_icache_ecc_tests: ${{ steps.select-custom-icache-ecc.outputs.tests }}
+      custom_regfile_read_delays: ${{ steps.select-custom-regfile-read-delays.outputs.delays }}
       mubi_configs: ${{ steps.select-mubi.outputs.configs }}
       icache_ecc_tests: ${{ steps.select-icache-ecc.outputs.tests }}
       icache_addr_xor_delays: ${{ steps.select-icache-addr-xor-delays.outputs.delays }}
@@ -56,8 +63,53 @@ jobs:
         run: |
           echo "tests=$(python3 .github/scripts/select_tests.py \
             '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-custom' 4 \
-            'hello_world,hello_world_dccm,dcls,dcls_skipped_signals,dcls_io_sweep,dcls_debug,dcls_error_ctrl,dcls_ecc_asymmetric,dcls_internal_state,dcls_regfile_read,ecc_threshold,dhry,ecc,csr_misa,csr_access,csr_mstatus,csr_mseccfg,perf_counters,icache,bitmanip' \
+            'hello_world,hello_world_dccm,dcls,dcls_debug,dcls_error_ctrl,dhry,ecc,csr_misa,csr_access,csr_mstatus,csr_mseccfg,perf_counters,icache,bitmanip' \
             'csr_access')" | tee -a $GITHUB_OUTPUT
+      - name: Select custom DCLS delays
+        id: select-custom-dcls-delays
+        # Only the tests/configs rotate on jobs reusing this output, so all combinations run in a cycle
+        run: |
+          echo "delays=$(ROTATION= python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-custom-dcls-delay' 2 \
+            '0,1,2,3,4')" | tee -a $GITHUB_OUTPUT
+      - name: Select custom ICCM address-XOR tests
+        id: select-custom-iccm-addr-xor
+        run: |
+          echo "tests=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-custom-iccm-addr-xor' 2 \
+            'iccm_addr_xor,iccm_addr_xor_ecc_corr,hello_world_iccm,hello_world,ecc')" | tee -a $GITHUB_OUTPUT
+      - name: Select custom DCCM write-readback tests
+        id: select-custom-dccm-wr-readback
+        # Only the delays rotate, so that all the combinations are run in a cycle
+        run: |
+          echo "tests=$(ROTATION= python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-custom-dccm-wr-readback' 2 \
+            'dccm_wr_readback,dccm_wr_readback_hazards,dccm_wr_readback_random,dccm_wr_readback_fault_dmi,dccm_wr_readback_sys_integ,dccm_wr_readback_fuzz,hello_world_dccm,ecc')" | tee -a $GITHUB_OUTPUT
+      - name: Select custom DCCM address-XOR tests
+        id: select-custom-dccm-addr-xor
+        run: |
+          echo "tests=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-custom-dccm-addr-xor' 2 \
+            'dccm_addr_xor,hello_world_dccm,ecc')" | tee -a $GITHUB_OUTPUT
+      - name: Select custom ICache address-XOR tests
+        id: select-custom-icache-addr-xor
+        # Only the delays rotate, so that all the combinations are run in a cycle
+        run: |
+          echo "tests=$(ROTATION= python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-custom-icache-addr-xor' 1 \
+            'icache_infection,icache_dcls_boundary')" | tee -a $GITHUB_OUTPUT
+      - name: Select custom ICache ECC tests
+        id: select-custom-icache-ecc
+        run: |
+          echo "tests=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-custom-icache-ecc' 2 \
+            'icache_ecc,dcls_ecc_asymmetric,dcls_internal_state,ecc_threshold')" | tee -a $GITHUB_OUTPUT
+      - name: Select custom regfile read delays
+        id: select-custom-regfile-read-delays
+        run: |
+          echo "delays=$(python3 .github/scripts/select_tests.py \
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}-custom-regfile-read-delay' 2 \
+            '0,1,2,3,4')" | tee -a $GITHUB_OUTPUT
       - name: Select ICache ECC tests
         id: select-icache-ecc
         run: |
@@ -780,6 +832,8 @@ jobs:
         bus: ["axi", "ahb"]
         test: ${{ fromJSON(needs.generate-matrix.outputs.custom_tests) }}
         priv: ["0", "1"]
+        delay: ${{ fromJSON(needs.generate-matrix.outputs.custom_dcls_delays) }}
+        tb_extra_args: [""]
         exclude:
           # These tests require user mode
           - priv: "0"
@@ -789,18 +843,15 @@ jobs:
           - priv: "0"
             test: "csr_mstatus"
           - priv: "0"
-            test: "modesw"
-          - priv: "0"
-            test: "insns"
-          - priv: "0"
             test: "perf_counters"
-          - priv: "0"
-            test: "dcls_ecc_asymmetric"
-          - priv: "0"
-            test: "dcls_internal_state"
-          - priv: "0"
-            test: "ecc_threshold"
           # end tests which require user mode
+        include:
+          # Use hello_world_iccm for testing '+test_lsu_clk_ratio'
+          - test: "hello_world_iccm"
+            bus: "axi"
+            priv: "0"
+            delay: "2"
+            tb_extra_args: "+test_lsu_clk_ratio"
     env:
       GHA_EXTERNAL_DISK: additional-tools
       GHA_SA: gh-sa-veer-uploader
@@ -810,10 +861,309 @@ jobs:
           submodules: recursive
 
       - name: Run tests
-        run: _secret_dcls_regression:10
+        run: _secret_dcls_regression:13
         env:
           DCLS_ENABLE: "1"
-          DCLS_REGFILE_READ_ENABLE: ${{ matrix.test == 'dcls_regfile_read' && matrix.priv || '0' }}
+          DCLS_DELAY: ${{ matrix.delay }}
+          DCLS_REGFILE_READ_ENABLE: "0"
+          TB_EXTRA_ARGS: "${{ matrix.tb_extra_args }}"
+          FULL_NAME: dcls-${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == '0' && 'm' || 'mu' }}-delay${{ matrix.delay }}
+          TEST: ${{ matrix.test }}
+          BUS: ${{ matrix.bus }}
+          PRIV: ${{ matrix.priv }}
+
+  custom-regression-tests-dcls-extended:
+    name: Custom regression tests (DCLS extended)
+    if: inputs.run_custom && needs.generate-matrix.outputs.dcls_extended_tests != '[]'
+    needs: [generate-matrix]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: antmicro/centos-dev-tools
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi", "ahb"]
+        test: ${{ fromJSON(needs.generate-matrix.outputs.dcls_extended_tests) }}
+        priv: ["0", "1"]
+        delay: ${{ fromJSON(needs.generate-matrix.outputs.custom_dcls_delays) }}
+    env:
+      GHA_EXTERNAL_DISK: additional-tools
+      GHA_SA: gh-sa-veer-uploader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run tests
+        run: _secret_dcls_regression:13
+        env:
+          DCLS_ENABLE: "1"
+          DCLS_DELAY: ${{ matrix.delay }}
+          DCLS_REGFILE_READ_ENABLE: "0"
+          TB_EXTRA_ARGS: ""
+          FULL_NAME: dcls-extended-${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == '0' && 'm' || 'mu' }}-delay${{ matrix.delay }}
+          TEST: ${{ matrix.test }}
+          BUS: ${{ matrix.bus }}
+          PRIV: ${{ matrix.priv }}
+
+  custom-regression-tests-iccm-addr-xor:
+    name: Custom regression tests (DCLS + ICCM address-XOR)
+    if: inputs.run_custom && needs.generate-matrix.outputs.custom_iccm_addr_xor_tests != '[]'
+    needs: [generate-matrix]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: antmicro/centos-dev-tools
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi", "ahb"]
+        test: ${{ fromJSON(needs.generate-matrix.outputs.custom_iccm_addr_xor_tests) }}
+        priv: ["0"]
+    env:
+      GHA_EXTERNAL_DISK: additional-tools
+      GHA_SA: gh-sa-veer-uploader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run tests
+        run: _secret_dcls_regression:13
+        env:
+          DCLS_ENABLE: "1"
+          DCLS_DELAY: "0"
+          DCLS_REGFILE_READ_ENABLE: "0"
+          ICCM_ADDR_XOR: "1"
+          TB_EXTRA_ARGS: ""
+          FULL_NAME: dcls-iccm-addr-xor-${{ matrix.bus }}-${{ matrix.test }}
+          TEST: ${{ matrix.test }}
+          BUS: ${{ matrix.bus }}
+          PRIV: ${{ matrix.priv }}
+
+  custom-regression-tests-dccm-wr-readback:
+    name: Custom regression tests (DCLS + DCCM write readback)
+    if: inputs.run_custom && needs.generate-matrix.outputs.dccm_wr_readback_delays != '[]'
+    needs: [generate-matrix]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: antmicro/centos-dev-tools
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi", "ahb"]
+        test: ${{ fromJSON(needs.generate-matrix.outputs.custom_dccm_wr_readback_tests) }}
+        priv: ["0"]
+        delay: ${{ fromJSON(needs.generate-matrix.outputs.dccm_wr_readback_delays) }}
+    env:
+      GHA_EXTERNAL_DISK: additional-tools
+      GHA_SA: gh-sa-veer-uploader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run tests
+        run: _secret_dcls_regression:13
+        env:
+          DCLS_ENABLE: "1"
+          DCLS_DELAY: ${{ matrix.delay }}
+          DCLS_REGFILE_READ_ENABLE: "0"
+          DCCM_WR_READBACK: "1"
+          TB_EXTRA_ARGS: ""
+          FULL_NAME: dcls-dccm-wr-readback-${{ matrix.bus }}-${{ matrix.test }}-delay${{ matrix.delay }}
+          TEST: ${{ matrix.test }}
+          BUS: ${{ matrix.bus }}
+          PRIV: ${{ matrix.priv }}
+
+  custom-regression-tests-dccm-addr-xor:
+    name: Custom regression tests (DCLS + DCCM address-XOR)
+    if: inputs.run_custom && needs.generate-matrix.outputs.custom_dccm_addr_xor_tests != '[]'
+    needs: [generate-matrix]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: antmicro/centos-dev-tools
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi", "ahb"]
+        test: ${{ fromJSON(needs.generate-matrix.outputs.custom_dccm_addr_xor_tests) }}
+        priv: ["0"]
+    env:
+      GHA_EXTERNAL_DISK: additional-tools
+      GHA_SA: gh-sa-veer-uploader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run tests
+        run: _secret_dcls_regression:13
+        env:
+          DCLS_ENABLE: "1"
+          DCLS_DELAY: "0"
+          DCLS_REGFILE_READ_ENABLE: "0"
+          DCCM_ADDR_XOR: "1"
+          TB_EXTRA_ARGS: ""
+          FULL_NAME: dcls-dccm-addr-xor-${{ matrix.bus }}-${{ matrix.test }}
+          TEST: ${{ matrix.test }}
+          BUS: ${{ matrix.bus }}
+          PRIV: ${{ matrix.priv }}
+
+  custom-regression-tests-icache-addr-xor:
+    name: Custom regression tests (DCLS + ICache address-XOR)
+    if: inputs.run_custom && needs.generate-matrix.outputs.icache_addr_xor_delays != '[]'
+    needs: [generate-matrix]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: antmicro/centos-dev-tools
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi", "ahb"]
+        test: ${{ fromJSON(needs.generate-matrix.outputs.custom_icache_addr_xor_tests) }}
+        priv: ["1"]
+        ecc: ["0", "1"]
+        icache_addr_xor: ["0", "1"]
+        delay: ${{ fromJSON(needs.generate-matrix.outputs.icache_addr_xor_delays) }}
+        cache_waypack: ${{ fromJSON(needs.generate-matrix.outputs.icache_addr_xor_waypacks) }}
+    env:
+      GHA_EXTERNAL_DISK: additional-tools
+      GHA_SA: gh-sa-veer-uploader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run tests
+        run: _secret_dcls_regression:13
+        env:
+          DCLS_ENABLE: "1"
+          DCLS_DELAY: ${{ matrix.delay }}
+          DCLS_REGFILE_READ_ENABLE: "0"
+          ECC: ${{ matrix.ecc }}
+          ICACHE_ADDR_XOR: ${{ matrix.icache_addr_xor }}
+          WAYPACK: ${{ matrix.cache_waypack }}
+          TB_EXTRA_ARGS: ""
+          FULL_NAME: dcls-icache-addr-xor-${{ matrix.bus }}-${{ matrix.test }}-delay${{ matrix.delay }}-ecc${{ matrix.ecc }}-xor${{ matrix.icache_addr_xor }}-wp${{ matrix.cache_waypack }}
+          TEST: ${{ matrix.test }}
+          BUS: ${{ matrix.bus }}
+          PRIV: ${{ matrix.priv }}
+
+  custom-regression-tests-icache-ecc:
+    name: Custom regression tests (DCLS + ICache ECC/Parity)
+    if: inputs.run_custom && needs.generate-matrix.outputs.custom_icache_ecc_tests != '[]'
+    needs: [generate-matrix]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: antmicro/centos-dev-tools
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi", "ahb"]
+        test: ${{ fromJSON(needs.generate-matrix.outputs.custom_icache_ecc_tests) }}
+        priv: ["1"]
+        delay: ${{ fromJSON(needs.generate-matrix.outputs.custom_dcls_delays) }}
+        ecc: ["0", "1"]
+        rf_read: ["0", "1"]
+        exclude:
+          # Only dcls_internal_state runs with rf_read = 1
+          - test: "icache_ecc"
+            rf_read: "1"
+          - test: "dcls_ecc_asymmetric"
+            rf_read: "1"
+          - test: "ecc_threshold"
+            rf_read: "1"
+    env:
+      GHA_EXTERNAL_DISK: additional-tools
+      GHA_SA: gh-sa-veer-uploader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run tests
+        run: _secret_dcls_regression:13
+        env:
+          DCLS_ENABLE: "1"
+          DCLS_DELAY: ${{ matrix.delay }}
+          DCLS_REGFILE_READ_ENABLE: ${{ matrix.rf_read }}
+          ECC: ${{ matrix.ecc }}
+          TB_EXTRA_ARGS: ""
+          FULL_NAME: dcls-icache-ecc-${{ matrix.bus }}-${{ matrix.test }}-delay${{ matrix.delay }}-ecc${{ matrix.ecc }}-rf${{ matrix.rf_read }}
+          TEST: ${{ matrix.test }}
+          BUS: ${{ matrix.bus }}
+          PRIV: ${{ matrix.priv }}
+
+  custom-regression-tests-mubi:
+    name: Custom DCLS MUBI Regression
+    if: inputs.run_custom && needs.generate-matrix.outputs.mubi_configs != '[]'
+    needs: [generate-matrix]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: antmicro/centos-dev-tools
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi", "ahb"]
+        mubi: ${{ fromJSON(needs.generate-matrix.outputs.mubi_configs) }}
+        test: ["dcls_mubi_sweep"]
+        priv: ["1"]
+        delay: ${{ fromJSON(needs.generate-matrix.outputs.custom_dcls_delays) }}
+    env:
+      GHA_EXTERNAL_DISK: additional-tools
+      GHA_SA: gh-sa-veer-uploader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run tests
+        run: _secret_dcls_regression:13
+        env:
+          DCLS_ENABLE: "1"
+          DCLS_DELAY: ${{ matrix.delay }}
+          DCLS_REGFILE_READ_ENABLE: "0"
+          MUBI_WIDTH: ${{ matrix.mubi.width }}
+          MUBI_TRUE: ${{ matrix.mubi.true_val }}
+          MUBI_FALSE: ${{ matrix.mubi.false_val }}
+          TB_EXTRA_ARGS: ""
+          FULL_NAME: dcls-mubi-${{ matrix.bus }}-w${{ matrix.mubi.width }}-t${{ matrix.mubi.true_val }}-f${{ matrix.mubi.false_val }}-delay${{ matrix.delay }}
+          TEST: ${{ matrix.test }}
+          BUS: ${{ matrix.bus }}
+          PRIV: ${{ matrix.priv }}
+
+  custom-regression-tests-dcls-regfile-read:
+    name: Custom regression tests (DCLS + Regfile Read)
+    if: inputs.run_custom && needs.generate-matrix.outputs.custom_regfile_read_delays != '[]'
+    needs: [generate-matrix]
+    runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
+    container: antmicro/centos-dev-tools
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi", "ahb"]
+        test: ["dcls_regfile_read", "dcls_discrepancy_latency"]
+        regfile_enable: ["0", "1"]
+        regfile_read_enable: ["0", "1"]
+        priv: ["0"]
+        delay: ${{ fromJSON(needs.generate-matrix.outputs.custom_regfile_read_delays) }}
+        exclude:
+          - test: "dcls_regfile_read"
+            regfile_enable: "0"
+          - test: "dcls_discrepancy_latency"
+            regfile_enable: "1"
+          - test: "dcls_discrepancy_latency"
+            regfile_read_enable: "1"
+    env:
+      GHA_EXTERNAL_DISK: additional-tools
+      GHA_SA: gh-sa-veer-uploader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run tests
+        run: _secret_dcls_regression:13
+        env:
+          DCLS_ENABLE: "1"
+          DCLS_DELAY: ${{ matrix.delay }}
+          DCLS_REGFILE_ENABLE: ${{ matrix.regfile_enable }}
+          DCLS_REGFILE_READ_ENABLE: ${{ matrix.regfile_read_enable }}
+          TB_EXTRA_ARGS: ""
+          FULL_NAME: dcls-regfile-read-${{ matrix.bus }}-${{ matrix.test }}-rfen${{ matrix.regfile_enable }}-rf${{ matrix.regfile_read_enable }}-delay${{ matrix.delay }}
           TEST: ${{ matrix.test }}
           BUS: ${{ matrix.bus }}
           PRIV: ${{ matrix.priv }}

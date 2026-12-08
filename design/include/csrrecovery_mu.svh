@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Antmicro <www.antmicro.com>
+
 assign csr_addr[11] = (!counter[6]&counter[5]&!counter[3]&!counter[2]&!counter[1]
     &!counter[0]) | (!counter[7]&!counter[6]&!counter[4]&counter[3]
     &counter[2]&counter[1]&!counter[0]) | (!counter[6]&counter[5]

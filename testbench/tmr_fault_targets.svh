@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Antmicro <www.antmicro.com>
 
 `define FAULT_TARGET(ID, SIG_PATH)                                  \
 ID: begin                                                           \

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Antmicro, Ltd. <www.antmicro.com>
+// Copyright 2026 Antmicro <www.antmicro.com>
 
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
 

@@ -1,6 +1,5 @@
-//
-// Copyright (c) 2026 Antmicro
 // SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Antmicro <www.antmicro.com>
 
 module el2_tmr_voter_wrapper # (
   parameter unsigned Width = 1  // Signal width

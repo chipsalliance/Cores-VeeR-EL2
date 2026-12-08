@@ -571,6 +571,8 @@ class BaseTest(uvm_test):
             obj = getattr(cocotb.top, name)
             obj.value = 0
 
+        cocotb.top.tmr_recovery_init = MuBiFalse
+
         # Enable all 3 cores
         cocotb.top.core_active_0.value = MuBiTrue
         cocotb.top.core_active_1.value = MuBiTrue

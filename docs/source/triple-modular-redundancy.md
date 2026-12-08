@@ -233,7 +233,7 @@ The timeout is configured with the following `veer.config` options:
   - **Default**
   - **Description**
 * - `tmr_halt_timeout_cycles`
-  - 0 to 2^32-1
+  - 0, 3 to 2^32-1
   - 0
   - Number of cycles to wait for the halt acknowledgement. 0 disables the timeout and removes its logic
 * - `tmr_halt_timeout_action`
@@ -248,8 +248,8 @@ For example, to enable a 1000-cycle timeout with reset without recovery::
 ```
 
 The timeout counter is triplicated and majority-voted, and is `$clog2(tmr_halt_timeout_cycles + 1)` bits wide.
-The FSM leaves the halt step only after the acknowledgements have been seen in two consecutive cycles, so values below 3 always expire, even when the cores acknowledge in the first cycle.
-Set `tmr_halt_timeout_cycles` above the worst-case halt latency of the cores.
+The FSM leaves the halt step only after the acknowledgements have been seen in two consecutive cycles, so values 1 and 2 are prohibited, as they always result in a timeout.
+Set `tmr_halt_timeout_cycles` above the worst-case halt latency of the cores plus DMA port drain time.
 
 ## Low level implementation
 ### Majority voting

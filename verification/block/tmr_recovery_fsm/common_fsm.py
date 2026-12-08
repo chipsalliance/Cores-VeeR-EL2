@@ -218,14 +218,6 @@ class RegBusScoreboard(BaseScoreboard):
                     continue
 
     def check_phase(self):
-        # Initiate data buffers
-        if not self.load_next_xfer_batch("csr") or not self.load_next_xfer_batch("gpr"):
-            self.passed = False
-            self.logger.error("At least one register bus transactions port is empty!")
-
-        self.gpr_ts = self.tx_buf["gpr"][0].timestamp
-        self.csr_ts = self.tx_buf["csr"][0].timestamp
-
         # Every test starts with a reset sequence which we don't care about, remove it from FIFO
         for _ in range(2):
             if self.hard_rst_port.can_get():
@@ -238,6 +230,14 @@ class RegBusScoreboard(BaseScoreboard):
                         self.logger.debug(
                             f"[{fatal_err_event.timestamp}] Skipping initial fatal error event"
                         )
+
+        # Initiate data buffers
+        if not self.load_next_xfer_batch("csr") or not self.load_next_xfer_batch("gpr"):
+            self.passed = False
+            self.logger.error("At least one register bus transactions port is empty!")
+
+        self.gpr_ts = self.tx_buf["gpr"][0].timestamp
+        self.csr_ts = self.tx_buf["csr"][0].timestamp
 
         gpr_port_empty = False
         csr_port_empty = False

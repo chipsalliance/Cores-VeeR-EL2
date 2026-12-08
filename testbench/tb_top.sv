@@ -4311,6 +4311,7 @@ veer_wrapper rvtop_wrapper (
     .core_active_0          (el2_mubi_pkg::El2MuBiTrue),
     .core_active_1          (el2_mubi_pkg::El2MuBiTrue),
     .core_active_2          (el2_mubi_pkg::El2MuBiTrue),
+    .tmr_recovery_init      (el2_mubi_pkg::El2MuBiFalse),
 `endif
 
     .soft_int               (soft_int),

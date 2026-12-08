@@ -34,8 +34,8 @@ logic                       debug_brkpt_status;
 
 el2_mem_if el2_mem_export ();
 
-`define VEER rvtop_wrapper.rvtop.tmr_complex.cores[0].veer
 `define VEER0 rvtop_wrapper.rvtop.tmr_complex.cores[0].veer
+`define VEER `VEER0
 `define VEER1 rvtop_wrapper.rvtop.tmr_complex.cores[1].veer
 `define VEER2 rvtop_wrapper.rvtop.tmr_complex.cores[2].veer
 `define DEC  `VEER.dec
@@ -2911,14 +2911,15 @@ end
 for (genvar i = 1; i < 32; i++) begin
   always @(negedge core_clk) begin
     if (mailbox_write && mailbox_data[7:0] == 8'hB3 && mailbox_data[15:8] == i) begin
-      `VEER0.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = 'hDEADBEEF;
-      `VEER1.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = 'hBAADF00D;
-      `VEER2.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = 'hFEEDFACE;
+      `VEER0.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = $urandom();
+      `VEER1.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = $urandom();
+      `VEER2.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = $urandom();
     end
   end
 end
 
 // TMR Recovery Count register
+// Must be in sync with tmr.c test
 localparam bit [31:0] TMR_CNT_ADDR= 32'hD058_0100;
 
 logic [31:0] tmr_cnt_reg;
@@ -3346,7 +3347,7 @@ endtask
 task inject_fault(int fault_id, logic [8:0] fsm_state);
   int rand_bit;
 
-  while (`TMR.el2_tmr_recovery_fsm_u.recovery_state != fsm_state) begin
+  while (`TMR_COMPLEX.el2_tmr_recovery_fsm_u.recovery_state != fsm_state) begin
     @(negedge core_clk);
   end
 
@@ -3367,6 +3368,8 @@ task ext_tmr_trig();
     @(posedge core_clk);
 
     if (mubi_check_false(tmr_recovery_pending)) begin
+      // Get a random delay so the external trigger is issued with a test
+      // program is running
       delay = 10000 + $urandom() % 5000;
       repeat (delay) @(posedge core_clk);
 
@@ -3375,6 +3378,8 @@ task ext_tmr_trig();
       while (mubi_check_false(tmr_recovery_pending)) @(posedge core_clk);
 
       // Deassert external trigger during recovery sequence
+      // Make sure it happens while the recovery is still ongoing
+      // In most tests recovery takes around 400 cycles
       delay = $urandom() % 200;
       repeat (delay) @(posedge core_clk);
     end

@@ -12,6 +12,7 @@ import random
 
 import cocotb
 from cocotb.triggers import ClockCycles, ReadOnly, RisingEdge
+from common_fsm import RegBusScoreboard
 from pyuvm import ConfigDB
 from testbench import BaseTest, MuBiFalse, MuBiTrue
 
@@ -37,7 +38,7 @@ class HaltTimeoutBase(BaseTest):
     """
 
     def __init__(self, name, parent):
-        super().__init__(name, parent, None)
+        super().__init__(name, parent, RegBusScoreboard)
 
     def start_of_simulation_phase(self):
         self.logger.info(
@@ -57,7 +58,7 @@ class HaltTimeoutBase(BaseTest):
 
     @staticmethod
     def iterations():
-        return max(ConfigDB().get(None, "", "TEST_ITERATIONS") // 10, 1)
+        return max(ConfigDB().get(None, "", "TEST_ITERATIONS"), 1)
 
     async def start_recovery(self, faulty, stalled):
         """

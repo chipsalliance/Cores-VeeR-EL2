@@ -426,6 +426,7 @@ module el2_tmr_complex_wrapper
     input logic                   timer_int,
     input logic                   soft_int,
 
+    input  el2_mubi_pkg::el2_mubi_t tmr_recovery_init,
     // A fatal, unrecoverable fault has been detected. Once asserted it can only
     // be cleared by a hard reset via rst_l
     output el2_mubi_pkg::el2_mubi_t tmr_fatal,

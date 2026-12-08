@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Antmicro <www.antmicro.com>
+
 #include <stdio.h>
 #include <stdint.h>
 
@@ -25,7 +28,7 @@
 #define CMD_INJ_FATAL_ERR   0xB3
 
 volatile uint32_t boot_count __attribute__((section(".dccm.persistent"))) = 0;
-extern uint32_t tohost;
+extern volatile uint32_t tohost;
 
 void set_faulty_core (int core) {
     tohost = (core << 8) | CMD_SET_FAULTY_CORE;
@@ -46,6 +49,7 @@ int main () {
     int exp_tmr_cnt = 0;
 
     boot_count++;
+    printf("Booted\n");
 
     if (boot_count == 1) {
         printf("VeeR TMR test\n");

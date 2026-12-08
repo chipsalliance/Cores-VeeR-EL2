@@ -13,7 +13,7 @@ from halt_timeout_common import (
     HaltTimeoutNotExpiredBase,
 )
 from pyuvm import test
-from testbench import MuBiFalse, MuBiTrue
+from testbench import BaseTest, MuBiFalse, MuBiTrue
 
 CONFIGURED = TIMEOUT != 0 and ACTION_RESET
 
@@ -21,6 +21,9 @@ CONFIGURED = TIMEOUT != 0 and ACTION_RESET
 @test(skip=not CONFIGURED)
 class TestHaltTimeoutReset(HaltTimeoutBase):
     """Cores are reset and restarted from rst_vec without state restore"""
+
+    def __init__(self, name, parent):
+        BaseTest.__init__(self, name, parent, None)
 
     async def run(self):
         dut = self.dut()

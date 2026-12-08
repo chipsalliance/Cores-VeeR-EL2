@@ -5,7 +5,7 @@
 // Sets 'fatal' to El2MuBiTrue when at least one of the inputs is marked as
 // faulty and remaining 2 differ.
 // If all `faulty_core` values are El2MuBiFalse, compare
-// all 3 inputs 'in' and sets 'fatal' when all differ from each other (no 2-of-3 majority)
+// all 3 inputs 'in' and set 'fatal' when all differ from each other (no 2-of-3 majority)
 
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
 
@@ -41,8 +41,8 @@ module el2_tmr_3way_fatal_check_mubi
   // Both polarities are computed separately and spread over complementary
   // MuBi bits, so a single upset yields an invalid encoding.
   logic maj_t, maj_c;
-  assign maj_t = in[0] == in[1] | in[1] == in[2] | in[0] == in[2];
-  assign maj_c = in[0] != in[1] & in[1] != in[2] & in[0] != in[2];
+  assign maj_t = (in[0] == in[1]) | (in[1] == in[2]) | (in[0] == in[2]);
+  assign maj_c = (in[0] != in[1]) & (in[1] != in[2]) & (in[0] != in[2]);
 
   el2_mubi_pkg::el2_mubi_t no_majority;
   for (genvar i=0; i < el2_mubi_pkg::El2MuBiWidth; ++i) begin : no_majority_mubi

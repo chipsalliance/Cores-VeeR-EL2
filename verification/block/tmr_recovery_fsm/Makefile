@@ -32,6 +32,10 @@ HALT_TIMEOUT_ACTION ?= 0
 HALT_TIMEOUT_CYCLES ?= 100
 ifeq ($(MODULE),test_halt_timeout_reset)
   HALT_TIMEOUT_ACTION := 1
+  HALT_TIMEOUT_CYCLES := 3
+endif
+ifeq ($(MODULE),test_halt_timeout_disabled)
+  HALT_TIMEOUT_CYCLES := 0
 endif
 export HALT_TIMEOUT_CYCLES HALT_TIMEOUT_ACTION
 

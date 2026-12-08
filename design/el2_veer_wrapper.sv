@@ -435,13 +435,13 @@ import el2_pkg::*;
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
    // TMR status signals. Described in el2_tmr_complex
    output el2_mubi_pkg::el2_mubi_t tmr_fatal,
-   output el2_mubi_pkg::el2_mubi_t tmr_recovery_init,
    output el2_mubi_pkg::el2_mubi_t tmr_recovery_pending,
    output el2_mubi_pkg::el2_mubi_t tmr_recovery_fault,
    output el2_mubi_pkg::el2_mubi_t tmr_core_fault_0,
    output el2_mubi_pkg::el2_mubi_t tmr_core_fault_1,
    output el2_mubi_pkg::el2_mubi_t tmr_core_fault_2,
 
+   input  el2_mubi_pkg::el2_mubi_t tmr_recovery_init,
    input  el2_mubi_pkg::el2_mubi_t core_active_0,
    input  el2_mubi_pkg::el2_mubi_t core_active_1,
    input  el2_mubi_pkg::el2_mubi_t core_active_2,

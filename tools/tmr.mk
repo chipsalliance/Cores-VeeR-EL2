@@ -82,6 +82,19 @@ verilator-build-tmr: ${TBFILES} ${BUILD_DIR}/defines.h $(if $(findstring $(FI),1
 		-j $(shell nproc)
 	touch verilator-build-tmr
 
+verilator-preprocess: ${TBFILES} ${BUILD_DIR}/defines.h
+	$(VERILATOR) \
+		--autoflush \
+		--timing \
+		--coverage-max-width 20000 \
+		-CFLAGS "$(CFLAGS)" \
+		$(defines) \
+		-f $(RV_ROOT)/testbench/flist \
+		$(includes) \
+		$(VERILATOR_SKIP_WARNINGS) \
+		--timescale $(TIMESCALE) \
+		-E > verilator-preprocess
+
 verilator: verilator-build-tmr program.hex $(POST_SIM_SCRIPT)
 	$(VERILATOR_FI_SIM_ARGS) obj_dir_tmr/Vtb_top_tmr \
 		$(VERILATOR_TB_MAX_CYCLES) $(TB_EXTRA_ARGS) $(TB_PLUSARGS) | tee run.log 2>&1

@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Antmicro
 // SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Antmicro <www.antmicro.com>
 //
 // Binds the TMR-voter functional coverage interface to el2_tmr_voter
 // Instantiated inside the voter (also FCOV-guarded)

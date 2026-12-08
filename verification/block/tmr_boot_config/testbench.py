@@ -1,6 +1,5 @@
-#
-# Copyright (c) 2026 Antmicro
 # SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Antmicro <www.antmicro.com>
 
 import os
 from collections.abc import Iterable

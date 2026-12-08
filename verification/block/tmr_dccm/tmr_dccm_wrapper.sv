@@ -1,7 +1,6 @@
-// Copyright 2026 Antmicro <www.antmicro.com>
-//
 // SPDX-License-Identifier: Apache-2.0
-//
+// Copyright 2026 Antmicro <www.antmicro.com>
+
 module tmr_dccm_wrapper
   import el2_pkg::*;
   import el2_mubi_pkg::*;

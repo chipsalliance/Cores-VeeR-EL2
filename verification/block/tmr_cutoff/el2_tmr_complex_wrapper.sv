@@ -1,7 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Antmicro <www.antmicro.com>
-// //
-// // SPDX-License-Identifier: Apache-2.0
-//
 
 module el2_tmr_complex_wrapper
   import el2_pkg::*;

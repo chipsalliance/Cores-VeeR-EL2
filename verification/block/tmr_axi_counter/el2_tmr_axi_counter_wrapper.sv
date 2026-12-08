@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Antmicro <www.antmicro.com>
+
 module el2_tmr_axi_counter_wrapper
   import el2_mubi_pkg::*;
 # (

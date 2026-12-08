@@ -1,7 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Antmicro <www.antmicro.com>
-// //
-// // SPDX-License-Identifier: Apache-2.0
-//
 
 // Compare 2 out of 3 inputs 'in' based on the 'faulty_core' value.
 // Sets 'fatal' to El2MuBiTrue when at least one of the inputs is marked as

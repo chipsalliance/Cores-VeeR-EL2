@@ -1,6 +1,5 @@
-//
-// Copyright (c) 2026 Antmicro
 // SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Antmicro <www.antmicro.com>
 
 /*
   This module implements a fault state storage element. Internally, there are

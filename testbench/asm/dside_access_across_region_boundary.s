@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #include "common.s"
 
 dside_load_across_region_boundary:

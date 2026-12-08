@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Check that a load/store immediately following a PMP CSR write is checked
 // against the new PMP configuration (https://github.com/chipsalliance/Cores-VeeR-EL2/issues/557).
 // Locked entries (L=1) constrain M-mode, so the test runs with and without user mode.

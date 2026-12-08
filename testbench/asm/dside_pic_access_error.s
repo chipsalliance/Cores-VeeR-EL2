@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #include "common.s"
 
 dside_pic_load_access_error:

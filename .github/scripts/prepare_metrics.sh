@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Aggregates metrics per-stage into metrics per-run
 #   <run dir>/*_report.json + <run dir>/metadata.json -> <output>.json + <output>.metadata.json
 

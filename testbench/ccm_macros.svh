@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 task preload_iccm;
 bit[31:0] data;
 bit[31:0] addr, eaddr, saddr;

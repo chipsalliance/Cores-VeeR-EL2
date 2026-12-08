@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Expected usage:
 # export RV_ROOT=/path/to/cores-veer-el2
 # bash tools/hex_canned_update.sh

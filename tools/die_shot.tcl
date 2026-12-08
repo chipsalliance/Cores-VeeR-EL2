@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 proc die_shot {write_path} {
     gui::show {
         gui::set_display_controls * visible false

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
+
 COLOR_CLEAR="\033[0m"
 COLOR_WHITE="\033[1;37m"
 COLOR_RED="\033[0;31m"

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 GCC_PREFIX    ?= riscv64-unknown-elf
 MAKEFILE_PATH  = $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 PICOLIBC_PATH  = $(abspath $(MAKEFILE_PATH)/../third_party/picolibc)

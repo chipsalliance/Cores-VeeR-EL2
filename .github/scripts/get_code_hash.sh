@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # This script is responsible for computing hash for RISCV-DV generated programs
 # cache.
 

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 FROM debian:trixie AS base
 
 # Install prerequisites

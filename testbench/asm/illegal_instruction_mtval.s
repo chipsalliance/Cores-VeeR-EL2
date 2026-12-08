@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #include "common.s"
 
 // mtval must hold the encoding of the instruction that trapped, not of a

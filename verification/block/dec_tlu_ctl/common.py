@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 from random import randrange
 
 from pyuvm import ConfigDB, uvm_sequence

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Antmicro <www.antmicro.com>
+
 from fusesoc.capi2.generator import Generator
 import os
 import subprocess

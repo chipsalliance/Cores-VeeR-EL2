@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 import cocotb
 from cocotb.triggers import ClockCycles, RisingEdge
 

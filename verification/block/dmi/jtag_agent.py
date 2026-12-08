@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 from jtag_bfm import JTAGBfm as BFM
 from pyuvm import *
 

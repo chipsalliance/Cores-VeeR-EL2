@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 
 // connects LSI master to external AXI slave and DMA slave
 module axi_lsu_dma_bridge

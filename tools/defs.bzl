@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Rules for transforming VeeR EL2 sources."""
 
 load("@rules_hdl//verilog:providers.bzl", "VerilogInfo", "make_dag_entry", "make_verilog_info")

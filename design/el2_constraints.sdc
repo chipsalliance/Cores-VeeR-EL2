@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Antmicro <www.antmicro.com>
+
 # Global variables, user configurable
 set clk_frequency_mhz 250
 set jtag_frequency_mhz 50

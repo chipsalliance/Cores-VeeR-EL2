@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 
 DAT_FILE="${1}"
 INFO_FILE="${2}"

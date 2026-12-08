@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #ifndef DCLS_REGFILE_READ_H
 #define DCLS_REGFILE_READ_H
 

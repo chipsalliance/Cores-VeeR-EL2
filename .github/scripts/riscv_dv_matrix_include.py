@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 from yaml import load, Loader
 from json import dumps, loads
 from itertools import product

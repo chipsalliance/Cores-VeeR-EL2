@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: Apache-2.0
 #
 # This file is execfile()d with the current directory set to its containing dir.
 #

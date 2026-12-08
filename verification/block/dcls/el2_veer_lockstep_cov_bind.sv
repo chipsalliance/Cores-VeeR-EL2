@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 `include "common_defines.vh"
 
 module el2_veer_lockstep_cov_bind

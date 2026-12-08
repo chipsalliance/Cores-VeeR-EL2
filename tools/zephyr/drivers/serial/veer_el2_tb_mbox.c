@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 /*
  * VeeR EL2 testbench "UART": every byte written to the mailbox address
  * is printed by tb_top. Output only.

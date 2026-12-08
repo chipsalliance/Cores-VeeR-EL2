@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #define STDOUT 0xd0580000
 
 #define TRIGGER_NMI 0x80

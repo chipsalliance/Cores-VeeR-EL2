@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 `ifndef VERILATOR
 
 interface el2_veer_lockstep_cov_if

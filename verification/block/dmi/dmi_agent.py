@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 from dmi_bfm import DMITestBfm as BFM
 from pyuvm import *
 

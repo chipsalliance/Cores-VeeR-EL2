@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Antmicro <www.antmicro.com>
+
 """Generated VeeR EL2 configuration files."""
 
 # Generated files compiled before the VeeR RTL.

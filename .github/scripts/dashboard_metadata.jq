@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Metadata of a run for the dashboards: jq -n -f dashboard_metadata.jq
 {
   is_pr: ($ENV.IS_PR == "true"),

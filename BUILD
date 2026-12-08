@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Antmicro <www.antmicro.com>
+
 load("@rules_hdl//autotuner:build_defs.bzl", "run_autotuner_tune")
 load("@rules_hdl//gds_write:build_defs.bzl", "gds_write")
 load("@rules_hdl//place_and_route:build_defs.bzl", "place_and_route", "custom_openroad_script")

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #include "common.s"
 
 machine_internal_timer0_local_interrupt:

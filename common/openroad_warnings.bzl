@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 """Common OpenROAD warnings to suppress for different PDKs."""
 
 ASAP7_SUPPRESSED_WARNINGS = [

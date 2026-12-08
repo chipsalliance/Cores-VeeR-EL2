@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 import pyuvm
 from pyuvm import *
 from testbench import BaseEnv, BaseTest, CompressedSequence

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #include "common.s"
 
 dbus_nonblocking_load_error:

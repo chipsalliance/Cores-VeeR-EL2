@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // performance monitor stuff
 //`ifndef EL2_DEF_SV
 //`define EL2_DEF_SV

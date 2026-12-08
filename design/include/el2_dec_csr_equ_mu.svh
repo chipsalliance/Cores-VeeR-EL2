@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 logic csr_misa;
 logic csr_mvendorid;
 logic csr_marchid;

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Antmicro <www.antmicro.com>
+
 load("@rules_hdl//verilog:defs.bzl", "verilog_library")
 load(":files.bzl", "EL2_CONFIG_FILES", "EL2_CONFIG_HDRS", "EL2_CONFIG_SRCS")
 

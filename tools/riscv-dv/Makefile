@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 SHELL           = /bin/bash -o pipefail
 
 GCC_PREFIX     ?= riscv64-unknown-elf

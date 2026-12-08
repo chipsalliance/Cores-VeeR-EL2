@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
 OUTPUT_ARCH( "riscv" )
 ENTRY(rvtest_entry_point)
 

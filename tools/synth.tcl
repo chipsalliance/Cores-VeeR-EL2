@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Antmicro <www.antmicro.com>
+
 # Yosys synthesis script for el2_veer_wrapper
 # Run with: yosys -c synth.tcl
 #

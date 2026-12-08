@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #include "dcls_regfile_read.h"
 #include <stdio.h>
 

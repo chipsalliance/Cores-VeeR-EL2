@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Post-simulation power analysis for the mapped synthesis netlist.
 # Required environment: LIBERTY, TECH_LEF, CELL_LEF, NETLIST, SAIF, CLK_PERIOD_NS.
 

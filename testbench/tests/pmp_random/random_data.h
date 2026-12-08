@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // This file was generated with generate_random.sh
 
 #define RANDOM_ITERATIONS 100

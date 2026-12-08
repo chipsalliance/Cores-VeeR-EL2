@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # tools/build_test_hex.sh <TEST> [make args...]   e.g. csr_access target=default USER_MODE=1
 set -euo pipefail
 test_name=$1; shift

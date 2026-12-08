@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 module el2_btb_tag_hash
 import el2_pkg::*;
 #(

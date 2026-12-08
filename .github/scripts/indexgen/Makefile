@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
 SPHINXOPTS   ?=
 SPHINXBUILD  ?= sphinx-build
 SOURCEDIR     = source.template

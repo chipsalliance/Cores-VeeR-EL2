@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Macros for ICache
 
 `define EL2_TIE_OFF_PACKED                                \

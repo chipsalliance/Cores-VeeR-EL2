@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 #include "common.s"
 
 dside_size_misaligned_load_to_non_idempotent_address:

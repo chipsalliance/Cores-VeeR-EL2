@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 module el2_dec_tlu_ctl_wrapper
 import el2_pkg::*;
 #(

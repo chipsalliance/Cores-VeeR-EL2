@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // DMI core aperture ranges from 0x00 to 0x4F. Addresses starting from 0x50
 // and above are considered uncore.
 

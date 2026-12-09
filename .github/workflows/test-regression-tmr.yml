@@ -33,7 +33,7 @@ jobs:
           echo "tests=$(python3 .github/scripts/select_tests.py \
             '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 \
             'hello_world,hello_world_dccm,tmr_internal_timers,tmr_internal_timers_irq,dhry,ecc,csr_misa,csr_access,csr_mstatus,csr_mseccfg,perf_counters,icache,bitmanip' \
-            'csr_access')" | tee -a $GITHUB_OUTPUT
+            'csr_access,perf_counters,dhry')" | tee -a $GITHUB_OUTPUT
 
   regression-tests:
     name: Regression tests

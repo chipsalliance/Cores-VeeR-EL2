@@ -44,6 +44,7 @@ module el2_tmr_axi_counter
   // ......................................................
 
   // Detect first W beat
+  logic axi_wfirst_ff[3];
   logic axi_wfirst_n;
   logic axi_wfirst_n_next;
 
@@ -54,12 +55,16 @@ module el2_tmr_axi_counter
     end
   end
 
-  rvdff #(.WIDTH(1)) dff_wfirst (
-    .clk   (clk_i),
-    .rst_l (rst_ni),
-    .din   (axi_wfirst_n_next),
-    .dout  (axi_wfirst_n)
-  );
+  for (genvar i=0; i < 3; ++i) begin : tmr_dff_wfirst
+    rvdff #(.WIDTH(1)) dff_wfirst (
+      .clk   (clk_i),
+      .rst_l (rst_ni),
+      .din   (axi_wfirst_n_next),
+      .dout  (axi_wfirst_ff[i])
+    );
+  end
+
+  rvtmr #(1) axi_wfirst_tmr (.I(axi_wfirst_ff), .O(axi_wfirst_n));
 
   // ......................................................
 

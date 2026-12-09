@@ -97,7 +97,7 @@ jobs:
         id: select
         run: |
           echo "test-id=$(python3 .github/scripts/select_pr_range_tests.py \
-            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 10 0 244)" | tee -a $GITHUB_OUTPUT
+            '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 10 0 247)" | tee -a $GITHUB_OUTPUT
 
   tmr-recovery-tests:
     # GitHub cuts the job names at 100 characters, which hid the test IDs, causing results overwrites in the tests dashboard

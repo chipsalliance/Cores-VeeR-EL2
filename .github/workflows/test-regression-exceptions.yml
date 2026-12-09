@@ -97,7 +97,8 @@ jobs:
           path: results/*.info
 
   custom-regression-exceptions-tests:
-    name: Custom regression exceptions tests
+    # GitHub cuts the job names at 100 characters, which hid the waypacks, results overwrites in the tests dashboard
+    name: Custom regression exceptions tests (${{ matrix.test }}, ${{ matrix.waypack }})
     if: inputs.run_custom && needs.generate-matrix.outputs.tests != '[]'
     needs: [generate-matrix]
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]

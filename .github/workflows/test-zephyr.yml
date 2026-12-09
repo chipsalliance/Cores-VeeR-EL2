@@ -78,7 +78,8 @@ jobs:
             '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 10 0 244)" | tee -a $GITHUB_OUTPUT
 
   tmr-recovery-tests:
-    name: Test fault injection to recovery FSM
+    # GitHub cuts the job names at 100 characters, which hid the test IDs, causing results overwrites in the tests dashboard
+    name: Test fault injection to recovery FSM (${{ join(matrix.test-ids, ', ') }})
     needs: [generate-tmr-matrix]
     runs-on: ubuntu-24.04
     container: ghcr.io/antmicro/cores-veer-el2:20261118

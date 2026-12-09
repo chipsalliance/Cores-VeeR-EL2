@@ -13,6 +13,15 @@
 
 This repository contains the VeeR EL2 RISC-V Core design RTL.
 
+## Documentation and dashboards
+
+Documentations, regression tests results, coverage dashbaord and physical synthesis metrics dashboard are available on the follwing pages:
+
+- [Documentation](https://chipsalliance.github.io/Cores-VeeR-EL2/html/main/docs_rendered/html/index.html)
+- [Regression tests dashboard](https://chipsalliance.github.io/Cores-VeeR-EL2/html/tests_dashboard/)
+- [Coverage dashboard](https://chipsalliance.github.io/Cores-VeeR-EL2/html/main/coverage_dashboard/all/)
+- [Physical synthesis Metrics dashboard](https://chipsalliance.github.io/Cores-VeeR-EL2/html/metrics_dashboard/)
+
 ## License
 
 By contributing to this project, you agree that your contribution is governed by [Apache-2.0](LICENSE).  

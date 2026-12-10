@@ -240,9 +240,9 @@ module el2_tmr_axi_s # (
   logic s_axi_awvalid;
   logic s_axi_awready;
 
-  rvogate #(.WIDTH($bits(s_axi_awvalid))) u_s_axi_awvalid_gate
+  rvotieoff #(.WIDTH($bits(s_axi_awvalid))) u_s_axi_awvalid_gate
     (.*, .inh(inh | mubi_check_true(aw_hold_i)), .din(s_axi_awvalid_i), .dout(s_axi_awvalid));
-  rvogate #(.WIDTH($bits(s_axi_awready))) u_s_axi_awready_gate
+  rvotieoff #(.WIDTH($bits(s_axi_awready))) u_s_axi_awready_gate
     (.*, .inh(inh | mubi_check_true(aw_hold_i)), .din(s_axi_awready),   .dout(s_axi_awready_o));
 
   el2_mubi_t m_axi_aw_a_fault;
@@ -330,9 +330,9 @@ module el2_tmr_axi_s # (
   logic s_axi_wvalid;
   logic s_axi_wready;
 
-  rvogate #(.WIDTH($bits(s_axi_wvalid))) u_s_axi_wvalid_gate
+  rvotieoff #(.WIDTH($bits(s_axi_wvalid))) u_s_axi_wvalid_gate
     (.*, .inh(inh | mubi_check_true(w_hold_i)), .din(s_axi_wvalid_i), .dout(s_axi_wvalid));
-  rvogate #(.WIDTH($bits(s_axi_wready))) u_s_axi_wready_gate
+  rvotieoff #(.WIDTH($bits(s_axi_wready))) u_s_axi_wready_gate
     (.*, .inh(inh | mubi_check_true(w_hold_i)), .din(s_axi_wready),   .dout(s_axi_wready_o));
 
   el2_mubi_t m_axi_w_a_fault;
@@ -392,7 +392,7 @@ module el2_tmr_axi_s # (
   logic [1:0]               s_axi_bresp;
   logic [IdWidth-1:0]       s_axi_bid;
 
-  rvogate #(.WIDTH($bits(s_axi_bvalid))) u_s_axi_bvalid_gate (.*, .din(s_axi_bvalid),   .dout(s_axi_bvalid_o));
+  rvotieoff #(.WIDTH($bits(s_axi_bvalid))) u_s_axi_bvalid_gate (.*, .din(s_axi_bvalid),   .dout(s_axi_bvalid_o));
   rvogate #(.WIDTH($bits(s_axi_bresp)))  u_s_axi_bresp_gate  (.*, .din(s_axi_bresp),    .dout(s_axi_bresp_o));
   rvogate #(.WIDTH($bits(s_axi_bid)))    u_s_axi_bid_gate    (.*, .din(s_axi_bid),      .dout(s_axi_bid_o));
 
@@ -448,9 +448,9 @@ module el2_tmr_axi_s # (
   logic s_axi_arvalid;
   logic s_axi_arready;
 
-  rvogate #(.WIDTH($bits(s_axi_arvalid))) u_s_axi_arvalid_gate
+  rvotieoff #(.WIDTH($bits(s_axi_arvalid))) u_s_axi_arvalid_gate
     (.*, .inh(inh | mubi_check_true(ar_hold_i)), .din(s_axi_arvalid_i), .dout(s_axi_arvalid));
-  rvogate #(.WIDTH($bits(s_axi_arready))) u_s_axi_arready_gate
+  rvotieoff #(.WIDTH($bits(s_axi_arready))) u_s_axi_arready_gate
     (.*, .inh(inh | mubi_check_true(ar_hold_i)), .din(s_axi_arready),   .dout(s_axi_arready_o));
 
   el2_mubi_t m_axi_ar_a_fault;
@@ -541,7 +541,7 @@ module el2_tmr_axi_s # (
   logic [1:0]               s_axi_rresp;
   logic                     s_axi_rlast;
 
-  rvogate #(.WIDTH($bits(s_axi_rvalid)))  u_s_axi_rvalid_gate (.*, .din(s_axi_rvalid),   .dout(s_axi_rvalid_o));
+  rvotieoff #(.WIDTH($bits(s_axi_rvalid)))  u_s_axi_rvalid_gate (.*, .din(s_axi_rvalid),   .dout(s_axi_rvalid_o));
   rvogate #(.WIDTH($bits(s_axi_rid)))     u_s_axi_rid_gate    (.*, .din(s_axi_rid),      .dout(s_axi_rid_o));
   rvogate #(.WIDTH($bits(s_axi_rdata)))   u_s_axi_rdata_gate  (.*, .din(s_axi_rdata),    .dout(s_axi_rdata_o));
   rvogate #(.WIDTH($bits(s_axi_rresp)))   u_s_axi_rresp_gate  (.*, .din(s_axi_rresp),    .dout(s_axi_rresp_o));

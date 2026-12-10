@@ -349,6 +349,7 @@ class Driver(uvm_driver):
     async def set_inhibit(self, value):
         value = MuBiTrue if value else MuBiFalse
         cocotb.top.force_core_id.value = 3
+        cocotb.top.force_address_select.value = 0
         cocotb.top.force_release.value = 1
         cocotb.top.force_data.value = value
         cocotb.top.force_update.value = 1
@@ -361,8 +362,9 @@ class Driver(uvm_driver):
             it = await self.seq_item_port.get_next_item()
             assert isinstance(it, DriverItem)
 
-            # Drive inhibit
-            await self.set_inhibit(it.inhibit)
+            # Drive inhibit, None leaves it to the DUT
+            if it.inhibit is not None:
+                await self.set_inhibit(it.inhibit)
             await Timer(10, "ns")
 
             # Drive the signal(s). The signals come from inside the TMR complex

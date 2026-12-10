@@ -95,9 +95,11 @@ verilator-preprocess: ${TBFILES} ${BUILD_DIR}/defines.h
 		--timescale $(TIMESCALE) \
 		-E > verilator-preprocess
 
+verilator: private SHELL := /bin/bash
+verilator: private .SHELLFLAGS := -o pipefail -c
 verilator: verilator-build-tmr program.hex $(POST_SIM_SCRIPT)
 	$(VERILATOR_FI_SIM_ARGS) obj_dir_tmr/Vtb_top_tmr \
-		$(VERILATOR_TB_MAX_CYCLES) $(TB_EXTRA_ARGS) $(TB_PLUSARGS) | tee run.log 2>&1
+		$(VERILATOR_TB_MAX_CYCLES) $(TB_EXTRA_ARGS) $(TB_PLUSARGS) 2>&1 | tee run.log
 ifneq ($(POST_SIM_SCRIPT),)
 	$(POST_SIM_SCRIPT) $(POST_SIM_SCRIPT_ARGS)
 endif

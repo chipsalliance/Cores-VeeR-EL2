@@ -19,7 +19,7 @@ module el2_tmr_complex_wrapper
     /*pragma coverage off*/
     input logic [31:1]           nmi_vec,
     /*pragma coverage on*/
-    output logic                 core_rst_l,   // This is "rst_l | dbg_rst_l"
+    output logic                 core_rst_l,   // This is "rst_l & dbg_core_rst_l"
 
     output logic                 active_l2clk,
     output logic                 free_l2clk,

@@ -38,7 +38,7 @@ import el2_pkg::*;
    /*pragma coverage off*/
    input logic [31:1]           nmi_vec,
    /*pragma coverage on*/
-   output logic                 core_rst_l,   // This is "rst_l | dbg_rst_l"
+   output logic                 core_rst_l,   // This is "rst_l & dbg_core_rst_l"
 
    output logic                 active_l2clk,
    output logic                 free_l2clk,
@@ -512,6 +512,8 @@ import el2_pkg::*;
    input  logic        dec_timer_t0_pulse_tmr, // timer0 int
    input  logic        dec_timer_t1_pulse_tmr, // timer1 int
 
+   output logic        dbg_core_rst_l,         // Core reset from DM
+
    output logic        pic_clk_override,
    output logic        pic_io_clk_override,
    output logic [31:0] picm_rdaddr,
@@ -936,7 +938,9 @@ import el2_pkg::*;
    logic [1:0]             dbg_cmd_size;              // size of the abstract mem access debug command
    logic                   dbg_halt_req;              // Sticky signal indicating that the debug module wants to start the entering of debug mode ( start the halting sequence )
    logic                   dbg_resume_req;            // Sticky signal indicating that the debug module wants to resume from debug mode
+`ifndef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
    logic                   dbg_core_rst_l;            // Core reset from DM
+`endif
 
    logic                   core_dbg_cmd_done;         // Final muxed cmd done to debug
    logic                   core_dbg_cmd_fail;         // Final muxed cmd done to debug

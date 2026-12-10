@@ -24,13 +24,21 @@ def mubi_from_bool(b):
 
 def predict_dut(in_a, in_b, in_c, en_a, en_b, en_c):
 
+    # Disabled inputs are substituted with the next one
+    en = [en_a == MuBiTrue, en_b == MuBiTrue, en_c == MuBiTrue]
+    in_a, in_b, in_c = (
+        in_a if en[0] else in_b,
+        in_b if en[1] else in_c,
+        in_c if en[2] else in_a,
+    )
+
     # Majority voting
     pred_out = (in_a & in_b) | (in_a & in_c) | (in_b & in_c)
 
     # Faults
-    pred_fault_a = (in_a != pred_out) and en_a == MuBiTrue
-    pred_fault_b = (in_b != pred_out) and en_b == MuBiTrue
-    pred_fault_c = (in_c != pred_out) and en_c == MuBiTrue
+    pred_fault_a = (in_a != pred_out) and en[0]
+    pred_fault_b = (in_b != pred_out) and en[1]
+    pred_fault_c = (in_c != pred_out) and en[2]
 
     # Critical. With fewer than 3 inputs enabled any fault is critical
     pred_faults = sum([pred_fault_a, pred_fault_b, pred_fault_c])

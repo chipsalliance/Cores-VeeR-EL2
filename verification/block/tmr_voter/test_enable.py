@@ -5,6 +5,7 @@ import random
 
 from pyuvm import ConfigDB, test, uvm_sequence
 from testbench import (
+    BaseScoreboard,
     BaseTest,
     DriverItem,
     MuBiFalse,
@@ -60,4 +61,4 @@ class TestSequence(uvm_sequence):
 @test()
 class TestEnable(BaseTest):
     def __init__(self, name, parent):
-        super().__init__(name, parent, TestSequence)
+        super().__init__(name, parent, TestSequence, BaseScoreboard)

@@ -69,11 +69,16 @@ module el2_tmr_voter # (
   assign fault_b = fault[1];
   assign fault_c = fault[2];
 
-  // Critical output
-  rvtmr #(.WIDTH($bits(el2_mubi_t))) critical_tmr (
+  // Critical output. With fewer than 3 inputs enabled any fault is critical
+  // as the correct state can't be determined.
+  el2_mubi_t fault_maj;
+  rvtmr #(.WIDTH($bits(el2_mubi_t))) fault_maj_tmr (
     .I (fault),
-    .O (critical)
+    .O (fault_maj)
   );
+
+  assign critical = mubi_or(fault_maj, mubi_and(mubi_or3(fault[0], fault[1], fault[2]),
+                                                mubi_not(mubi_and3(en_a, en_b, en_c))));
 
 `ifdef FCOV
   el2_tmr_voter_cov_bind el2_tmr_voter_cov_bind();

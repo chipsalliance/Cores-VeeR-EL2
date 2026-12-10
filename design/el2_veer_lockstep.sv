@@ -31,7 +31,7 @@ module el2_veer_lockstep
     input logic [31:1] rst_vec,
     input logic        nmi_int,
     input logic [31:1] nmi_vec,
-    input logic        core_rst_l, // This is "rst_l | dbg_rst_l"
+    input logic        core_rst_l, // This is "rst_l & dbg_core_rst_l"
 
     input logic active_l2clk,
     input logic free_l2clk,

@@ -21,7 +21,7 @@ module el2_veer_lockstep_wrapper
     // Equivalency Checker
     output el2_mubi_t corruption_detected_o
 );
-  logic core_rst_l;  // This is "rst_l | dbg_rst_l"
+  logic core_rst_l;  // This is "rst_l & dbg_core_rst_l"
 
   logic [31:1] rst_vec;
   logic [31:1] nmi_vec;

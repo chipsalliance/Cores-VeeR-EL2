@@ -39,7 +39,7 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Steup Zephyr
+      - name: Setup Zephyr
         run: |
           sudo apt -qqy update && sudo apt -qqy install zip cmake tree liblz4-dev
           python3 -m venv .venv

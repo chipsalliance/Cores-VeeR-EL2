@@ -46,7 +46,7 @@ foreach $line (@in) {
                     my @_local = ();
                     foreach $ppref (@prefixes) {
                         for ($i = 0; $i < (1 << length($any)); $i++) {
-                            push @_local, sprintf("%s%s%s", $pperf, $pref, d2bl($i,length($any)));
+                            push @_local, sprintf("%s%s%s", $ppref, $pref, d2bl($i,length($any)));
                         }
                     }
                     @prefixes=@_local;

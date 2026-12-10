@@ -63,4 +63,4 @@ class TestSequence(uvm_sequence):
 @test()
 class TestDetection(BaseTest):
     def __init__(self, name, parent):
-        super().__init__(name, parent, TestSequence)
+        super().__init__(name, parent, TestSequence, BaseScoreboard)

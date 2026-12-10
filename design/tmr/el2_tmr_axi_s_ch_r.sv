@@ -212,7 +212,7 @@ module el2_tmr_axi_s_ch_r # (
 
     // A tree-like structure of multi-bit OR gates
     assign fault_l0  = mubi_or(fault_rid  [i], fault_rdata[i]);
-    assign fault_l1  = mubi_or(fault_rresp[i], fault_rid  [i]);
+    assign fault_l1  = mubi_or(fault_rresp[i], fault_rlast[i]);
 
     assign fault_local_d[i] = mubi_or3(fault_rvalid[i], fault_l0, fault_l1);
   end endgenerate

@@ -87,7 +87,12 @@ endif
 # Determine verilator version if possible. Set the flag accordingly. Since
 # version v5.006 -Wno-IMPLICIT was renamed to -Wno-IMPLICITSTATIC
 VERILATOR_NOIMPLICIT := -Wno-IMPLICITSTATIC
-VERILATOR_VERSION    := $(subst .,,$(word 2,$(shell $(VERILATOR) --version)))
+VERILATOR_VERSION    := $(subst .,,$(word 2,$(shell $(VERILATOR) --version 2>/dev/null)))
+ifneq ($(VERILATOR_VERSION),)
+    ifeq ($(shell test "$(VERILATOR_VERSION)" -lt 5006 2>/dev/null && echo 1),1)
+        VERILATOR_NOIMPLICIT := -Wno-IMPLICIT
+    endif
+endif
 
 ifeq ($(TB_MAX_CYCLES),)
 	TB_MAX_CYCLES := ${shell case "$(TEST)" in \
@@ -99,13 +104,6 @@ endif
 
 VERILATOR_EXTRA_ARGS := -GMAX_CYCLES=$(TB_MAX_CYCLES)
 VCS_EXTRA_ARGS := -pvalue+$(TB_TOP).MAX_CYCLES=$(TB_MAX_CYCLES)
-
-ifeq ("$(.SHELLSTATUS)", "0")
-    $(shell test $(VERILATOR_VERSION) -lt 5006)
-    ifeq ("$(.SHELLSTATUS)", "0")
-        VERILATOR_NOIMPLICIT := -Wno-IMPLICIT
-    endif
-endif
 
 VERILATOR_SKIP_WARNINGS = $(VERILATOR_NOIMPLICIT) -Wno-ASCRANGE \
 	-Wno-CASEINCOMPLETE -Wno-INITIALDLY -Wno-WIDTH -Wno-UNOPTFLAT -Wno-SIDEEFFECT \
@@ -143,6 +141,8 @@ HEX_DIR = ${TBDIR}/hex
 # Coverage reporting
 ifneq ("$(COVERAGE)", "")
     FCOV_DEFINES = +define+FCOV
+    VCS_CM_HIER = $(if $(strip $(CM_HIER_FILE)),-cm_hier $(CM_HIER_FILE))
+    VCS_CM_HIER_DEP = $(strip $(CM_HIER_FILE))
 endif
 ifeq ("$(COVERAGE)", "all")
     VERILATOR_COVERAGE = --coverage
@@ -211,8 +211,8 @@ TB_DPI_SRCS = jtagdpi/jtagdpi.c \
               tcp_server/tcp_server.c
 
 TB_DPI_INCS := $(addprefix -I$(TBDIR)/,$(dir $(TB_DPI_SRCS)))
-# Add testbench include paths
-CFLAGS += $(TB_DPI_INCS)
+# Simulator host C/C++ flags (keep CFLAGS unmodified so sub-makes are unaffected)
+SIM_CFLAGS = $(TB_DPI_INCS) $(CFLAGS)
 
 TB_DPI_SRCS := $(addprefix $(TBDIR)/,$(TB_DPI_SRCS))
 
@@ -255,10 +255,10 @@ defines += +define+TB_ICACHE_FAULT_INJ
 endif
 includes = -I${BUILD_DIR} -I$(TBDIR)/axi4_mux
 
-CM_HIER_FILE = $(RV_ROOT)/cm.cfg
+CM_HIER_FILE ?= $(BUILD_DIR)/cm.cfg
 
 # Verilator supports only C++14 and newer
-CFLAGS += -std=c++14
+VERILATOR_CFLAGS = -std=c++14
 
 # Optimization for better performance; alternative is nothing for
 # slower runtime (faster compiles) -O2 for faster runtime (slower
@@ -276,7 +276,7 @@ endif
 all: clean verilator
 
 clean:
-	rm -rf *.log *.s *.hex *.dis *.tbl irun* vcs* simv* *.map snapshots \
+	rm -rf *.log *.s *.hex *.dis *.tbl irun* vcs* simv* *.map snapshots $(BUILD_DIR)/cm.cfg* \
 	verilator* *.exe obj* *.o *.sym ucli.key vc_hdrs.h csrc *.csv work \
 	dataset.asdb library.cfg vsimsa.cfg riviera-build wave.asdb $(ZEPHYR_ELF) .tb_icache_fault_inj_*
 
@@ -288,21 +288,41 @@ clean:
 ${BUILD_DIR}/defines.h:
 	BUILD_PATH=${BUILD_DIR} ${RV_ROOT}/configs/veer.config -target=$(target) $(CONF_PARAMS) $(TMR_CONF_PARAMS)
 
+${BUILD_DIR}/common_defines.vh: ${BUILD_DIR}/defines.h
+
+${BUILD_DIR}/cm.cfg: ${BUILD_DIR}/common_defines.vh $(RV_ROOT)/cm.cfg
+	set -e; \
+	: > $@.sed; \
+	if ! grep -qE '^`define[[:space:]]+RV_LOCKSTEP_ENABLE([[:space:]]|$$)' ${BUILD_DIR}/common_defines.vh; then \
+	  echo '/\.lockstep\./d' >> $@.sed; \
+	fi; \
+	if ! grep -qE '^`define[[:space:]]+RV_LOCKSTEP_REGFILE_ENABLE([[:space:]]|$$)' ${BUILD_DIR}/common_defines.vh; then \
+	  echo '/^-node .*(\.regfile\.|\*regfile\*)/d' >> $@.sed; \
+	fi; \
+	if grep -qE '^`define[[:space:]]+RV_PMP_ENTRIES[[:space:]]+0([[:space:]]|$$)' ${BUILD_DIR}/common_defines.vh; then \
+	  echo '/\.pmp\.\*(pmpcfg_ff|csr_wdata)/d' >> $@.sed; \
+	elif [ -z "$(findstring -cm_libs,$(VCS_COVERAGE) $(VCS_EXTRA_ARGS))" ]; then \
+	  echo '/\.pmp\.\*pmpcfg_ff/d' >> $@.sed; \
+	fi; \
+	sed -E -f $@.sed $(RV_ROOT)/cm.cfg > $@.tmp; \
+	rm -f $@.sed; \
+	mv -f $@.tmp $@
+
 ifeq ($(TMR_TB),0)
 verilator-build: ${TBFILES} ${BUILD_DIR}/defines.h $(TB_VERILATOR_SRCS) $(TB_ICACHE_FAULT_INJ_STAMP)
-	$(VERILATOR) --binary --build --cc -CFLAGS "${CFLAGS} ${GATELEVEL_CFLAGS}" --coverage-max-width 20000 $(defines) $(FCOV_DEFINES) \
+	$(VERILATOR) --binary --build --cc -CFLAGS "${SIM_CFLAGS} ${VERILATOR_CFLAGS} ${GATELEVEL_CFLAGS}" --coverage-max-width 20000 $(defines) $(FCOV_DEFINES) \
 	  $(includes) -I${RV_ROOT}/testbench -f $(DUT_FILELIST) $(DUT_DEFINE) $(DUT_NETLIST) $(ASAP7_CELL_MODELS) --timescale $(TIMESCALE) \
 	  $(VERILATOR_SKIP_WARNINGS) $(VERILATOR_EXTRA_ARGS) ${TB_SILENT_FAIL} ${TBFILES} --top-module $(TB_TOP) \
 	  $(TB_VERILATOR_SRCS) --autoflush --timing --assert $(VERILATOR_DEBUG) $(VERILATOR_COVERAGE) -fno-table
 	touch verilator-build
 endif
 
-vcs-build: ${TBFILES} ${BUILD_DIR}/defines.h $(TB_ICACHE_FAULT_INJ_STAMP)
-	$(VCS) $(VCS_DEBUG) $(VCS_EXTRA_ARGS) -full64 -assert svaext -sverilog $(FCOV_DEFINES) +define+RV_OPENSOURCE $(ASSERT_DEFINES) \
+vcs-build: ${TBFILES} ${BUILD_DIR}/defines.h $(TB_ICACHE_FAULT_INJ_STAMP) $(VCS_CM_HIER_DEP)
+	env -u MAKEFLAGS -u MFLAGS $(VCS) $(VCS_DEBUG) $(VCS_EXTRA_ARGS) -full64 -assert svaext -sverilog $(FCOV_DEFINES) +define+RV_OPENSOURCE $(ASSERT_DEFINES) \
 	  +error+500 +incdir+${RV_ROOT}/design/lib \
 	  +incdir+${RV_ROOT}/design/include ${BUILD_DIR}/common_defines.vh \
-	  +incdir+$(BUILD_DIR)  +libext+.v $(defines) -CFLAGS "${CFLAGS}" \
-	  -cm_hier $(CM_HIER_FILE) $(VCS_COVERAGE) -timescale=$(TIMESCALE) \
+	  +incdir+$(BUILD_DIR)  +libext+.v $(defines) -CFLAGS "${SIM_CFLAGS}" \
+	  $(VCS_CM_HIER) $(VCS_COVERAGE) -timescale=$(TIMESCALE) \
 	  -f ${RV_ROOT}/testbench/flist -top $(TB_TOP) ${TBFILES} ${TB_DPI_SRCS} -l vcs.log
 	touch vcs-build
 
@@ -347,7 +367,7 @@ vcs: program.hex vcs-build
 	./simv $(DEBUG_PLUS) $(FSDB_DUMP) +vcs+lic+wait -a vcs.log
 
 vlog: program.hex ${TBFILES} ${BUILD_DIR}/defines.h
-	$(VLOG) -l vlog.log -sv -mfcu +incdir+${BUILD_DIR}+${RV_ROOT}/design/include+${RV_ROOT}/design/lib -ccflags "${CFLAGS}"\
+	$(VLOG) -l vlog.log -sv -mfcu +incdir+${BUILD_DIR}+${RV_ROOT}/design/include+${RV_ROOT}/design/lib -ccflags "${SIM_CFLAGS}"\
         $(ASSERT_DEFINES) $(defines) -f ${RV_ROOT}/testbench/flist ${TBFILES} ${TB_DPI_SRCS} -R +nowarn3829 +nowarn2583 ${DEBUG_PLUS} -suppress 14408 -suppress 16154
 
 riviera: program.hex riviera-build

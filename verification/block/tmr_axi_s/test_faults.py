@@ -162,7 +162,7 @@ class TransactionSequenceWithFaultInjection(uvm_sequence):
 # =============================================================================
 
 
-@test()
+@test(timeout_time=50000, timeout_unit="ns")
 class TestFaults(BaseTest):
     def __init__(self, name, parent):
         super().__init__(name, parent, FaultScoreboard)
@@ -186,7 +186,8 @@ class TestFaults(BaseTest):
                     tr.data = bytearray([random.randrange(256) for j in range(8)])
 
                 elif tr.type == AxiTransactionType.READ:
-                    tr.length = 1
+                    # Up to 16 bytes, so some reads span two beats
+                    tr.length = random.randint(1, 16)
 
                 else:
                     assert False, tr.type
@@ -199,6 +200,7 @@ class TestFaults(BaseTest):
                 which = random.randrange(len(items))
                 bus_name = "m_axi_" + random.choice(["a", "b", "c"])
                 bus_obj = getattr(self.env, bus_name)
+                tr = items[which].tr
 
                 # Get bus bundle basing on transaction direction
                 if tr.type == AxiTransactionType.WRITE:
@@ -211,14 +213,12 @@ class TestFaults(BaseTest):
                 # Discover bus signals
                 # Don't upset valid/ready not to break handshake
                 # Don't upset rid/bid not to confuse bus monitor
-                # Don't upset rlast
                 signals = [
                     s
                     for s in dir(bus_obj)
                     if isinstance(getattr(bus_obj, s), ModifiableObject)
                     and "valid" not in s
                     and "ready" not in s
-                    and s != "rlast"
                     and "id" not in s
                 ]
 

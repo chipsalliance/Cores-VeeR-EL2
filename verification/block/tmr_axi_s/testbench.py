@@ -119,6 +119,8 @@ class BaseEnv(uvm_env):
         self.a_m_axi_monitor = AxiMonitor(
             "S_AXI_A",
             self,
+            # Upsets are injected on this bus; transactions may not complete normally
+            expect_faults=True,
             bfm_args={
                 "bus": self.m_axi_a,
                 "clock": cocotb.top.clk_i,
@@ -129,6 +131,8 @@ class BaseEnv(uvm_env):
         self.b_m_axi_monitor = AxiMonitor(
             "S_AXI_B",
             self,
+            # Upsets are injected on this bus; transactions may not complete normally
+            expect_faults=True,
             bfm_args={
                 "bus": self.m_axi_b,
                 "clock": cocotb.top.clk_i,
@@ -139,6 +143,8 @@ class BaseEnv(uvm_env):
         self.c_m_axi_monitor = AxiMonitor(
             "S_AXI_C",
             self,
+            # Upsets are injected on this bus; transactions may not complete normally
+            expect_faults=True,
             bfm_args={
                 "bus": self.m_axi_c,
                 "clock": cocotb.top.clk_i,

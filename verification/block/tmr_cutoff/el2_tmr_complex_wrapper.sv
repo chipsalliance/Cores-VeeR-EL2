@@ -855,7 +855,12 @@ module el2_tmr_complex_wrapper
               8'd115: force el2_tmr_complex.cores[2].veer.dccm_ecc_double_error = force_data;
               default: begin end
             endcase
-          2'd3: force el2_tmr_complex.tmr_output_inhibit = force_data;
+          2'd3:
+            case(force_address_select)
+              8'd0: force el2_tmr_complex.tmr_output_inhibit = force_data;
+              8'd1: force el2_tmr_complex.tmr_fatal_d = force_data;
+              default: begin end
+            endcase
           default: begin end
         endcase
       end else begin
@@ -1220,7 +1225,12 @@ module el2_tmr_complex_wrapper
               8'd115: release el2_tmr_complex.cores[2].veer.dccm_ecc_double_error;
               default: begin end
             endcase
-          2'd3: release el2_tmr_complex.tmr_output_inhibit;
+          2'd3:
+            case(force_address_select)
+              8'd0: release el2_tmr_complex.tmr_output_inhibit;
+              8'd1: release el2_tmr_complex.tmr_fatal_d;
+              default: begin end
+            endcase
           default: begin end
         endcase
       end

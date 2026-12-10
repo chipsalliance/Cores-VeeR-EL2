@@ -443,6 +443,8 @@ def tmr_boot_config_verify(session, blockName, testName, coverage):
     "testName",
     [
         "test_inhibit",
+        "test_fatal",
+        "test_dcls_recovery",
     ],
 )
 @nox.parametrize("coverage", coverageTypes)

@@ -78,7 +78,7 @@ verilator-build-tmr: ${TBFILES} ${BUILD_DIR}/defines.h $(if $(findstring $(FI),1
 		--autoflush \
 		--timing \
 		--coverage-max-width 20000 \
-		-CFLAGS "$(CFLAGS)" \
+		-CFLAGS "$(SIM_CFLAGS) $(VERILATOR_CFLAGS)" \
 		$(defines) \
 		$(VERILATOR_ASSERT_DEFINES) \
 		$(VERILATOR_FCOV) \
@@ -99,7 +99,7 @@ verilator-preprocess: ${TBFILES} ${BUILD_DIR}/defines.h
 		--autoflush \
 		--timing \
 		--coverage-max-width 20000 \
-		-CFLAGS "$(CFLAGS)" \
+		-CFLAGS "$(SIM_CFLAGS) $(VERILATOR_CFLAGS)" \
 		$(defines) \
 		-f $(RV_ROOT)/testbench/flist \
 		$(includes) \

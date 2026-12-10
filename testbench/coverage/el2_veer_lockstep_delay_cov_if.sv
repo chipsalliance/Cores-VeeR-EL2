@@ -20,6 +20,10 @@
 // Target: Task 1 - DCLS Delay Configuration and Error Path Coverage
 // ----------------------------------------------------------------------------
 
+`ifdef FCOV
+`include "common_defines.vh"
+`ifdef RV_LOCKSTEP_ENABLE
+
 interface el2_veer_lockstep_delay_cov_if
   import el2_mubi_pkg::*;
 #(
@@ -94,3 +98,6 @@ interface el2_veer_lockstep_delay_cov_if
   end
 
 endinterface : el2_veer_lockstep_delay_cov_if
+
+`endif  // RV_LOCKSTEP_ENABLE
+`endif  // FCOV

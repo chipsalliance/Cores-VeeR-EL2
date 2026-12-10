@@ -20,7 +20,9 @@
 // Target: Task 5 - Register File Read Port Comparison Coverage
 // ----------------------------------------------------------------------------
 
+`ifdef FCOV
 `include "common_defines.vh"
+`ifdef RV_LOCKSTEP_ENABLE
 
 interface el2_veer_lockstep_regfile_read_cov_if
   import el2_pkg::*;
@@ -344,3 +346,6 @@ interface el2_veer_lockstep_regfile_read_cov_if
   end
 
 endinterface : el2_veer_lockstep_regfile_read_cov_if
+
+`endif  // RV_LOCKSTEP_ENABLE
+`endif  // FCOV

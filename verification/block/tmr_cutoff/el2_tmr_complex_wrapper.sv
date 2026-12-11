@@ -1225,6 +1225,16 @@ module el2_tmr_complex_wrapper
       end
     end
 
+    // rst_l synchronized for the debug module, as in el2_veer_wrapper
+    logic rst_l_sync;
+
+    rvsyncss #(1) rstl_syncff (
+      .clk  (clk),
+      .rst_l(dbg_rst_l),
+      .din  (rst_l),
+      .dout (rst_l_sync)
+    );
+
     // TMR complex
     el2_tmr_complex #(.pt(pt)) el2_tmr_complex (
       .*,

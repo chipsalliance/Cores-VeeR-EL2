@@ -11,6 +11,7 @@ module el2_tmr_complex
     input logic                  clk,
     input logic                  rst_l,
     input logic                  dbg_rst_l,
+    input logic                  rst_l_sync,   // rst_l synchronized in el2_veer_wrapper
     // rst_vec is supposed to be connected to a constant in the top level
     /*pragma coverage off*/
     input logic [31:1]           rst_vec,
@@ -1308,6 +1309,7 @@ module el2_tmr_complex
         .clk(clk_veer[i]),
         .rst_l(rst_l & sync_rst_l_veer[i]),
         .dbg_rst_l(dbg_rst_l & sync_rst_l_veer[i]),
+        .rst_l_sync(rst_l_sync & sync_rst_l_veer[i]),
         .rst_vec(rst_vec_veer[i]),
         .nmi_int(nmi_int_veer[i]),
         .nmi_vec(nmi_vec_veer[i]),

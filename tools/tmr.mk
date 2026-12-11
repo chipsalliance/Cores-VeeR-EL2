@@ -25,7 +25,14 @@ FAULTERGEIST ?= faultergeist-gen
 PYTHON ?= python3
 GEN_CONFIG = $(PYTHON) $(RV_ROOT)/tools/gen_faultergeist_config.py
 ALL_LIBS := $(shell find $(PDK_PATH) -type f -name '*.lib')
-LIB_FILES := $(filter $(addprefix %/,$(PDK_LIBS)),$(ALL_LIBS))
+# ABC rejects a liberty file with too few cell classes (functionally distinct
+# cells, e.g. an INV/BUF-only lib has 2). If such a file is passed first, abc
+# drops its cells and later segfaults due to lack of buffer cells. Order the
+# libs by the number of distinct `function` strings, descending, so the richest
+# one comes first. Assumes equal functions are written the same way.
+lib_funcs = grep -oP '^\s*function\s*:\s*"\K[^"]+' $(1) | tr -d ' ' | sort -u | wc -l
+LIB_FILES := $(shell for f in $(filter $(addprefix %/,$(PDK_LIBS)),$(ALL_LIBS)); do \
+	echo "$$($(call lib_funcs,$$f)) $$f"; done | sort -k1,1nr -k2 | cut -d' ' -f2)
 FAULT_CAMPAIGN_FILE := $(BUILD_DIR)/fault_campaign_out.csv
 CONFIG_JSON := $(BUILD_DIR)/config.json
 NETLIST_JSON := $(BUILD_DIR)/netlist.json

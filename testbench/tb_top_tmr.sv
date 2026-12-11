@@ -3248,8 +3248,8 @@ task tmr_upsetter(int fault_id, int fsm_state);
   end
 `endif
 
-  if (fault_id > 249) begin
-    $fatal(0, "Selected fault ID (%0d) is too high, should be lower than 248.", fault_id);
+  if (fault_id > 251) begin
+    $fatal(0, "Selected fault ID (%0d) is too high, should be lower than 251.", fault_id);
   end
 
   // Some signal faults must be injected in certain states to make injection reasonable

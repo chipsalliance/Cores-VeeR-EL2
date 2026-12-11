@@ -3785,7 +3785,12 @@ module tb_top
         // +trace=<file>: VCD/FST/SAIF, depending on the Verilator trace flag
         if ($value$plusargs("trace=%s", trace_path)) begin
             $dumpfile(trace_path);
+`ifdef VCS
+            // VCS warns (INTFDV) on selective $dumpvars(0, tb_top) when interfaces are present.
+            $dumpvars(0);
+`else
             $dumpvars(0, tb_top);
+`endif
         end
 
         // Reset: 6 half periods low, released mid-phase (between the negedge

@@ -26,6 +26,8 @@
  *    - `interrupt_taken` (`take_ce_int` trap with `mcause == 0x8000001e`)
  */
 
+`ifdef FCOV
+
 interface el2_core_ecc_threshold_cov_if
   import el2_pkg::*;
 #(
@@ -256,3 +258,5 @@ interface el2_core_ecc_threshold_cov_if
   end
 
 endinterface
+
+`endif  // FCOV

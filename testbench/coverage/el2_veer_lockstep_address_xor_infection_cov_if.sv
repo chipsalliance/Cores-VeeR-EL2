@@ -21,7 +21,9 @@
 //                  DCLS iccm_rd_data, and Issues #550, #562, #569)
 // ----------------------------------------------------------------------------
 
+`ifdef FCOV
 `include "common_defines.vh"
+`ifdef RV_LOCKSTEP_ENABLE
 
 interface el2_veer_lockstep_address_xor_infection_cov_if
   import el2_pkg::*;
@@ -501,3 +503,6 @@ interface el2_veer_lockstep_address_xor_infection_cov_if
   end
 
 endinterface : el2_veer_lockstep_address_xor_infection_cov_if
+
+`endif  // RV_LOCKSTEP_ENABLE
+`endif  // FCOV

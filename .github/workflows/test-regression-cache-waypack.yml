@@ -119,7 +119,7 @@ jobs:
           echo "PYTHONUNBUFFERED=$PYTHONUNBUFFERED" >> $GITHUB_ENV
           TEST_PATH=$RV_ROOT/test_results
           echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
-          echo "FULL_NAME=${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}-waypack${WAYPACK}-num-ways${NUM_WAYS}${{ matrix.ecc == '0' && '-ecc0' || '' }}" >> $GITHUB_ENV
+          echo "FULL_NAME=${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}-waypack${WAYPACK}-num-ways${NUM_WAYS}-ecc${{ matrix.ecc }}" >> $GITHUB_ENV
 
       - name: Run tests
         run: |
@@ -188,9 +188,10 @@ jobs:
           submodules: recursive
 
       - name: Run tests
-        run: _secret_custom_regression_tests_waypack:9
+        run: _secret_custom_regression_tests_waypack:11
         env:
           TEST: ${{ matrix.test }}
           BUS: ${{ matrix.bus }}
           PRIV: ${{ matrix.priv }}
           ECC: ${{ matrix.ecc }}
+          FULL_NAME: ${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == '0' && 'm' || 'mu' }}-waypack${{ inputs.waypack }}-num-ways${{ inputs.num_ways }}-ecc${{ matrix.ecc }}

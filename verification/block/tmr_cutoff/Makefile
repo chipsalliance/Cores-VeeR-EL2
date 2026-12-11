@@ -103,6 +103,8 @@ VERILOG_SOURCES  = \
 	$(SRCDIR)/lib/el2_mem_if.sv \
 	$(SRCDIR)/lib/el2_prim_generic_buf.sv \
 	$(SRCDIR)/lib/el2_prim_buf.sv \
+	$(SRCDIR)/lib/el2_prim_generic_rst_mux2.sv \
+	$(SRCDIR)/lib/el2_prim_rst_mux2.sv \
 	$(TEST_DIR)/el2_tmr_complex_wrapper.sv
 
 include $(TEST_DIR)/../common.mk

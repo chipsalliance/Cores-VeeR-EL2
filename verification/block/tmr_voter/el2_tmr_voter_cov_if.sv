@@ -85,6 +85,7 @@ interface el2_tmr_voter_cov_if
   covergroup voter_critical_cg @(cov_in_a or cov_in_b or cov_in_c or
                                  cov_en_a or cov_en_b or cov_en_c);
     critical_fault_cp: coverpoint (cov_in_a != cov_in_b) && (cov_in_a != cov_in_c) && (cov_in_b != cov_in_c) && mubi_check_true(cov_critical) iff (all_en);
+    critical_partial_en_cp: coverpoint any_fault && mubi_check_true(cov_critical) iff (!all_en);
   endgroup
 
   voter_agree_cg        voter_agree_cg_inst;

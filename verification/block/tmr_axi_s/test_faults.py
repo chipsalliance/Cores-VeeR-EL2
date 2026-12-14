@@ -4,7 +4,6 @@
 import math
 import random
 from bisect import bisect_left, bisect_right
-from copy import deepcopy
 
 import cocotb
 from axi_agent import (
@@ -13,10 +12,9 @@ from axi_agent import (
     AxiTransactionType,
     AxiWriteTransaction,
 )
-from cocotb.handle import Force, ModifiableObject, Release
-from cocotb.triggers import Combine, FallingEdge, RisingEdge, Timer
+from cocotb.handle import ModifiableObject
+from cocotb.triggers import FallingEdge, with_timeout
 from cocotb.utils import get_sim_time
-from cocotbext.axi import AxiBurstType
 from pyuvm import ConfigDB, test, uvm_sequence
 from testbench import (
     BaseScoreboard,
@@ -248,53 +246,69 @@ class TransactionSequenceWithFaultInjection(uvm_sequence):
 # =============================================================================
 
 
-@test(timeout_time=50000, timeout_unit="ns")
-class TestFaults(BaseTest):
+def transaction(type, address, id, length=None, data=None):
+    tr = AxiTransaction()
+    tr.type = type
+    tr.address = address
+    tr.id = id
+    tr.length = length
+    tr.data = data
+    return tr
+
+
+def random_transaction():
+    type = random.choice(list(AxiTransactionType))
+    address = random.randrange(1 << 32)
+    id = random.randrange(1 << 4)
+
+    if type == AxiTransactionType.WRITE:
+        data = bytearray(random.randrange(256) for _ in range(8))
+        return transaction(type, address, id, data=data)
+
+    return transaction(type, address, id, length=random.randint(1, 16))
+
+
+class BaseFaultTest(BaseTest):
     def __init__(self, name, parent):
         super().__init__(name, parent, FaultScoreboard)
 
+    def response_bus(self, replica, tr):
+        bus_obj = getattr(self.env, "m_axi_" + replica)
+        if tr.type == AxiTransactionType.WRITE:
+            return bus_obj.write.b
+        elif tr.type == AxiTransactionType.READ:
+            return bus_obj.read.r
+        else:
+            assert False, tr.type
+
+    async def run_sequence(self, items):
+        period = ConfigDB().get(None, "", "TEST_CLK_PERIOD")  # [ns]
+        sequencer = ConfigDB().get(None, "", "M_AXI_AGENT").sequencer
+        sequence = TransactionSequenceWithFaultInjection(
+            "seq", items, sequencer, self.env.scoreboard.upsets
+        )
+
+        # Allow 20 cycles per transaction plus 50; a transaction takes a few
+        timeout = (20 * len(items) + 50) * period
+        await with_timeout(sequence.start(), timeout, "ns")
+
+
+@test()
+class TestFaults(BaseFaultTest):
     async def run(self):
         iterations = ConfigDB().get(None, "", "TEST_ITERATIONS")
 
         for it in range(iterations):
-
             # Generate items
-            items = []
-            for i in range(20):
-
-                # Transaction
-                tr = AxiTransaction()
-                tr.type = random.choice(list(AxiTransactionType))
-                tr.address = random.randrange(1 << 32)
-                tr.id = random.randrange(1 << 4)
-
-                if tr.type == AxiTransactionType.WRITE:
-                    tr.data = bytearray([random.randrange(256) for j in range(8)])
-
-                elif tr.type == AxiTransactionType.READ:
-                    # Up to 16 bytes, so some reads span two beats
-                    tr.length = random.randint(1, 16)
-
-                else:
-                    assert False, tr.type
-
-                item = TransactionSequenceWithFaultInjection.Item(tr)
-                items.append(item)
+            items = [
+                TransactionSequenceWithFaultInjection.Item(random_transaction()) for _ in range(20)
+            ]
 
             # Upset
             if random.random() < 0.50:
                 which = random.randrange(len(items))
                 replica = random.choice(REPLICAS)
-                bus_obj = getattr(self.env, "m_axi_" + replica)
-                tr = items[which].tr
-
-                # Get bus bundle basing on transaction direction
-                if tr.type == AxiTransactionType.WRITE:
-                    bus_obj = bus_obj.write.b
-                elif tr.type == AxiTransactionType.READ:
-                    bus_obj = bus_obj.read.r
-                else:
-                    assert False, tr.type
+                bus_obj = self.response_bus(replica, items[which].tr)
 
                 # Discover bus signals
                 # Don't upset valid/ready not to break handshake
@@ -313,15 +327,5 @@ class TestFaults(BaseTest):
                 value = random.randrange(1 << len(getattr(bus_obj, signal)))
                 items[which].upsets.append((replica, bus_obj, signal, value))
 
-            # Get sequencer
-            sequencer = ConfigDB().get(None, "", "M_AXI_AGENT").sequencer
-            # Create sequence
-            sequence = TransactionSequenceWithFaultInjection(
-                "seq", items, sequencer, self.env.scoreboard.upsets
-            )
-
-            # Run the sequence
-            await sequence.start()
-
-            # Reset
+            await self.run_sequence(items)
             await self.reset()

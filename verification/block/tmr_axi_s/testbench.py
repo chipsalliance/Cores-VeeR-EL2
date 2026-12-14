@@ -36,12 +36,20 @@ class BaseScoreboard(uvm_component):
         self.fault_fifo = uvm_tlm_analysis_fifo("fault_fifo", self)
         self.fault_port = uvm_get_port("fault_port", self)
 
+        self.anomaly_fifos = dict()
+        self.anomaly_ports = dict()
+        for bus in ["s", "a", "b", "c"]:
+            self.anomaly_fifos[bus] = uvm_tlm_analysis_fifo(f"{bus}_anomaly_fifo", self)
+            self.anomaly_ports[bus] = uvm_get_port(f"{bus}_anomaly_port", self)
+
     def connect_phase(self):
         self.a_m_axi_tr_port.connect(self.a_m_axi_tr_fifo.get_export)
         self.b_m_axi_tr_port.connect(self.b_m_axi_tr_fifo.get_export)
         self.c_m_axi_tr_port.connect(self.c_m_axi_tr_fifo.get_export)
         self.s_axi_tr_port.connect(self.s_axi_tr_fifo.get_export)
         self.fault_port.connect(self.fault_fifo.get_export)
+        for bus in self.anomaly_ports:
+            self.anomaly_ports[bus].connect(self.anomaly_fifos[bus].get_export)
 
     def check_phase(self):
         raise NotImplementedError()
@@ -176,6 +184,15 @@ class BaseEnv(uvm_env):
             self.b_m_axi_monitor.tr_ap.connect(self.scoreboard.b_m_axi_tr_fifo.analysis_export)
             self.c_m_axi_monitor.tr_ap.connect(self.scoreboard.c_m_axi_tr_fifo.analysis_export)
             self.fault_monitor.ap.connect(self.scoreboard.fault_fifo.analysis_export)
+
+            anomaly_aps = {
+                "s": self.s_axi_agent.monitor.anomaly_ap,
+                "a": self.a_m_axi_monitor.anomaly_ap,
+                "b": self.b_m_axi_monitor.anomaly_ap,
+                "c": self.c_m_axi_monitor.anomaly_ap,
+            }
+            for bus, ap in anomaly_aps.items():
+                ap.connect(self.scoreboard.anomaly_fifos[bus].analysis_export)
 
 
 # ==============================================================================

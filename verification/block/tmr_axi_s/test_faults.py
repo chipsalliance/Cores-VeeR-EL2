@@ -256,15 +256,18 @@ def transaction(type, address, id, length=None, data=None):
     return tr
 
 
-def random_transaction():
+def random_transaction(written):
     type = random.choice(list(AxiTransactionType))
     address = random.randrange(1 << 32)
     id = random.randrange(1 << 4)
 
     if type == AxiTransactionType.WRITE:
         data = bytearray(random.randrange(256) for _ in range(8))
+        written.append(address)
         return transaction(type, address, id, data=data)
 
+    if written and random.random() < 0.75:
+        address = (random.choice(written) + random.randrange(8)) % (1 << 32)
     return transaction(type, address, id, length=random.randint(1, 16))
 
 
@@ -298,10 +301,14 @@ class TestFaults(BaseFaultTest):
     async def run(self):
         iterations = ConfigDB().get(None, "", "TEST_ITERATIONS")
 
+        # Addresses written so far; Contents kept across resets
+        written = []
+
         for it in range(iterations):
             # Generate items
             items = [
-                TransactionSequenceWithFaultInjection.Item(random_transaction()) for _ in range(20)
+                TransactionSequenceWithFaultInjection.Item(random_transaction(written))
+                for _ in range(20)
             ]
 
             # Upset
@@ -354,12 +361,14 @@ class TestRlastFaults(BaseFaultTest):
         def write(address, data, id):
             return transaction(AxiTransactionType.WRITE, address, id, data=data)
 
+        written = []
         for replica in REPLICAS:
             for value, what in [(0, "dropped"), (1, "early")]:
                 self.logger.info(f"rlast {what} on AXI {replica.upper()}")
 
                 base = random.randrange(1 << 28) * 8
                 data = bytearray(random.randrange(256) for _ in range(24))
+                written.append(base)
 
                 # Known data, then a 3-beat read with rlast upset, followed
                 # by reads with the same ID
@@ -384,7 +393,7 @@ class TestRlastFaults(BaseFaultTest):
                 await self.reset()
 
                 # Clean traffic after reset
-                await self.run_sequence([Item(random_transaction()) for i in range(10)])
+                await self.run_sequence([Item(random_transaction(written)) for _ in range(10)])
                 await ClockCycles(cocotb.top.clk_i, 2)
                 self.assert_flagged(None, f"after rlast {what} on AXI {replica.upper()}")
                 await self.reset()

@@ -35,6 +35,9 @@ class FaultScoreboard(BaseScoreboard):
     def build_phase(self):
         super().build_phase()
 
+        # (replica, start, end) of every upset window [ps]
+        self.upsets = []
+
         # Reset assertion times [ps]
         self.resets = []
 
@@ -109,6 +112,11 @@ class FaultScoreboard(BaseScoreboard):
         for timestamp, event in events:
             fault = self.fault_at(timestamp)
 
+            # A replica differing from S shows an upset had an effect on it
+            for bus in REPLICAS:
+                if event[bus] != event["s"]:
+                    self.effective_upsets[bus].add(self.next_reset(timestamp))
+
             # Get a correct AXI transaction basing of the current indicated
             # fault state
             if fault == [False, False, False]:
@@ -142,15 +150,44 @@ class FaultScoreboard(BaseScoreboard):
             port = self.anomaly_ports[bus]
             while port.can_get():
                 _, anomaly = port.try_get()
-                end = self.reset_time(self.next_reset(anomaly.timestamp))
+                reset_num = self.next_reset(anomaly.timestamp)
+                self.effective_upsets[bus].add(reset_num)
+
+                end = self.reset_time(reset_num)
                 if not self.fault_at(end)[i]:
                     self.error(f"Anomaly on AXI {bus.upper()}, not flagged by {end}ps: {anomaly}")
+
+    def check_fault_causes(self):
+        prev = NO_FAULT
+        for timestamp, fault in zip(self.fault_times, self.fault_states):
+            for i, bus in enumerate(REPLICAS):
+                if not fault[i] or prev[i]:
+                    continue
+
+                # Upset window, extended by the fault delay and a cycle of margin
+                upset = any(
+                    b == bus and start <= timestamp <= end + self.fault_delay + self.period
+                    for b, start, end in self.upsets
+                )
+                if not upset:
+                    self.error(
+                        f"Fault on AXI {bus.upper()} raised at {timestamp}ps without an upset"
+                    )
+                elif self.next_reset(timestamp) not in self.effective_upsets[bus]:
+                    self.error(
+                        f"Fault on AXI {bus.upper()} raised at {timestamp}ps, "
+                        "but the upset had no observable effect"
+                    )
+            prev = fault
 
     def check_phase(self):
         self.period = ConfigDB().get(None, "", "TEST_CLK_PERIOD") * 1000  # [ps]
         # A fault is flagged up to 2 cycles after the bus beat causing it
         self.fault_delay = 2 * self.period
         self.passed = True
+
+        # Replica -> indices of the next reset for upsets on it with an observable effect
+        self.effective_upsets = {bus: set() for bus in REPLICAS}
 
         self.collect_faults()
         events = self.collect_events()
@@ -160,6 +197,7 @@ class FaultScoreboard(BaseScoreboard):
 
         self.check_transactions(events)
         self.check_anomalies()
+        self.check_fault_causes()
 
 
 # =============================================================================
@@ -169,7 +207,8 @@ class TransactionSequenceWithFaultInjection(uvm_sequence):
     """
     This sequence stores pairs of transaction items and signal upsets. Prior
     to executing a transaction item, upsets are imposed on the communication bus
-    and cleared once the transaction is complete.
+    and cleared once the transaction is complete. Upset windows are recorded
+    in upsets as (replica, start, end) [ps].
     """
 
     class Item:
@@ -178,9 +217,10 @@ class TransactionSequenceWithFaultInjection(uvm_sequence):
             # (replica, bus bundle, signal, value)
             self.upsets = [] if upsets is None else upsets
 
-    def __init__(self, name, items, seqr):
+    def __init__(self, name, items, seqr, upsets):
         self.items = items
         self.seqr = seqr
+        self.upsets = upsets
         self.logger = seqr.logger
         super().__init__(name)
 
@@ -188,6 +228,7 @@ class TransactionSequenceWithFaultInjection(uvm_sequence):
         for item in self.items:
 
             # Set bus upsets
+            start = get_sim_time(units="ps")
             for _, bus, sig, val in item.upsets:
                 bus.upsets[sig] = val
 
@@ -195,6 +236,10 @@ class TransactionSequenceWithFaultInjection(uvm_sequence):
             await self.seqr.finish_item(item.tr)
 
             # Clear bus upsets
+            end = get_sim_time(units="ps")
+            for replica in {replica for replica, *_ in item.upsets}:
+                self.upsets.append((replica, start, end))
+
             for bus in {bus for _, bus, _, _ in item.upsets}:
                 bus.upsets = dict()
                 bus.upset()
@@ -271,7 +316,9 @@ class TestFaults(BaseTest):
             # Get sequencer
             sequencer = ConfigDB().get(None, "", "M_AXI_AGENT").sequencer
             # Create sequence
-            sequence = TransactionSequenceWithFaultInjection("seq", items, sequencer)
+            sequence = TransactionSequenceWithFaultInjection(
+                "seq", items, sequencer, self.env.scoreboard.upsets
+            )
 
             # Run the sequence
             await sequence.start()

@@ -2,6 +2,7 @@
 # Copyright 2026 Antmicro <www.antmicro.com>
 
 import random
+from bisect import bisect_left, bisect_right
 from copy import deepcopy
 
 import cocotb
@@ -12,7 +13,8 @@ from axi_agent import (
     AxiWriteTransaction,
 )
 from cocotb.handle import Force, ModifiableObject, Release
-from cocotb.triggers import Combine, RisingEdge, Timer
+from cocotb.triggers import Combine, FallingEdge, RisingEdge, Timer
+from cocotb.utils import get_sim_time
 from cocotbext.axi import AxiBurstType
 from pyuvm import ConfigDB, test, uvm_sequence
 from testbench import (
@@ -22,38 +24,64 @@ from testbench import (
     MuBiTrue,
 )
 
+REPLICAS = ["a", "b", "c"]
+NO_FAULT = [False] * len(REPLICAS)
+
 # =============================================================================
 
 
 class FaultScoreboard(BaseScoreboard):
+    def build_phase(self):
+        super().build_phase()
 
-    def check_phase(self):
+        # Reset assertion times [ps]
+        self.resets = []
+
+    async def run_phase(self):
+        while True:
+            await FallingEdge(cocotb.top.rst_ni)
+            self.resets.append(get_sim_time(units="ps"))
+
+    def error(self, msg):
+        self.logger.error(msg)
+        self.passed = False
+
+    def fault_at(self, t):
+        i = bisect_right(self.fault_times, t) - 1
+        return self.fault_states[i] if i >= 0 else NO_FAULT
+
+    def collect_faults(self):
+        self.fault_times = []
+        self.fault_states = []
+        while self.fault_port.can_get():
+            _, fault = self.fault_port.try_get()
+            self.fault_times.append(fault.timestamp)
+            self.fault_states.append(fault.fault)
+
+    def collect_events(self):
+        """
+        Pairs AXI transactions by their order on each bus.
+        A replica's order may diverge after its fault is flagged (e.g. a dropped
+        rlast merges two reads); stays flagged until the reset and is not compared.
+        """
+        ports = {
+            "a": self.a_m_axi_tr_port,
+            "b": self.b_m_axi_tr_port,
+            "c": self.c_m_axi_tr_port,
+        }
+
         events = []
-        period = ConfigDB().get(None, "", "TEST_CLK_PERIOD")  # [ns]
-
-        # Collect all AXI items
-        self.passed = True
         while self.s_axi_tr_port.can_get():
-
-            if not self.a_m_axi_tr_port.can_get():
-                self.logger.error("No more transactions observed on AXI A port")
-                self.passed = False
-                break
-
-            if not self.b_m_axi_tr_port.can_get():
-                self.logger.error("No more transactions observed on AXI B port")
-                self.passed = False
-                break
-
-            if not self.c_m_axi_tr_port.can_get():
-                self.logger.error("No more transactions observed on AXI C port")
-                self.passed = False
+            missing = [bus for bus, port in ports.items() if not port.can_get()]
+            if missing:
+                for bus in missing:
+                    self.error(f"No more transactions observed on AXI {bus.upper()} port")
                 break
 
             _, tr_s = self.s_axi_tr_port.try_get()
-            _, tr_a = self.a_m_axi_tr_port.try_get()
-            _, tr_b = self.b_m_axi_tr_port.try_get()
-            _, tr_c = self.c_m_axi_tr_port.try_get()
+            event = {"s": tr_s}
+            for bus, port in ports.items():
+                _, event[bus] = port.try_get()
 
             if isinstance(tr_s, AxiWriteTransaction):
                 timestamp = tr_s.b.timestamp
@@ -62,36 +90,17 @@ class FaultScoreboard(BaseScoreboard):
             else:
                 assert False, type(tr_s)
 
-            # Faults are reported with 1-2 cycle delay. Move AXI transaction
-            # to the future by 2x clock period
-            timestamp += 2000 * period  # [ps]
+            # Faults are reported with 1-2 cycle delay
+            events.append((timestamp + self.fault_delay, event))
 
-            event = (timestamp, {"s": tr_s, "a": tr_a, "b": tr_b, "c": tr_c})
-            events.append(event)
+        return events
 
-        # No AXI events, fail
-        if not events:
-            self.passed = False
-            return
-
-        # Collect all fault items
-        while self.fault_port.can_get():
-            _, fault = self.fault_port.try_get()
-
-            event = (fault.timestamp, {"fault": fault})
-            events.append(event)
-
-        # Sort by timestamps
-        events.sort(key=lambda ev: ev[0])
-
-        # Check
-        fault = [False, False, False]
+    def check_transactions(self, events):
+        """
+        Compares S with the replica selected by the fault state
+        """
         for timestamp, event in events:
-
-            # Update fault state
-            if "fault" in event:
-                fault = event["fault"].fault
-                continue
+            fault = self.fault_at(timestamp)
 
             # Get a correct AXI transaction basing of the current indicated
             # fault state
@@ -110,15 +119,26 @@ class FaultScoreboard(BaseScoreboard):
 
             # Compare
             if event["s"] != m_axi:
-                self.logger.error(f"AXI transaction mismatch at {timestamp}ps")
-                self.logger.error(f" Fault: {str(fault)}")
-
-                for ev in ["a", "b", "c", "s"]:
-                    self.logger.error(f" AXI {ev.upper()}:")
+                self.error(f"AXI transaction mismatch at {timestamp}ps")
+                self.error(f" Fault: {str(fault)}")
+                for ev in REPLICAS + ["s"]:
+                    self.error(f" AXI {ev.upper()}:")
                     for line in str(event[ev]).splitlines():
-                        self.logger.error("  " + line)
+                        self.error("  " + line)
 
-                self.passed = False
+    def check_phase(self):
+        self.period = ConfigDB().get(None, "", "TEST_CLK_PERIOD") * 1000  # [ps]
+        # A fault is flagged up to 2 cycles after the bus beat causing it
+        self.fault_delay = 2 * self.period
+        self.passed = True
+
+        self.collect_faults()
+        events = self.collect_events()
+        if not events:
+            self.error("No AXI transactions observed")
+            return
+
+        self.check_transactions(events)
 
 
 # =============================================================================
@@ -134,6 +154,7 @@ class TransactionSequenceWithFaultInjection(uvm_sequence):
     class Item:
         def __init__(self, tr=None, upsets=None):
             self.tr = tr
+            # (replica, bus bundle, signal, value)
             self.upsets = [] if upsets is None else upsets
 
     def __init__(self, name, items, seqr):
@@ -146,15 +167,14 @@ class TransactionSequenceWithFaultInjection(uvm_sequence):
         for item in self.items:
 
             # Set bus upsets
-            for bus, sig, val in item.upsets:
+            for _, bus, sig, val in item.upsets:
                 bus.upsets[sig] = val
 
             await self.seqr.start_item(item.tr)
             await self.seqr.finish_item(item.tr)
 
             # Clear bus upsets
-            buses = set([bus for bus, sig, val in item.upsets])
-            for bus in buses:
+            for bus in {bus for _, bus, _, _ in item.upsets}:
                 bus.upsets = dict()
                 bus.upset()
 
@@ -198,8 +218,8 @@ class TestFaults(BaseTest):
             # Upset
             if random.random() < 0.50:
                 which = random.randrange(len(items))
-                bus_name = "m_axi_" + random.choice(["a", "b", "c"])
-                bus_obj = getattr(self.env, bus_name)
+                replica = random.choice(REPLICAS)
+                bus_obj = getattr(self.env, "m_axi_" + replica)
                 tr = items[which].tr
 
                 # Get bus bundle basing on transaction direction
@@ -224,9 +244,8 @@ class TestFaults(BaseTest):
 
                 # Upset
                 signal = random.choice(signals)
-                items[which].upsets.append(
-                    (bus_obj, signal, random.randrange(1 << len(getattr(bus_obj, signal))))
-                )
+                value = random.randrange(1 << len(getattr(bus_obj, signal)))
+                items[which].upsets.append((replica, bus_obj, signal, value))
 
             # Get sequencer
             sequencer = ConfigDB().get(None, "", "M_AXI_AGENT").sequencer

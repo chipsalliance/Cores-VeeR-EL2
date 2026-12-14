@@ -2,8 +2,9 @@
 # Copyright (c) 2026 Antmicro
 # SPDX-License-Identifier: Apache-2.0
 
+import cocotb
 from cocotb.queue import QueueEmpty
-from cocotb.triggers import First
+from cocotb.triggers import FallingEdge, First, RisingEdge
 from cocotb.utils import get_sim_time
 from cocotbext.axi.axi_channels import (
     AxiARMonitor,
@@ -21,17 +22,75 @@ __all__ = ["AxiWriteMonitor", "AxiReadMonitor", "AxiMonitor"]
 # ==============================================================================
 
 
-class AxiWriteMonitor(uvm_monitor):
+class AxiChannelsMonitor(uvm_monitor):
+    """
+    Common base of the AXI write and read channel monitors: reset handling
+    and anomaly reporting.
+
+    With expect_faults set the bus carries fault-injected traffic, so
+    anomalies are expected: they are logged at debug level instead of error,
+    and transactions still incomplete at reset are sent to tr_ap (marked
+    incomplete) so that per-bus transaction counts stay aligned.
+    """
+
+    def __init__(self, *args, **kwargs):
+        self.bfm_args = kwargs.pop("bfm_args")
+        self.expect_faults = kwargs.pop("expect_faults", False)
+        super().__init__(*args, **kwargs)
+
+    def build_phase(self):
+        self.tr_ap = uvm_analysis_port("tr_ap", self)  # Transactions
+
+    def channel_monitors(self):
+        raise NotImplementedError()
+
+    def clear_state(self):
+        self.pending = dict()
+
+    def report_anomaly(self, kind, text):
+        log = self.logger.debug if self.expect_faults else self.logger.error
+        log(text)
+
+    def flush_incomplete(self):
+        # Report pending transactions, in the order they were issued in
+        incomplete = [tr for trs in self.pending.values() for tr in trs]
+        incomplete.sort(key=lambda tr: self.request(tr).timestamp)
+
+        for tr in incomplete:
+            tr.incomplete = True
+            self.report_anomaly("incomplete", f"Transaction incomplete at reset:\n{tr}")
+            if self.expect_faults:
+                self.tr_ap.write(tr)
+
+    def request(self, tr):
+        raise NotImplementedError()
+
+    async def reset_watcher(self):
+        reset = self.bfm_args["reset"]
+        active = self.bfm_args["reset_active_level"]
+        assert_edge = FallingEdge(reset) if active == 0 else RisingEdge(reset)
+
+        while True:
+            await assert_edge
+
+            # Clear pending state and drain channel monitor queues
+            self.flush_incomplete()
+            self.clear_state()
+            for mon in self.channel_monitors():
+                mon.clear()
+
+
+# ==============================================================================
+
+
+class AxiWriteMonitor(AxiChannelsMonitor):
     """
     AXI Write channels monitor
     """
 
-    def __init__(self, *args, **kwargs):
-        self.bfm_args = kwargs["bfm_args"]
-        del kwargs["bfm_args"]
-        super().__init__(*args, **kwargs)
-
     def build_phase(self):
+        super().build_phase()
+
         bus = self.bfm_args["bus"]
         args = self.bfm_args.copy()
 
@@ -48,12 +107,21 @@ class AxiWriteMonitor(uvm_monitor):
         self.aw_ap = uvm_analysis_port("aw_ap", self)  # AW
         self.w_ap = uvm_analysis_port("w_ap", self)  # W
         self.b_ap = uvm_analysis_port("b_ap", self)  # B
-        self.tr_ap = uvm_analysis_port("tr_ap", self)  # Transactions
+
+    def channel_monitors(self):
+        return (self.aw_mon, self.w_mon, self.b_mon)
+
+    def clear_state(self):
+        super().clear_state()
+        self.current = None
+        self.w_items = []
+
+    def request(self, tr):
+        return tr.aw
 
     async def run_phase(self):
-        pending = dict()
-        current = None
-        w_items = []
+        self.clear_state()
+        cocotb.start_soon(self.reset_watcher())
 
         while True:
 
@@ -81,16 +149,16 @@ class AxiWriteMonitor(uvm_monitor):
                 tr.aw = aw_uvm_item
 
                 # Append any previously connected W items
-                tr.w = w_items
-                w_items = []
+                tr.w = self.w_items
+                self.w_items = []
 
                 # Store the transaction
                 awid = int(aw_item.awid)
-                if awid not in pending:
-                    pending[awid] = []
+                if awid not in self.pending:
+                    self.pending[awid] = []
 
-                pending[awid].append(tr)
-                current = tr
+                self.pending[awid].append(tr)
+                self.current = tr
 
             except QueueEmpty:
                 pass
@@ -103,10 +171,10 @@ class AxiWriteMonitor(uvm_monitor):
                 w_uvm_item = AxiWItem(w_item, timestamp)
                 self.w_ap.write(w_uvm_item)
 
-                if current is None:
-                    w_items.append(w_uvm_item)
+                if self.current is None:
+                    self.w_items.append(w_uvm_item)
                 else:
-                    current.w.append(w_uvm_item)
+                    self.current.w.append(w_uvm_item)
 
             except QueueEmpty:
                 pass
@@ -121,15 +189,15 @@ class AxiWriteMonitor(uvm_monitor):
 
                 # Find pending transaction
                 bid = int(b_item.bid)
-                trs = pending.get(bid, None)
+                trs = self.pending.get(bid, None)
                 if not trs:
-                    self.logger.error(f"No pending transaction for BID {b_item.bid}")
+                    self.report_anomaly("orphan", f"No pending transaction for BID {b_item.bid}")
 
                 else:
                     # Remove the transaction from the pending list
                     tr = trs.pop(0)
                     if len(trs) == 0:
-                        del pending[bid]
+                        del self.pending[bid]
 
                     # Finalize and send the transaction item
                     tr.b = b_uvm_item
@@ -143,17 +211,14 @@ class AxiWriteMonitor(uvm_monitor):
 # ==============================================================================
 
 
-class AxiReadMonitor(uvm_monitor):
+class AxiReadMonitor(AxiChannelsMonitor):
     """
     AXI Read channels monitor
     """
 
-    def __init__(self, *args, **kwargs):
-        self.bfm_args = kwargs["bfm_args"]
-        del kwargs["bfm_args"]
-        super().__init__(*args, **kwargs)
-
     def build_phase(self):
+        super().build_phase()
+
         bus = self.bfm_args["bus"]
         args = self.bfm_args.copy()
 
@@ -166,10 +231,16 @@ class AxiReadMonitor(uvm_monitor):
 
         self.ar_ap = uvm_analysis_port("ar_ap", self)  # AR
         self.r_ap = uvm_analysis_port("r_ap", self)  # R
-        self.tr_ap = uvm_analysis_port("tr_ap", self)  # Transactions
+
+    def channel_monitors(self):
+        return (self.ar_mon, self.r_mon)
+
+    def request(self, tr):
+        return tr.ar
 
     async def run_phase(self):
-        pending = dict()
+        self.clear_state()
+        cocotb.start_soon(self.reset_watcher())
 
         while True:
 
@@ -194,10 +265,10 @@ class AxiReadMonitor(uvm_monitor):
 
                 # Store the transaction
                 arid = int(ar_item.arid)
-                if arid not in pending:
-                    pending[arid] = []
+                if arid not in self.pending:
+                    self.pending[arid] = []
 
-                pending[arid].append(tr)
+                self.pending[arid].append(tr)
 
             except QueueEmpty:
                 pass
@@ -212,9 +283,9 @@ class AxiReadMonitor(uvm_monitor):
 
                 # Find pending transaction
                 rid = int(r_item.rid)
-                trs = pending.get(rid, None)
+                trs = self.pending.get(rid, None)
                 if not trs:
-                    self.logger.error(f"No pending transaction for RID {r_item.rid}")
+                    self.report_anomaly("orphan", f"No pending transaction for RID {r_item.rid}")
 
                 else:
 
@@ -228,7 +299,7 @@ class AxiReadMonitor(uvm_monitor):
                         # Remove the transaction from the pending list
                         trs.pop(0)
                         if len(trs) == 0:
-                            del pending[rid]
+                            del self.pending[rid]
 
                         # Send the transaction item
                         self.logger.debug(str(tr))
@@ -247,15 +318,19 @@ class AxiMonitor(uvm_monitor, uvm_export_base):
     """
 
     def __init__(self, *args, **kwargs):
-        self.bfm_args = kwargs["bfm_args"]
-        del kwargs["bfm_args"]
+        self.bfm_args = kwargs.pop("bfm_args")
+        self.expect_faults = kwargs.pop("expect_faults", False)
         super().__init__(*args, **kwargs)
 
     def build_phase(self):
 
         # Create monitors
-        self.wr_mon = AxiWriteMonitor("WriteMonitor", self, bfm_args=self.bfm_args)
-        self.rd_mon = AxiReadMonitor("ReadMonitor", self, bfm_args=self.bfm_args)
+        self.wr_mon = AxiWriteMonitor(
+            "WriteMonitor", self, bfm_args=self.bfm_args, expect_faults=self.expect_faults
+        )
+        self.rd_mon = AxiReadMonitor(
+            "ReadMonitor", self, bfm_args=self.bfm_args, expect_faults=self.expect_faults
+        )
 
         # Create ports
         self.aw_ap = uvm_analysis_port("aw_ap", self)  # AW

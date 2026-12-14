@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Antmicro <www.antmicro.com>
 
+import math
 import random
 from bisect import bisect_left, bisect_right
 from copy import deepcopy
@@ -49,6 +50,12 @@ class FaultScoreboard(BaseScoreboard):
     def fault_at(self, t):
         i = bisect_right(self.fault_times, t) - 1
         return self.fault_states[i] if i >= 0 else NO_FAULT
+
+    def next_reset(self, t):
+        return bisect_left(self.resets, t)
+
+    def reset_time(self, i):
+        return self.resets[i] if i < len(self.resets) else math.inf
 
     def collect_faults(self):
         self.fault_times = []
@@ -126,6 +133,19 @@ class FaultScoreboard(BaseScoreboard):
                     for line in str(event[ev]).splitlines():
                         self.error("  " + line)
 
+    def check_anomalies(self):
+        while self.anomaly_ports["s"].can_get():
+            _, anomaly = self.anomaly_ports["s"].try_get()
+            self.error(f"Anomaly on AXI S: {str(anomaly)}")
+
+        for i, bus in enumerate(REPLICAS):
+            port = self.anomaly_ports[bus]
+            while port.can_get():
+                _, anomaly = port.try_get()
+                end = self.reset_time(self.next_reset(anomaly.timestamp))
+                if not self.fault_at(end)[i]:
+                    self.error(f"Anomaly on AXI {bus.upper()}, not flagged by {end}ps: {anomaly}")
+
     def check_phase(self):
         self.period = ConfigDB().get(None, "", "TEST_CLK_PERIOD") * 1000  # [ps]
         # A fault is flagged up to 2 cycles after the bus beat causing it
@@ -139,6 +159,7 @@ class FaultScoreboard(BaseScoreboard):
             return
 
         self.check_transactions(events)
+        self.check_anomalies()
 
 
 # =============================================================================

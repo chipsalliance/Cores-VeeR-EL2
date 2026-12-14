@@ -13,7 +13,7 @@ from axi_agent import (
     AxiWriteTransaction,
 )
 from cocotb.handle import ModifiableObject
-from cocotb.triggers import FallingEdge, with_timeout
+from cocotb.triggers import ClockCycles, FallingEdge, with_timeout
 from cocotb.utils import get_sim_time
 from pyuvm import ConfigDB, test, uvm_sequence
 from testbench import (
@@ -329,3 +329,62 @@ class TestFaults(BaseFaultTest):
 
             await self.run_sequence(items)
             await self.reset()
+
+
+@test()
+class TestRlastFaults(BaseFaultTest):
+    def assert_flagged(self, replica, context):
+        """
+        Asserts that only the given replica is flagged as faulted (none if
+        replica is None)
+        """
+        for other in REPLICAS:
+            sig = getattr(cocotb.top, f"{other}_m_axi_fault_o")
+            expected = MuBiTrue if other == replica else MuBiFalse
+            assert (
+                sig.value == expected
+            ), f"{context}: {other}_m_axi_fault_o={sig.value}, expected {expected}"
+
+    async def run(self):
+        Item = TransactionSequenceWithFaultInjection.Item
+
+        def read(address, length, id):
+            return transaction(AxiTransactionType.READ, address, id, length=length)
+
+        def write(address, data, id):
+            return transaction(AxiTransactionType.WRITE, address, id, data=data)
+
+        for replica in REPLICAS:
+            for value, what in [(0, "dropped"), (1, "early")]:
+                self.logger.info(f"rlast {what} on AXI {replica.upper()}")
+
+                base = random.randrange(1 << 28) * 8
+                data = bytearray(random.randrange(256) for _ in range(24))
+
+                # Known data, then a 3-beat read with rlast upset, followed
+                # by reads with the same ID
+                target_id = 5
+                target = read(base, 24, target_id)
+                items = [
+                    Item(write(base, data, target_id)),  # Populate memory
+                    # Read seq with rlast upset
+                    Item(target, [(replica, self.response_bus(replica, target), "rlast", value)]),
+                    # Same ID (upset leads to the transactions being merged)
+                    Item(read(base + 8, 16, target_id)),
+                    Item(read(base, 8, target_id)),
+                    Item(read(base, 8, 3)),
+                ]
+
+                await self.run_sequence(items)
+                await ClockCycles(cocotb.top.clk_i, 2)
+
+                # Only the 'replica' is flagged
+                self.assert_flagged(replica, f"rlast {what} on AXI {replica.upper()}")
+
+                await self.reset()
+
+                # Clean traffic after reset
+                await self.run_sequence([Item(random_transaction()) for i in range(10)])
+                await ClockCycles(cocotb.top.clk_i, 2)
+                self.assert_flagged(None, f"after rlast {what} on AXI {replica.upper()}")
+                await self.reset()

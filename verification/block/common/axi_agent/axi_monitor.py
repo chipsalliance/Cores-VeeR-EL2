@@ -185,7 +185,7 @@ class AxiReadMonitor(uvm_monitor):
                 ar_item = self.ar_mon.recv_nowait()
                 self.logger.debug(str(ar_item))
 
-                ar_uvm_item = AxiAWItem(ar_item, timestamp)
+                ar_uvm_item = AxiARItem(ar_item, timestamp)
                 self.ar_ap.write(ar_uvm_item)
 
                 # Create a new pending transaction

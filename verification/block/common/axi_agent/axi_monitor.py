@@ -40,6 +40,7 @@ class AxiChannelsMonitor(uvm_monitor):
 
     def build_phase(self):
         self.tr_ap = uvm_analysis_port("tr_ap", self)  # Transactions
+        self.anomaly_ap = uvm_analysis_port("anomaly_ap", self)  # Anomalies
 
     def channel_monitors(self):
         raise NotImplementedError()
@@ -50,6 +51,7 @@ class AxiChannelsMonitor(uvm_monitor):
     def report_anomaly(self, kind, text):
         log = self.logger.debug if self.expect_faults else self.logger.error
         log(text)
+        self.anomaly_ap.write(AxiAnomaly(get_sim_time(units="ps"), kind, text))
 
     def flush_incomplete(self):
         # Report pending transactions, in the order they were issued in
@@ -339,6 +341,7 @@ class AxiMonitor(uvm_monitor, uvm_export_base):
         self.ar_ap = uvm_analysis_port("ar_ap", self)  # AR
         self.r_ap = uvm_analysis_port("r_ap", self)  # R
         self.tr_ap = uvm_analysis_port("tr_ap", self)  # Transactions
+        self.anomaly_ap = uvm_analysis_port("anomaly_ap", self)  # Anomalies
 
     def connect_phase(self):
 
@@ -349,6 +352,10 @@ class AxiMonitor(uvm_monitor, uvm_export_base):
 
         self.rd_mon.ar_ap.connect(self.ar_ap)
         self.rd_mon.r_ap.connect(self.r_ap)
+
+        # Passthru anomalies
+        self.wr_mon.anomaly_ap.connect(self.anomaly_ap)
+        self.rd_mon.anomaly_ap.connect(self.anomaly_ap)
 
         # Connect transaction ports of both monitors to self
         self.wr_mon.tr_ap.connect(self)

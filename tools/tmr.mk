@@ -68,6 +68,10 @@ ifneq ($(TB_MAX_CYCLES),)
 	VERILATOR_TB_MAX_CYCLES := +maxCycles=$(TB_MAX_CYCLES)
 endif
 
+ifneq ($(ASSERT_DEFINES),)
+	VERILATOR_ASSERT_DEFINES := --assert $(ASSERT_DEFINES)
+endif
+
 # Verilate and compile
 verilator-build-tmr: ${TBFILES} ${BUILD_DIR}/defines.h $(if $(findstring $(FI),1), synth faultergeist)
 	$(VERILATOR) --binary --main -Mdir obj_dir_tmr \
@@ -76,6 +80,7 @@ verilator-build-tmr: ${TBFILES} ${BUILD_DIR}/defines.h $(if $(findstring $(FI),1
 		--coverage-max-width 20000 \
 		-CFLAGS "$(CFLAGS)" \
 		$(defines) \
+		$(VERILATOR_ASSERT_DEFINES) \
 		$(VERILATOR_FCOV) \
 		-f $(RV_ROOT)/testbench/flist \
 		$(includes) -I${RV_ROOT}/testbench \

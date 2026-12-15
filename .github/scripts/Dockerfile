@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bc bison \
     build-essential \
     ccache \
+    cmake \
     curl \
     cpanminus \
     device-tree-compiler \
@@ -21,6 +22,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libexpat-dev \
     libfl-dev \
     libfl2 \
+    liblz4-dev \
     libgmp-dev \
     libmpc-dev \
     libmpfr-dev \
@@ -36,9 +38,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-venv \
     sudo \
     texinfo \
+    tree \
     wget \
     zlib1g \
     zlib1g-dev \
+    zip \
     libbit-vector-perl \
     meson
 
@@ -130,6 +134,21 @@ RUN git clone https://github.com/riscv-software-src/riscv-isa-sim spike && \
   cd ../.. && \
   rm -rf /opt/spike/include /opt/spike/lib spike
 
+FROM base AS zephyr-build
+ARG ZEPHYR_VERSION=v4.5.0
+ENV ZEPHYR_VERSION=$ZEPHYR_VERSION
+
+RUN mkdir /opt/zephyrproject && \
+  cd /opt/zephyrproject && \
+  python3 -m venv .venv && \
+  . .venv/bin/activate && \
+  pip install west && \
+  west init -m https://github.com/zephyrproject-rtos/zephyr --mr $ZEPHYR_VERSION . && \
+  west config manifest.project-filter -- '-.*' && \
+  west update && \
+  west packages pip --install && \
+  cd zephyr && \
+  west sdk install -t riscv64-zephyr-elf -b /opt/zephyrproject
 
 FROM base AS aggregate
 
@@ -138,10 +157,15 @@ COPY --from=renode-build /opt/renode /opt/renode
 COPY --from=verilator-build /opt/verilator /opt/verilator
 COPY --from=openocd-build /opt/openocd /opt/openocd
 COPY --from=spike-build /opt/spike /opt/spike
+COPY --from=zephyr-build /opt/zephyrproject /opt/zephyrproject
 
 ENV PATH="$PATH:/opt/riscv/bin:/opt/renode:/opt/verilator/bin:/opt/openocd/bin:/opt/spike/bin"
+ENV ZEPHYR_VENV_BASE="/opt/zephyrproject"
+ENV ZEPHYR_BASE="/opt/zephyrproject/zephyr"
+ENV ZEPHYR_SDK_INSTALL_DIR="/opt/zephyrproject"
 RUN riscv64-unknown-elf-gcc --version
 RUN verilator --version
 RUN openocd --version
 RUN renode --version
 RUN spike 2>&1 | head -n1
+RUN . $ZEPHYR_VENV_BASE/.venv/bin/activate && cat $(dirname $(west manifest --path))/VERSION

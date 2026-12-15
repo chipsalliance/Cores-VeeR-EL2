@@ -71,6 +71,8 @@ VERILOG_SOURCES  = \
 	${SRCDIR}/lib/ahb_to_axi4.sv \
 	${SRCDIR}/lib/el2_prim_generic_buf.sv \
 	${SRCDIR}/lib/el2_prim_buf.sv \
+	${SRCDIR}/lib/el2_prim_generic_rst_mux2.sv \
+	${SRCDIR}/lib/el2_prim_rst_mux2.sv \
 	$(SRCDIR)/el2_lockstep_pkg.sv \
 	$(SRCDIR)/el2_veer_lockstep.sv \
 	$(TEST_DIR)/el2_veer_lockstep_cov_if.sv \

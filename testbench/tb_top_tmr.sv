@@ -2926,6 +2926,7 @@ logic [31:0] tmr_cnt_reg;
 logic        tmr_recovery_pending_q;
 
 initial begin
+  tmr_recovery_init = El2MuBiFalse;
   tmr_cnt_reg = '0;
   tmr_recovery_pending_q = '0;
 end

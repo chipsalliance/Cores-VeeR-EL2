@@ -1703,6 +1703,13 @@ module el2_tmr_complex
   logic  pic_rst_l;
   assign pic_rst_l = rst_l & dbg_core_rst_l_voted;
 
+`ifdef RV_ASSERT_ON
+  property pic_rst_prop;
+    @(posedge clk) (pic_rst_l == (rst_l & dbg_core_rst_l_voted));
+  endproperty
+  assert_pic_rst: assert property (pic_rst_prop) else $error("ERROR: Incorrect PIC reset behaviour! pic_rst_l=%b rst_l=%b dbg_core_rst_l_voted=%b", pic_rst_l, rst_l, dbg_core_rst_l_voted);
+`endif
+
   el2_pic_ctrl  #(.pt(pt)) pic_ctrl_inst (
     .clk(free_l2clk),
     .free_clk(free_clk),

@@ -10,16 +10,6 @@ SRCDIR := $(abspath $(TEST_DIR)../../../../design)
 
 TEST_FILES = $(sort $(wildcard test_*.py))
 
-MODULE    ?= $(subst $(space),$(comma),$(subst .py,,$(TEST_FILES)))
-TOPLEVEL   = el2_tmr_recovery_fsm
-EXTRA_ARGS = -I$(SRCDIR)/include/
-
-COMPILE_ARGS = \
- +define+RV_MUBI_WIDTH=2 \
- +define+RV_MUBI_TRUE=2 \
- +define+RV_MUBI_FALSE=1 \
- +define+RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE=1
-
 # Halt timeout build configuration (veer.config tmr_halt_timeout_cycles and
 # tmr_halt_timeout_action), selected by the test module:
 #   test_halt_timeout_fatal - action 0, random cycles
@@ -37,14 +27,30 @@ endif
 ifeq ($(MODULE),test_halt_timeout_disabled)
   HALT_TIMEOUT_CYCLES := 0
 endif
+
+ifneq ($(MODULE),)
+  ifeq ($(MODULE), $(filter $(MODULE), test_halt_timeout_reset test_halt_timeout_disabled))
+    # Separate build per halt timeout configuration
+    SIM_BUILD = sim-build$(if $(COVERAGE_TYPE),-$(COVERAGE_TYPE))-tmo$(HALT_TIMEOUT_CYCLES)-$(HALT_TIMEOUT_ACTION)
+  endif
+endif
+
+MODULE    ?= $(subst $(space),$(comma),$(subst .py,,$(TEST_FILES)))
+TOPLEVEL   = el2_tmr_recovery_fsm
+EXTRA_ARGS = -I$(SRCDIR)/include/
+
+COMPILE_ARGS = \
+ +define+RV_MUBI_WIDTH=2 \
+ +define+RV_MUBI_TRUE=2 \
+ +define+RV_MUBI_FALSE=1 \
+ +define+RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE=1
 export HALT_TIMEOUT_CYCLES HALT_TIMEOUT_ACTION
 
 COMPILE_ARGS += \
  +define+RV_TMR_HALT_TIMEOUT_CYCLES=$(HALT_TIMEOUT_CYCLES) \
  +define+RV_TMR_HALT_TIMEOUT_ACTION=$(HALT_TIMEOUT_ACTION)
 
-# Separate build per halt timeout configuration
-SIM_BUILD ?= sim-build$(if $(COVERAGE_TYPE),-$(COVERAGE_TYPE))-tmo$(HALT_TIMEOUT_CYCLES)-$(HALT_TIMEOUT_ACTION)
+SIM_BUILD ?= sim-build
 
 VERILOG_SOURCES = \
     $(SRCDIR)/lib/el2_assert.sv \

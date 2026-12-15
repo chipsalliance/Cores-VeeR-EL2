@@ -11,6 +11,9 @@ import el2_tmr_pkg::*;
 
 // ============================================================================
 
+localparam PRE_RESET_STATE_CLK_CNT = 20;
+localparam RESET_ASSERTED_CLK_CNT = 50;
+
 el2_mubi_t tmr_fatal;
 el2_mubi_t tmr_recovery_init;
 el2_mubi_t tmr_recovery_pending;
@@ -23,6 +26,7 @@ logic porst_l;
 
 logic [7:0] rst_l_cmd;
 logic rst_l_combined;
+logic init_done;
 
 logic [pt.PIC_TOTAL_INT:1]  extintsrc_req;
 logic                       nmi_int;
@@ -92,15 +96,49 @@ initial core_clk = '0;
 always #0.5 core_clk <= ~core_clk;
 
 initial begin
+  init_done = 0;
+// All signals are set to 0 by Verilator at the beginning of the simulation
+// Ignore initial transitions to 1 of reset signals
+`ifdef VERILATOR
+  #1;
+`endif
+  wait (!porst_l | !rst_l_combined);
+  wait (porst_l & rst_l_combined);
+  init_done = 1;
+end
+
+initial begin
   porst_l =     '1;
-  porst_l = #1  '0;
-  porst_l = #10 '1;
+  // Control reset ordering
+  if ($test$plusargs("rst_l_before_dbg_rst_l")) begin
+// All signals are set to 0 by Verilator at the beginning of the simulation
+// Ignore initial transitions to 1 of reset signals
+`ifdef VERILATOR
+    #1;
+`endif
+    wait (!rst_l);
+  end
+  repeat (PRE_RESET_STATE_CLK_CNT) @(posedge core_clk);
+  porst_l = '0;
+  repeat (RESET_ASSERTED_CLK_CNT) @(posedge core_clk);
+  porst_l = '1;
 end
 
 initial begin
   rst_l =     '1;
-  rst_l = #5  '0;
-  rst_l = #25 '1;
+  // Control reset ordering
+  if (!($test$plusargs("rst_l_before_dbg_rst_l"))) begin
+// All signals are set to 0 by Verilator at the beginning of the simulation
+// Ignore initial transitions to 1 of reset signals
+`ifdef VERILATOR
+    #1;
+`endif
+    wait (!porst_l);
+  end
+  repeat (PRE_RESET_STATE_CLK_CNT) @(posedge core_clk);
+  rst_l = '0;
+  repeat (RESET_ASSERTED_CLK_CNT) @(posedge core_clk);
+  rst_l = '1;
 end
 
 assign rst_l_combined = rst_l & (&rst_l_cmd);
@@ -2992,6 +3030,11 @@ el2_mubi_t tmr_recovery_fault_r;
 el2_mubi_t tmr_core_fault_r[3];
 
 // Reset the whole TMR complex on a fatal fault
+
+initial begin
+  rst_l_cmd = 8'hFF;
+end
+
 always @(posedge core_clk or negedge rst_l) begin
     if (!rst_l) begin
         rst_l_cmd <= '0;
@@ -3047,33 +3090,35 @@ always @(posedge core_clk or negedge rst_l_combined) begin
         tmr_core_fault_r       <= '{default: El2MuBiFalse};
     end else begin
 
-        // Core status
-        for (int i=0; i<3; i++) begin
-            if (tmr_core_fault_r[i] != tmr_core_fault[i]) begin
-                if (mubi_check_true(mubi_check_invalid(tmr_core_fault[i]))) begin
-                    $display("[%0t] tmr_core_fault[%0d] has invalid value! (0b%b)", $time, i, tmr_core_fault[i]);
-                end else if (mubi_check_true(tmr_core_fault[i])) begin
-                    $display("[%0t] Core %0d failed", $time, i);
-                end
-            end
-        end
+        if (init_done) begin
+          // Core status
+          for (int i=0; i<3; i++) begin
+              if (tmr_core_fault_r[i] != tmr_core_fault[i]) begin
+                  if (mubi_check_true(mubi_check_invalid(tmr_core_fault[i]))) begin
+                      $display("[%0t] tmr_core_fault[%0d] has invalid value! (0b%b)", $time, i, tmr_core_fault[i]);
+                  end else if (mubi_check_true(tmr_core_fault[i])) begin
+                      $display("[%0t] Core %0d failed", $time, i);
+                  end
+              end
+          end
 
-        // Recovery state
-        if (tmr_recovery_pending_r != tmr_recovery_pending) begin
-            if (mubi_check_true(mubi_check_invalid(tmr_recovery_pending))) begin
-                $display("[%0t] tmr_recovery_pending has invalid value! (0b%b)", $time, tmr_recovery_pending);
-            end else begin
-                if (mubi_check_true(tmr_recovery_pending) && !mubi_check_true(tmr_fatal)) begin
-                    recovery_time_start = $time;
-                    $display("[%0t] TMR recovery started", recovery_time_start);
-                end
-                if (mubi_check_false(tmr_recovery_pending)) begin
-                    recovery_time_end = $time;
-                    $display("[%0t] TMR recovery finished", recovery_time_end);
-                    recovery_time_elapsed = recovery_time_end - recovery_time_start;
-                    $display("[%0t] of TMR recovery time", recovery_time_elapsed);
-                end
-            end
+          // Recovery state
+          if (tmr_recovery_pending_r != tmr_recovery_pending) begin
+              if (mubi_check_true(mubi_check_invalid(tmr_recovery_pending))) begin
+                  $display("[%0t] tmr_recovery_pending has invalid value! (0b%b)", $time, tmr_recovery_pending);
+              end else begin
+                  if (mubi_check_true(tmr_recovery_pending) && !mubi_check_true(tmr_fatal)) begin
+                      recovery_time_start = $time;
+                      $display("[%0t] TMR recovery started", recovery_time_start);
+                  end
+                  if (mubi_check_false(tmr_recovery_pending)) begin
+                      recovery_time_end = $time;
+                      $display("[%0t] TMR recovery finished", recovery_time_end);
+                      recovery_time_elapsed = recovery_time_end - recovery_time_start;
+                      $display("[%0t] of TMR recovery time", recovery_time_elapsed);
+                  end
+              end
+          end
         end
 
         tmr_fatal_r            <= tmr_fatal;

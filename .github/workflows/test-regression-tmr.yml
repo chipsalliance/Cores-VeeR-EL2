@@ -74,44 +74,38 @@ jobs:
       TMR_TB: "1"
       TB_PLUSARGS: ${{ matrix.tb_plusargs }}
     steps:
-      - name: Setup repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tmr-regression-test
         with:
-          submodules: recursive
+          bus: ${{ matrix.bus }}
+          test: ${{ matrix.test }}
+          coverage: ${{ matrix.coverage }}
+          priv: ${{ matrix.priv }}
+          tb-extra-args: ${{ matrix.tb_extra_args }}
+          full-name: tmr-${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}-delay${{ matrix.delay }}
 
-      - name: Install dependencies
-        run: |
-          python3 -m venv .venv
-          source .venv/bin/activate
-          pip install -r requirements.txt
-          pip install -r .github/scripts/requirements-coverage.txt
-          echo "PATH=$PATH" >> $GITHUB_ENV
-
-      - name: Setup environment
-        run: |
-          RV_ROOT=`pwd`
-          echo "RV_ROOT=$RV_ROOT" >> $GITHUB_ENV
-          PYTHONUNBUFFERED=1
-          echo "PYTHONUNBUFFERED=$PYTHONUNBUFFERED" >> $GITHUB_ENV
-          TEST_PATH=$RV_ROOT/test_results
-          echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
-          echo "FULL_NAME=tmr-${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}-delay${{ matrix.delay }}" >> $GITHUB_ENV
-
-      - name: Run tests
-        run: |
-          export RV_ROOT=`pwd`
-          export TB_EXTRA_ARGS="${{ matrix.tb_extra_args }}"
-          .github/scripts/run_regression_test.sh $TEST_PATH ${{ matrix.bus }} ${{ matrix.test}} ${{ matrix.coverage }} ${{ matrix.priv }} 0
-
-      - name: Prepare coverage data
-        run: |
-          source .venv/bin/activate
-          mkdir -p results
-          .github/scripts/convert_dat.sh ${TEST_PATH}/coverage.dat results/coverage_${FULL_NAME}
-
-      - name: Pack artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
+  regression-tests-reset-reordering:
+    name: Reset reordering
+    runs-on: ubuntu-latest
+    container: ${{ inputs.test_image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        bus: ["axi"]
+        test: ["hello_world", "dhry"]
+        coverage: ["all"]
+        priv: ["0", "1"]
+    env:
+      DEBIAN_FRONTEND: "noninteractive"
+      CCACHE_DIR: "/opt/regression/.cache/"
+      TMR_TB: "1"
+      TB_PLUSARGS: "+rst_l_before_dbg_rst_l"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tmr-regression-test
         with:
-          name: regression_tests_coverage_data_tmr_${{ env.FULL_NAME }}_${{ matrix.coverage }}
-          path: results/*.info
+          bus: ${{ matrix.bus }}
+          test: ${{ matrix.test }}
+          coverage: ${{ matrix.coverage }}
+          priv: ${{ matrix.priv }}
+          full-name: tmr-rst-order-${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}

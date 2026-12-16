@@ -214,7 +214,7 @@ module el2_tmr_recovery_fsm
     for (genvar i=0; i<3; ++i) begin : cold_rst_flag_logic
       el2_mubi_t cold_rst_flag_int;
       el2_mubi_t nxcold_rst_flag;
-      rvdff #(El2MuBiWidth) cold_rst_flag_ff (.*,
+      el2_tmr_mubidff cold_rst_flag_ff (.*,
         .din(nxcold_rst_flag),
         .dout(cold_rst_flag_r[i])
       );
@@ -517,7 +517,7 @@ module el2_tmr_recovery_fsm
     el2_mubi_t read_reg_flag_int;
     el2_mubi_t nxread_reg_flag;
     logic read_reg_flag_clr;
-    rvdff #(El2MuBiWidth) read_reg_flag_ff (.*,
+    el2_tmr_mubidff read_reg_flag_ff (.*,
       .din(nxread_reg_flag),
       .dout(read_reg_flag_r[i])
     );
@@ -529,7 +529,7 @@ module el2_tmr_recovery_fsm
           .sel(el2_mubi_reg_comp(32'(recovery_state), 32'(CLEAR_FLAG_RD))),
           .match(El2MuBiFalse),
           .mismatch(el2_mubi_mux_el2_mubi_true(
-              .sel(el2_mubi_reg_comp(32'(read_reg_flag_int), 32'h0)),
+              .sel(mubi_check_invalid(read_reg_flag_int)),
               .match(El2MuBiFalse),
               .mismatch(read_reg_flag_int)
             )
@@ -542,7 +542,7 @@ module el2_tmr_recovery_fsm
     el2_mubi_t cpu_clear_flag_int;
     el2_mubi_t nxcpu_clear_flag;
     logic cpu_clear_flag_clr;
-    rvdff #(El2MuBiWidth) cpu_clear_flag_ff (.*,
+    el2_tmr_mubidff cpu_clear_flag_ff (.*,
       .din(nxcpu_clear_flag),
       .dout(cpu_clear_flag_r[i])
     );
@@ -554,7 +554,7 @@ module el2_tmr_recovery_fsm
           .sel(el2_mubi_reg_comp(32'(recovery_state), 32'(CLEAR_FLAG_CC))),
           .match(El2MuBiFalse),
           .mismatch(el2_mubi_mux_el2_mubi_true(
-              .sel(el2_mubi_reg_comp(32'(cpu_clear_flag_int), 32'h0)),
+              .sel(mubi_check_invalid(cpu_clear_flag_int)),
               .match(El2MuBiFalse),
               .mismatch(cpu_clear_flag_int)
             )
@@ -567,7 +567,7 @@ module el2_tmr_recovery_fsm
     el2_mubi_t state_recovered_flag_int;
     el2_mubi_t nxstate_recovered_flag;
     logic state_recovered_flag_clr;
-    rvdff #(El2MuBiWidth) state_recovered_flag_ff (.*,
+    el2_tmr_mubidff state_recovered_flag_ff (.*,
           .din(nxstate_recovered_flag),
           .dout(state_recovered_flag_r[i])
     );
@@ -579,7 +579,7 @@ module el2_tmr_recovery_fsm
           .sel(el2_mubi_reg_comp(32'(recovery_state), 32'(CLEAR_FLAG_SR))),
           .match(El2MuBiFalse),
           .mismatch(el2_mubi_mux_el2_mubi_true(
-              .sel(el2_mubi_reg_comp(32'(state_recovered_flag_int), 32'h0)),
+              .sel(mubi_check_invalid(state_recovered_flag_int)),
               .match(El2MuBiFalse),
               .mismatch(state_recovered_flag_int)
             )
@@ -592,7 +592,7 @@ module el2_tmr_recovery_fsm
     el2_mubi_t cpu_running_flag_int;
     el2_mubi_t nxcpu_running_flag;
     logic cpu_running_flag_clr;
-    rvdff #(El2MuBiWidth) cpu_running_flag_ff (.*,
+    el2_tmr_mubidff cpu_running_flag_ff (.*,
           .din(nxcpu_running_flag),
           .dout(cpu_running_flag_r[i])
     );
@@ -604,7 +604,7 @@ module el2_tmr_recovery_fsm
           .sel(el2_mubi_reg_comp(32'(recovery_state), 32'(CLEAR_FLAG_CR))),
           .match(El2MuBiFalse),
           .mismatch(el2_mubi_mux_el2_mubi_true(
-              .sel(el2_mubi_reg_comp(32'(cpu_running_flag_int), 32'h0)),
+              .sel(mubi_check_invalid(cpu_running_flag_int)),
               .match(El2MuBiFalse),
               .mismatch(cpu_running_flag_int)
             )

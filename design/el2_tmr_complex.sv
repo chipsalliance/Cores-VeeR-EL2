@@ -1000,6 +1000,8 @@ module el2_tmr_complex
 
   el2_mubi_pkg::el2_mubi_t tmr_fault;
   el2_mubi_pkg::el2_mubi_t recovery_fault;
+  el2_mubi_pkg::el2_mubi_t recovery_fault_valid;
+  assign recovery_fault_valid = mubi_invalid_to_true(recovery_fault);
 
   el2_mubi_pkg::el2_mubi_t tmr_fault_q[3];
   el2_mubi_pkg::el2_mubi_t tmr_fault_clr;
@@ -1047,7 +1049,7 @@ module el2_tmr_complex
 
     // Store TMR fault
     assign tmr_fault_r_next =
-      mubi_check_true(tmr_fault_clr) ? El2MuBiFalse : mubi_or3(tmr_fault_r, tmr_fault_q[i], recovery_fault);
+      mubi_check_true(tmr_fault_clr) ? El2MuBiFalse : mubi_or3(tmr_fault_r, tmr_fault_q[i], recovery_fault_valid);
 
     el2_tmr_mubidff dff (.*, .din(tmr_fault_r_next), .dout(tmr_fault_r));
 
@@ -1075,12 +1077,12 @@ module el2_tmr_complex
   el2_mubi_t tmr_fatal_next;
 
   rvtmr #($bits(el2_mubi_t)) tmr_fatal_voter (.I(tmr_core_fault), .O(tmr_fatal_d));
-  assign tmr_fatal_next = mubi_or3(tmr_fatal, tmr_fatal_d, recovery_fault);
+  assign tmr_fatal_next = mubi_or3(tmr_fatal, tmr_fatal_d, recovery_fault_valid);
   el2_tmr_mubidff tmr_fatal_dff (.*, .din(tmr_fatal_next), .dout(tmr_fatal));
 
   // Recovery fault latch register
   el2_mubi_t tmr_recovery_fault_next;
-  assign tmr_recovery_fault_next = mubi_or(tmr_recovery_fault, recovery_fault);
+  assign tmr_recovery_fault_next = mubi_or(tmr_recovery_fault, recovery_fault_valid);
   el2_tmr_mubidff tmr_recovery_fault_dff (.*, .din(tmr_recovery_fault_next), .dout(tmr_recovery_fault));
 
   //-------------------------------------------------------------------

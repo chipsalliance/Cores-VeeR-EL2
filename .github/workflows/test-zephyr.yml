@@ -110,7 +110,7 @@ jobs:
       - name: Setup environment
         run: |
           echo "RV_ROOT=$(pwd)" >> $GITHUB_ENV
-          echo "ARTIFACTS_DIR=$(pwd)/artifacts/${TEST}" >> $GITHUB_ENV
+          echo "ARTIFACTS_DIR=$(pwd)/artifacts/${{ matrix.test }}" >> $GITHUB_ENV
 
       - name: Build simulation
         env:
@@ -145,7 +145,7 @@ jobs:
             elif grep -q "TEST_FAILED"         ${OUT}/run.log; then RES=FAILED
             else                                                    RES=ERROR
             fi
-            echo "Fault ID = ${FAULT_ID}, Result = ${RES}, Returncode = ${RC}" >> ${RESULTS}
+            echo "Fault ID = ${i}, Result = ${RES}, Returncode = ${RC}" >> ${RESULTS}
             case ${RES} in
               PASSED)  N_PASSED=$((N_PASSED + 1)) ;;
               SKIPPED) N_SKIPPED=$((N_SKIPPED + 1)) ;;
@@ -155,7 +155,8 @@ jobs:
             esac
           done
 
-          echo "passed=${N_PASSED} skipped=${N_SKIPPED} failed=${N_FAILED} total=${NUM_OF_FAULTS}"
+          N_TOTAL=$(( ${{ matrix.test-ids[1] }} - ${{ matrix.test-ids[0] }} + 1 ))
+          echo "passed=${N_PASSED} skipped=${N_SKIPPED} failed=${N_FAILED} total=${N_TOTAL}"
           [[ ${N_FAILED} -eq 0 ]]
 
       - name: Upload artifacts

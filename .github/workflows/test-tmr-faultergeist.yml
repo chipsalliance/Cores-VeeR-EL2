@@ -408,7 +408,7 @@ jobs:
           source .venv/bin/activate
           make ${ZEPHYR_CONFIG:+ZEPHYR_CONFIG="$ZEPHYR_CONFIG"} \
             -f "$RV_ROOT/tools/Makefile" \
-            TB_MAX_CYCLES="${TB_MAX_CYCLES:-}" TEST="$TEST_NAME" verilator
+            TB_MAX_CYCLES="${TB_MAX_CYCLES:-}" TEST="$TEST_NAME" assert=1 verilator
 
       - name: Collect artifacts
         if: always()

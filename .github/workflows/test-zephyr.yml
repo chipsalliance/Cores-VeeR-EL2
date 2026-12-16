@@ -167,7 +167,7 @@ jobs:
             RC=0
             export TB_PLUSARGS="$BASE_TB_PLUSARGS +fault_id=$i"
             make ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" -f $RV_ROOT/tools/Makefile \
-              TEST="${{ matrix.test }}" CLK_PERIOD_NS=1 verilator || RC=$?
+              TEST="${{ matrix.test }}" CLK_PERIOD_NS=1 assert=1 verilator || RC=$?
             for f in console.log exec.log run.log trace_port.csv; do
               if [ -f "$f" ]; then mv "$f" ${OUT}/; fi
             done

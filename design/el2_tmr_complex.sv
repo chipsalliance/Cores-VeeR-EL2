@@ -1145,7 +1145,7 @@ module el2_tmr_complex
     .clr_i(tmr_fault_clr)
   );
 
-  assign fsm_external_flag = mubi_or(recovery_request, mubi_invalid_to_true(tmr_fault));
+  assign fsm_external_flag = mubi_and(tmr_mode, mubi_or(recovery_request, mubi_invalid_to_true(tmr_fault)));
 
   //-------------------------------------------------------------------
 

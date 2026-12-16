@@ -1,0 +1,110 @@
+name: TMR Zephyr fault-injection test
+description: >
+  Build the TMR Verilator testbench and run the fault-injection loop for a range
+  of predefined faults
+inputs:
+  test:
+    description: Test name passed to the VeeR Makefile
+    required: true
+  zephyr-config:
+    description: Extra CMake configuration passed to the Zephyr build
+    required: false
+    default: ""
+  fault-id-start:
+    description: First fault ID of the tested range (inclusive)
+    required: true
+  fault-id-end:
+    description: Last fault ID of the tested range (inclusive)
+    required: true
+  cores:
+    description: >
+      3-bit core-active pattern (e.g. "100") passed to the testbench as
+      +core_active_N plusargs. Leave empty to keep all cores active.
+    required: false
+    default: ""
+  run-extra-make-args:
+    description: >
+      Extra Makefile variables appended to the per-fault `make ... verilator`
+      invocation (e.g. "assert=1").
+    required: false
+    default: ""
+  artifact-name:
+    description: Name of the uploaded results artifact
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Clone repository
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Setup environment
+      shell: bash
+      run: |
+        echo "RV_ROOT=$(pwd)" >> $GITHUB_ENV
+        echo "ARTIFACTS_DIR=$(pwd)/artifacts/${{ inputs.test }}" >> $GITHUB_ENV
+
+    - name: Build simulation
+      shell: bash
+      env:
+        TMR_TB: 1
+      run: |
+        source $ZEPHYR_VENV_BASE/.venv/bin/activate
+        make -j$(nproc) -f $RV_ROOT/tools/Makefile TEST=${{ inputs.test }} CLK_PERIOD_NS=1 \
+          ZEPHYR_CONFIG="${{ inputs.zephyr-config }}" verilator-build-tmr program.hex
+
+    - name: Run test
+      shell: bash
+      env:
+        TMR_TB: 1
+        BASE_TB_PLUSARGS: "+veer_upsets +tmr_upsets"
+      run: |
+        CORES="${{ inputs.cores }}"
+        CORE_ACTIVE=""
+        if [ -n "${CORES}" ]; then
+          CORE_ACTIVE="+core_active_0=${CORES:0:1} +core_active_1=${CORES:1:1} +core_active_2=${CORES:2:1}"
+        fi
+        LO=${{ inputs.fault-id-start }}
+        HI=${{ inputs.fault-id-end }}
+        N_TOTAL=$(( HI - LO + 1 ))
+        RESULTS=${ARTIFACTS_DIR}/results_${LO}.csv
+        N_PASSED=0
+        N_SKIPPED=0
+        N_FAILED=0
+        for i in $(seq ${LO} ${HI}); do
+          OUT=${ARTIFACTS_DIR}/fault_id_$i
+          mkdir -p ${OUT}
+          RC=0
+          export TB_PLUSARGS="$BASE_TB_PLUSARGS +fault_id=$i ${CORE_ACTIVE}"
+          make ZEPHYR_CONFIG="${{ inputs.zephyr-config }}" -f $RV_ROOT/tools/Makefile \
+            TEST="${{ inputs.test }}" CLK_PERIOD_NS=1 ${{ inputs.run-extra-make-args }} \
+            verilator || RC=$?
+          for f in console.log exec.log run.log trace_port.csv; do
+            if [ -f "$f" ]; then mv "$f" ${OUT}/; fi
+          done
+          if   grep -q "skipping test"       ${OUT}/run.log; then RES=SKIPPED
+          elif grep -q "TEST_PASSED"         ${OUT}/run.log; then RES=PASSED
+          elif grep -q "Hit max cycle count" ${OUT}/run.log; then RES=TIMEOUT
+          elif grep -q "TEST_FAILED"         ${OUT}/run.log; then RES=FAILED
+          else                                                    RES=ERROR
+          fi
+          echo "Fault ID = ${i}, Result = ${RES}, Returncode = ${RC}" >> ${RESULTS}
+          case ${RES} in
+            PASSED)  N_PASSED=$((N_PASSED + 1)) ;;
+            SKIPPED) N_SKIPPED=$((N_SKIPPED + 1)) ;;
+            *)
+              N_FAILED=$((N_FAILED + 1))
+              ;;
+          esac
+        done
+
+        echo "passed=${N_PASSED} skipped=${N_SKIPPED} failed=${N_FAILED} total=${N_TOTAL}"
+        [[ ${N_FAILED} -eq 0 ]]
+
+    - name: Upload artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: artifacts

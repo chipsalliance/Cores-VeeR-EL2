@@ -1114,7 +1114,52 @@ module el2_tmr_complex
   assign dma_inhibit_next  = mubi_check_true(tmr_fault_clr) ? El2MuBiFalse : dma_axi_inhibit;
   el2_tmr_mubidff dma_inhibit_dff (.*, .din(dma_inhibit_next), .dout(dma_inhibit_q));
 
-  assign fsm_external_flag = mubi_or(tmr_recovery_init, tmr_fault);
+  //-------------------------------------------------------------------
+  // Manual recovery request
+  //
+  // Requests from `tmr_recovery_init` are latched until the recovery FSM clears the faults.
+
+  // `tmr_recovery_init` can reach an invalid value as an effect of SET.
+  // Allow up to `InitInvalidCycles` cycles to stabilize before considering it asserted.
+  localparam int unsigned InitInvalidCycles = 3;
+  localparam int unsigned InitCntW          = $clog2(InitInvalidCycles + 1);
+  localparam logic [InitCntW-1:0] InitCntMax = InitCntW'(InitInvalidCycles);
+
+  el2_mubi_pkg::el2_mubi_t init_invalid;
+  logic [InitCntW-1:0]     init_invalid_cnt      [3];
+  logic [InitCntW-1:0]     init_invalid_cnt_voted[3];
+  logic [InitCntW-1:0]     init_invalid_cnt_ns   [3];
+  logic                    init_invalid_cnt_max  [3];
+  logic                    init_invalid_cnt_max_voted;
+
+  assign init_invalid = mubi_check_invalid(tmr_recovery_init);
+
+  for (genvar i=0; i<3; ++i) begin : init_invalid_counters
+    rvtmr #(InitCntW) cnt_tmr (.I(init_invalid_cnt), .O(init_invalid_cnt_voted[i]));
+    rvdff #(InitCntW) cnt_ff (.clk(clk), .rst_l(rst_l), .din(init_invalid_cnt_ns[i]), .dout(init_invalid_cnt[i]));
+    assign init_invalid_cnt_max[i] = init_invalid_cnt_voted[i] >= InitCntMax;
+    assign init_invalid_cnt_ns[i]  = !mubi_check_true(init_invalid) ? '0 :
+                                     init_invalid_cnt_max[i]        ? InitCntMax :
+                                     init_invalid_cnt_voted[i] + 1'b1;
+  end
+  rvtmr #(1) init_invalid_cnt_max_tmr (.I(init_invalid_cnt_max), .O(init_invalid_cnt_max_voted));
+
+  // Invalid `tmr_recovery_init` is considered false during the `InitInvalidCycles` period,
+  // true after it passes
+  el2_mubi_pkg::el2_mubi_t init_valid;
+  assign init_valid = mubi_or(mubi_and(tmr_recovery_init, mubi_not(init_invalid)),
+                              mubi_and(init_invalid, mubi_from_bool(init_invalid_cnt_max_voted)));
+
+  el2_mubi_pkg::el2_mubi_t recovery_request;
+  el2_tmr_fault_storage recovery_request_storage (
+    .clk(clk),
+    .rst_l(rst_l),
+    .fault_i(init_valid),
+    .fault_o(recovery_request),
+    .clr_i(tmr_fault_clr)
+  );
+
+  assign fsm_external_flag = mubi_or(recovery_request, mubi_invalid_to_true(tmr_fault));
 
   //-------------------------------------------------------------------
 

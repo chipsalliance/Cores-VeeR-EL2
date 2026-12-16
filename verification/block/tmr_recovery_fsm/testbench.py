@@ -1249,6 +1249,7 @@ class BaseTest(uvm_test):
 
         # Initialize signals
         cocotb.top.rst_l.value = 1
+        cocotb.top.external_flag.value = MuBiFalse
 
         # Start clock
         self.start_clock("clk")

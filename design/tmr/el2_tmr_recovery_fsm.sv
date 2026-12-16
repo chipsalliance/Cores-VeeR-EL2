@@ -95,6 +95,12 @@ module el2_tmr_recovery_fsm
   rvdffiee #($bits(recovery_state_t)) fsm_state_ff
     (.*, .din(recovery_nxstate), .dout({recovery_state}), .en(recovery_state_en));
 
+  // Consider the core faulty if the `faulty_core` is an invalid MuBi
+  el2_mubi_t faulty_core_valid[3];
+  for (genvar i=0; i<3; ++i) begin : gen_faulty_core
+    assign faulty_core_valid[i] = mubi_invalid_to_true(faulty_core[i]);
+  end
+
   assign pending = mubi_and3(mubi_not(el2_mubi_reg_comp(32'(recovery_state), 32'(IDLE))),
                              mubi_not(el2_mubi_reg_comp(32'(recovery_state), 32'h0)),
                              external_flag);
@@ -140,9 +146,9 @@ module el2_tmr_recovery_fsm
 
   assign int_mpc_debug_halt_req_veer = recovery_state == HALT_CORES;
   assign int_mpc_debug_run_req_veer = recovery_state == RESTART_CPU;
-  assign int_mpc_debug_halt_ack_veer = (mpc_debug_halt_ack_veer[0] | mubi_check_true(faulty_core[0])) &
-                                       (mpc_debug_halt_ack_veer[1] | mubi_check_true(faulty_core[1])) &
-                                       (mpc_debug_halt_ack_veer[2] | mubi_check_true(faulty_core[2]));
+  assign int_mpc_debug_halt_ack_veer = (mpc_debug_halt_ack_veer[0] | mubi_check_true(faulty_core_valid[0])) &
+                                       (mpc_debug_halt_ack_veer[1] | mubi_check_true(faulty_core_valid[1])) &
+                                       (mpc_debug_halt_ack_veer[2] | mubi_check_true(faulty_core_valid[2]));
 
   assign int_mpc_reset_run_req_veer = ~(recovery_state == RESET_CPU   |
                                         recovery_state == SET_FLAG_CC |
@@ -277,17 +283,17 @@ module el2_tmr_recovery_fsm
     assign gpr_ready[i] = el2_mubi_reg_comp(recovery_gpr_rddata_veer[i], recovery_gpr_rddata_veer_d[i]);
   end
   assign all_csr_ready = mubi_and(
-                            mubi_and3(mubi_or(csr_ready[0], faulty_core[0]),
-                                      mubi_or(csr_ready[1], faulty_core[1]),
-                                      mubi_or(csr_ready[2], faulty_core[2])),
+                            mubi_and3(mubi_or(csr_ready[0], faulty_core_valid[0]),
+                                      mubi_or(csr_ready[1], faulty_core_valid[1]),
+                                      mubi_or(csr_ready[2], faulty_core_valid[2])),
                             mubi_or(el2_mubi_reg_comp(32'(recovery_state), 32'(READ_REG)),
                                     el2_mubi_reg_comp(32'(recovery_state), 32'(WRITE_REG))
                             )
                           );
   assign all_gpr_ready = mubi_and(
-                            mubi_and3(mubi_or(gpr_ready[0], faulty_core[0]),
-                                      mubi_or(gpr_ready[1], faulty_core[1]),
-                                      mubi_or(gpr_ready[2], faulty_core[2])),
+                            mubi_and3(mubi_or(gpr_ready[0], faulty_core_valid[0]),
+                                      mubi_or(gpr_ready[1], faulty_core_valid[1]),
+                                      mubi_or(gpr_ready[2], faulty_core_valid[2])),
                             mubi_or(el2_mubi_reg_comp(32'(recovery_state), 32'(READ_REG)),
                                     el2_mubi_reg_comp(32'(recovery_state), 32'(WRITE_REG))
                             )
@@ -295,10 +301,10 @@ module el2_tmr_recovery_fsm
 
   el2_mubi_t csr_fatal, gpr_fatal;
   el2_tmr_3way_fatal_check_mubi #(.Width(32)) verify_csr(.in(recovery_csr_rddata_veer_d),
-                                                         .faulty_core(faulty_core),
+                                                         .faulty_core(faulty_core_valid),
                                                          .fatal(csr_fatal));
   el2_tmr_3way_fatal_check_mubi #(.Width(32)) verify_gpr(.in(recovery_gpr_rddata_veer_d),
-                                                         .faulty_core(faulty_core),
+                                                         .faulty_core(faulty_core_valid),
                                                          .fatal(gpr_fatal));
 
   el2_mubi_t csr_ready_and_fatal, gpr_ready_and_fatal;

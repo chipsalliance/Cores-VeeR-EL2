@@ -88,6 +88,10 @@ package el2_mubi_pkg;
     return el2_mubi_t'(out);
   endfunction : mubi_or
 
+  function automatic el2_mubi_t mubi_invalid_to_true(el2_mubi_t val);
+    return mubi_or(val, mubi_check_invalid(val));
+  endfunction : mubi_invalid_to_true
+
   // Performs a logical OR operation between three multibit values.
   function automatic el2_mubi_t mubi_or3(el2_mubi_t a, el2_mubi_t b, el2_mubi_t c);
     logic [El2MuBiWidth-1:0] a_in, b_in, c_in,out;

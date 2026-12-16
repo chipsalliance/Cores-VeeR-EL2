@@ -137,7 +137,9 @@ module el2_tmr_recovery_fsm
   rvdffs #(1) sync_rst_l_ff (.*, .din(sync_rst_ns), .dout(sync_rst), .en(sync_rst_en));
 
   assign sync_rst_l = !sync_rst;
-  assign gate_outputs = el2_mubi_reg_comp(32'(recovery_state), 32'(RESET_CPU));
+  // Gate the outputs in RESET_CPU, including when `recovery_state` is upset
+  assign gate_outputs = mubi_or(el2_mubi_reg_comp(32'(recovery_state), 32'(RESET_CPU)),
+                                mubi_from_bool(sync_rst));
 
   rvdff #(.WIDTH(2+$bits(el2_mubi_t))) cpu_exec_status_d (.*,
     .din ({int_mpc_debug_halt_ack_veer,   int_mpc_debug_run_ack_veer  , dma_pending  }),

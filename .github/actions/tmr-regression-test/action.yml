@@ -1,0 +1,73 @@
+name: TMR regression test
+description: >
+  Run the TMR regression test and upload its coverage data
+inputs:
+  bus:
+    description: Bus the test runs on (e.g. "axi")
+    required: true
+  test:
+    description: Test name passed to run_regression_test.sh
+    required: true
+  coverage:
+    description: Coverage mode passed to run_regression_test.sh
+    required: true
+  priv:
+    description: Privilege mode passed to run_regression_test.sh
+    required: true
+  full-name:
+    description: >
+      Name identifying this run in FULL_NAME and in the uploaded coverage
+      artifact (e.g. "tmr-axi-dhry-mu-delay" or "tmr-rst-order-axi-dhry-mu")
+    required: true
+  tb-extra-args:
+    description: Extra arguments exported as TB_EXTRA_ARGS for the testbench
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Setup repository
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        python3 -m venv .venv
+        source .venv/bin/activate
+        pip install -r requirements.txt
+        pip install -r .github/scripts/requirements-coverage.txt
+        echo "PATH=$PATH" >> $GITHUB_ENV
+
+    - name: Setup environment
+      shell: bash
+      run: |
+        RV_ROOT=`pwd`
+        echo "RV_ROOT=$RV_ROOT" >> $GITHUB_ENV
+        PYTHONUNBUFFERED=1
+        echo "PYTHONUNBUFFERED=$PYTHONUNBUFFERED" >> $GITHUB_ENV
+        TEST_PATH=$RV_ROOT/test_results
+        echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
+        echo "FULL_NAME=${{ inputs.full-name }}" >> $GITHUB_ENV
+
+    - name: Run tests
+      shell: bash
+      run: |
+        export RV_ROOT=`pwd`
+        export TB_EXTRA_ARGS="${{ inputs.tb-extra-args }}"
+        .github/scripts/run_regression_test.sh $TEST_PATH ${{ inputs.bus }} ${{ inputs.test }} ${{ inputs.coverage }} ${{ inputs.priv }} 0
+
+    - name: Prepare coverage data
+      shell: bash
+      run: |
+        source .venv/bin/activate
+        mkdir -p results
+        .github/scripts/convert_dat.sh ${TEST_PATH}/coverage.dat results/coverage_${FULL_NAME}
+
+    - name: Pack artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: regression_tests_coverage_data_tmr_${{ inputs.full-name }}_${{ inputs.coverage }}
+        path: results/*.info

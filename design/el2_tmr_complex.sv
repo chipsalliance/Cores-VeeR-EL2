@@ -1114,7 +1114,25 @@ module el2_tmr_complex
   assign dma_inhibit_next  = mubi_check_true(tmr_fault_clr) ? El2MuBiFalse : dma_axi_inhibit;
   el2_tmr_mubidff dma_inhibit_dff (.*, .din(dma_inhibit_next), .dout(dma_inhibit_q));
 
-  assign fsm_external_flag = mubi_or(tmr_recovery_init, tmr_fault);
+  //-------------------------------------------------------------------
+  // Manual recovery request
+  //
+  // Requests from `tmr_recovery_init` are latched until the recovery FSM clears the faults.
+
+  // Invalid `tmr_recovery_init` values are ignored
+  el2_mubi_pkg::el2_mubi_t init_valid;
+  assign init_valid = mubi_and(tmr_recovery_init, mubi_not(mubi_check_invalid(tmr_recovery_init)));
+
+  el2_mubi_pkg::el2_mubi_t recovery_request;
+  el2_tmr_fault_storage recovery_request_storage (
+    .clk(clk),
+    .rst_l(rst_l),
+    .fault_i(init_valid),
+    .fault_o(recovery_request),
+    .clr_i(tmr_fault_clr)
+  );
+
+  assign fsm_external_flag = mubi_or(recovery_request, mubi_invalid_to_true(tmr_fault));
 
   //-------------------------------------------------------------------
 

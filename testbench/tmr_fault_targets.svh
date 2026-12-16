@@ -261,9 +261,12 @@ end
 `FAULT_TARGET(245, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.tmr_dff_wfirst[0].dff_wfirst.dout)
 `FAULT_TARGET(246, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.tmr_dff_wfirst[1].dff_wfirst.dout)
 `FAULT_TARGET(247, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.tmr_dff_wfirst[2].dff_wfirst.dout)
+`FAULT_TARGET(248, `TMR_COMPLEX.recovery_request_storage.storage[0].dff.dff.dout)
+`FAULT_TARGET(249, `TMR_COMPLEX.recovery_request_storage.storage[1].dff.dff.dout)
+`FAULT_TARGET(250, `TMR_COMPLEX.recovery_request_storage.storage[2].dff.dff.dout)
 // Unrecoverable faults under certain conditions
-`FAULT_TARGET(248, `TMR_COMPLEX.el2_tmr_recovery_fsm_u.sync_rst_l_ff.genblock.dffs.dout)
-`FAULT_TARGET(249, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.u_aw_count.dff_ecc_fatal.dout)
-`FAULT_TARGET(250, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.u_w_count.dff_ecc_fatal.dout)
-`FAULT_TARGET(251, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.u_ar_count.dff_ecc_fatal.dout)
+`FAULT_TARGET(251, `TMR_COMPLEX.el2_tmr_recovery_fsm_u.sync_rst_l_ff.genblock.dffs.dout)
+`FAULT_TARGET(252, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.u_aw_count.dff_ecc_fatal.dout)
+`FAULT_TARGET(253, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.u_w_count.dff_ecc_fatal.dout)
+`FAULT_TARGET(254, `TMR_COMPLEX.el2_tmr_axi_u.u_dma_counter.u_ar_count.dff_ecc_fatal.dout)
 `undef FAULT_TARGET

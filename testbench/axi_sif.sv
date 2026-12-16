@@ -90,6 +90,13 @@ module axi_slv #(
   w_t  write_data_q [$];
   ax_t read_addr_q  [$];
 
+  // Drop queues at reset
+  always @(negedge rst_l) begin
+    write_addr_q.delete();
+    write_data_q.delete();
+    read_addr_q.delete();
+  end
+
   initial begin
     enable_random_response_time = 1;
     if ($test$plusargs("axi_slv_const_rsp_time")) begin
@@ -170,7 +177,11 @@ module axi_slv #(
       bid    <= aw.id;
       bresp  <= '0;
 
-      do begin @(posedge aclk or negedge rst_l); end while (!bready || !rst_l);
+      forever begin
+        @(posedge aclk or negedge rst_l);
+        if (!rst_l) break;
+        if (bready) break;
+      end
 
       bvalid <= '0;
     end
@@ -226,7 +237,11 @@ module axi_slv #(
       rlast  <= '1;
       rresp  <= '0;
 
-      do begin @(posedge aclk or negedge rst_l); end while (!rready || !rst_l);
+      forever begin
+        @(posedge aclk or negedge rst_l);
+        if (!rst_l) break;
+        if (rready) break;
+      end
 
       rvalid <= '0;
       rlast  <= '0;

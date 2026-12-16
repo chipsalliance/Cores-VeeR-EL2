@@ -109,3 +109,49 @@ jobs:
           fault-id-end: ${{ matrix.test-ids[1] }}
           run-extra-make-args: assert=1
           artifact-name: zephyr_${{ matrix.test }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results
+
+  tmr-inject-regression-to-single-core:
+    name: Test fault injection to single core (${{ matrix.cores }}, ids=${{ join(matrix.test-ids, '-') }})
+    runs-on: ubuntu-24.04
+    container: ${{ inputs.test_image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ["zephyr_hello_world"]
+        zephyr_config: ["-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"]
+        cores: ["100", "010", "001"]
+        test-ids: [[0, 2], [3, 5], [6, 8], [245, 247]]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tmr-zephyr-test
+        with:
+          test: ${{ matrix.test }}
+          zephyr-config: ${{ matrix.zephyr_config }}
+          fault-id-start: ${{ matrix.test-ids[0] }}
+          fault-id-end: ${{ matrix.test-ids[1] }}
+          cores: ${{ matrix.cores }}
+          run-extra-make-args: assert=1
+          artifact-name: zephyr_${{ matrix.test }}_single_core_${{ matrix.cores }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results
+
+  tmr-inject-regression-to-dcls:
+    name: Test fault injection to DCLS (${{ matrix.cores }}, ids=${{ join(matrix.test-ids, '-') }})
+    runs-on: ubuntu-24.04
+    container: ${{ inputs.test_image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ["zephyr_hello_world"]
+        zephyr_config: ["-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"]
+        cores: ["110", "101", "011"]
+        test-ids: [[0, 2], [3, 5], [6, 8], [245, 247]]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tmr-zephyr-test
+        with:
+          test: ${{ matrix.test }}
+          zephyr-config: ${{ matrix.zephyr_config }}
+          fault-id-start: ${{ matrix.test-ids[0] }}
+          fault-id-end: ${{ matrix.test-ids[1] }}
+          cores: ${{ matrix.cores }}
+          run-extra-make-args: assert=1
+          artifact-name: zephyr_${{ matrix.test }}_dcls_${{ matrix.cores }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results

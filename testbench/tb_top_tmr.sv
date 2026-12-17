@@ -3334,7 +3334,7 @@ task tmr_upsetter(int fault_id, int fsm_state);
         inject_fault(fault_id, el2_tmr_pkg::CLEAR_FLAG_SR);
         inject_fault(fault_id, el2_tmr_pkg::CLEAR_FLAG_CR);
       end
-      'd246: begin // sync_rst_l_ff - recoverable
+      'd254: begin // sync_rst_l_ff - recoverable
         inject_fault(fault_id, el2_tmr_pkg::RESET_CPU);
       end
       default: begin

@@ -260,5 +260,5 @@ The event selector registers `mhpmevent3`-`mhpmevent6` have WARL behavior. When 
 If an event shown as 'Reserved' is selected, no error is reported but counter is not incrementing.
 :::
 
-[^fn-performance-2]: NOP is an ALU operation. WFI is implemented as a NOP in VeeR EL2 and, hence, counted as an ALU operation was well.
+[^fn-performance-2]: NOP is an ALU operation. WFI is implemented as a NOP in VeeR EL2 and, hence, counted as an ALU operation as well.
 [^fn-performance-3]: Events counted include interrupts triggered by the standard RISC-V platform-level timer as well as by the two internal timers.

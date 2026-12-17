@@ -4,6 +4,8 @@
 // Functional coverage for the TMR majority voter (el2_tmr_voter).
 
 `ifdef FCOV
+`include "common_defines.vh"
+`ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
 
 interface el2_tmr_voter_cov_if
   import el2_mubi_pkg::*;
@@ -102,4 +104,5 @@ interface el2_tmr_voter_cov_if
 
 endinterface
 
-`endif
+`endif  // RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
+`endif  // FCOV

@@ -22,6 +22,10 @@
  *    - Cross of `internal_tamper_target_cp` x `lockstep_delay_cp` (Delays 0 to 4)
  */
 
+`ifdef FCOV
+`include "common_defines.vh"
+`ifdef RV_LOCKSTEP_ENABLE
+
 interface el2_veer_lockstep_internal_state_tamper_cov_if
   import el2_pkg::*;
   import el2_mubi_pkg::*;
@@ -237,3 +241,6 @@ interface el2_veer_lockstep_internal_state_tamper_cov_if
   end
 
 endinterface : el2_veer_lockstep_internal_state_tamper_cov_if
+
+`endif  // RV_LOCKSTEP_ENABLE
+`endif  // FCOV

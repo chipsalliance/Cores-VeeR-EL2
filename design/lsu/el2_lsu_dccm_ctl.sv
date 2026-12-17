@@ -145,6 +145,7 @@ import el2_pkg::*;
    input logic [pt.DCCM_FDATA_WIDTH-1:0]   dccm_rd_data_hi,         // dccm read data back from the dccm
 
    output logic                            dccm_wr_rdbk_pend_ff,             // write-readback window open -- stall decode/dma
+   output logic                            dccm_wr_rdbk_clk_req,             // keep the LSU clock running for compare/capture or a DMI clear
    output logic                            dccm_wr_readback_error,           // write-readback mismatch fault pin
    input logic                             dec_tlu_dccm_wr_readback_disable, // runtime disable (MFDC), default enabled
 
@@ -497,6 +498,8 @@ import el2_pkg::*;
       // First-fault-wins: only latch while no previously-captured fault is still pending a DMI clear.
       assign dccm_wr_rdbk_fault_capture_en = dccm_wr_readback_error & ~dccm_wr_rdbk_fault_valid;
 
+      assign dccm_wr_rdbk_clk_req = dccm_wr_rdbk_active | dccm_wr_rdbk_fault_clear;
+
       // Set on commit, cleared exactly when the window resolves (steal or snoop).
       rvdffsc #(.WIDTH(1)) dccm_wr_rdbk_pend_ffi
          (.din(1'b1), .dout(dccm_wr_rdbk_pend_ff),
@@ -541,6 +544,7 @@ import el2_pkg::*;
           .en(dccm_wr_rdbk_fault_capture_en), .clk(clk), .*);
 `else
       assign dccm_wr_rdbk_pend_ff     = 1'b0;
+      assign dccm_wr_rdbk_clk_req     = 1'b0;
       assign dccm_wr_readback_error   = 1'b0;
       assign dccm_wr_rdbk_fault_valid = 1'b0;
       assign dccm_wr_rdbk_fault_addr  = '0;
@@ -558,6 +562,7 @@ import el2_pkg::*;
       assign ld_sec_addr_lo_r_ff[pt.DCCM_BITS-1:0] = '0;
 
       assign dccm_wr_rdbk_pend_ff     = 1'b0;
+      assign dccm_wr_rdbk_clk_req     = 1'b0;
       assign dccm_wr_readback_error   = 1'b0;
       assign dccm_wr_rdbk_fault_valid = 1'b0;
       assign dccm_wr_rdbk_fault_addr  = '0;

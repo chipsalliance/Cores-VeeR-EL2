@@ -45,6 +45,7 @@ run_regression_test(){
     echo -e "${COLOR_WHITE} ICACHE_WAYPACK  = ${ICACHE_WAYPACK}${COLOR_CLEAR}"
     echo -e "${COLOR_WHITE} ICACHE_NUM_WAYS = ${ICACHE_NUM_WAYS}${COLOR_CLEAR}"
     echo -e "${COLOR_WHITE} SIMULATOR       = ${SIMULATOR}${COLOR_CLEAR}"
+    echo -e "${COLOR_WHITE} SYNC_RESET      = ${SYNC_RESET:-0}${COLOR_CLEAR}"
 
     COMMON_PARAMS="-set bitmanip_zba -set bitmanip_zbb -set bitmanip_zbc -set bitmanip_zbe -set bitmanip_zbf -set bitmanip_zbp -set bitmanip_zbr -set bitmanip_zbs -set=fpga_optimize=0"
 
@@ -76,6 +77,17 @@ run_regression_test(){
     fi
     if [[ "${TMR_ENABLE}" ==  "1" ]]; then
         COMMON_PARAMS="${COMMON_PARAMS} -set triple_modular_redundancy_enable=1"
+    fi
+
+    # SYNC_RESET may not be set. '1' selects synchronous reset for functional flops
+    set +u
+    if [[ -z "${SYNC_RESET}" ]]; then
+        SYNC_RESET="0"
+    fi
+    set -u
+
+    if [[ "${SYNC_RESET}" == "1" ]]; then
+        COMMON_PARAMS="-set=sync_reset=1 ${COMMON_PARAMS}"
     fi
 
     # ICCM_ADDR_XOR may not be set

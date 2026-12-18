@@ -73,6 +73,8 @@ jobs:
       CCACHE_DIR: "/opt/regression/.cache/"
       TMR_TB: "1"
       TB_PLUSARGS: ${{ matrix.tb_plusargs }}
+      # Plain runs use sync reset, upset-injection runs keep async reset
+      SYNC_RESET: ${{ matrix.tb_plusargs == '' && '1' || '0' }}
     steps:
       - name: Setup repository
         uses: actions/checkout@v4

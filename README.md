@@ -117,6 +117,9 @@ Use ``-fpga_optimize=1`` option to ``veer.config`` to build a model that removes
 **Building a Power optimized model (ASIC flows):**
 Use ``-fpga_optimize=0`` option to ``veer.config`` to build a model that **enables** clock gating logic into the flop model so that the ASIC flows get a better power footprint. **This is now the default option for target``typical_pd``.**
 
+**Building a synchronous reset model:**
+Use ``-set=sync_reset=1`` (or ``-sync_reset=1``) option to ``veer.config`` to define ``RV_SYNC_RESET``. All functional flops then use a synchronous reset, and every clock gate (``rvclkhdr``/``rvoclkhdr``) is forced open while its reset is asserted so the flops see a clock edge during reset. The JTAG TAP flops (``TCK``/``TRST`` domain) always keep their asynchronous reset. Reset must be held for at least one ``clk`` edge. The default is ``0`` (asynchronous reset).
+
 This script derives the following consistent set of include files:
 
     ./snapshots/default

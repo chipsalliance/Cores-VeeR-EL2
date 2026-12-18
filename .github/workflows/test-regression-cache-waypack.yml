@@ -18,6 +18,10 @@ on:
       num_ways:
         required: true
         type: number
+      sync_reset:
+        description: "1 to build with synchronous reset for functional flops"
+        type: number
+        default: 0
       run_custom:
         type: boolean
         default: true
@@ -30,6 +34,7 @@ env:
   ROTATION: ${{ inputs.rotation }}
   WAYPACK: ${{ inputs.waypack }}
   NUM_WAYS: ${{ inputs.num_ways }}
+  SYNC_RESET: ${{ inputs.sync_reset }}
 
 jobs:
   generate-matrix:
@@ -119,7 +124,7 @@ jobs:
           echo "PYTHONUNBUFFERED=$PYTHONUNBUFFERED" >> $GITHUB_ENV
           TEST_PATH=$RV_ROOT/test_results
           echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
-          echo "FULL_NAME=${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}-waypack${WAYPACK}-num-ways${NUM_WAYS}-ecc${{ matrix.ecc }}" >> $GITHUB_ENV
+          echo "FULL_NAME=${{ matrix.bus }}-${{ matrix.test }}-${{ matrix.priv == 0 && 'm' || 'mu' }}-waypack${WAYPACK}-num-ways${NUM_WAYS}-ecc${{ matrix.ecc }}-sync-reset${SYNC_RESET}" >> $GITHUB_ENV
 
       - name: Run tests
         run: |

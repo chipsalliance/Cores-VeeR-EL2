@@ -81,9 +81,9 @@ lint_off -rule UNUSEDPARAM -file "*/el2_lsu_dccm_ctl.sv"
 lint_off -rule UNUSEDPARAM -file "*/el2_lsu_dccm_mem.sv"
 
 // Gated clock, expected latch
-lint_off -rule LATCH -file "*/beh_lib.sv" -lines 809
+lint_off -rule LATCH -file "*/beh_lib.sv" -lines 813
 
-lint_off -rule BLKSEQ -file "*/beh_lib.sv" -lines 811
+lint_off -rule BLKSEQ -file "*/beh_lib.sv" -lines 815
 
 // The Verilator reports that `core_rst_l` is being used in sync and async nets,
 // pointing to `rvdff` module as a source of the problem. Since the `rvdff` looks
@@ -91,7 +91,9 @@ lint_off -rule BLKSEQ -file "*/beh_lib.sv" -lines 811
 lint_off -rule SYNCASYNCNET -file "*/el2_veer.sv" -lines 41
 
 // Unused clocks from shadow core
-lint_off -rule PINCONNECTEMPTY -file "*/el2_veer_lockstep.sv" -lines 838-839
+// Matched by pin name so RV_SYNC_RESET ifdefs above do not shift the waiver
+lint_off -rule PINCONNECTEMPTY -file "*/el2_veer_lockstep.sv" -match "*'active_l2clk'*"
+lint_off -rule PINCONNECTEMPTY -file "*/el2_veer_lockstep.sv" -match "*'free_l2clk'*"
 
 // Logic that might be not optimal for event based model used by Verilator
 lint_off -rule UNOPTFLAT -file "*/axi4_to_ahb.sv"

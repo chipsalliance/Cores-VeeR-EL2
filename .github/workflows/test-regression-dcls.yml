@@ -217,6 +217,7 @@ jobs:
       CCACHE_DIR: "/opt/regression/.cache/"
       DCLS_ENABLE: "1"
       DCLS_DELAY: ${{ matrix.delay }}
+      SYNC_RESET: "1"
 
     steps:
       - name: Setup repository

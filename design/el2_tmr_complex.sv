@@ -20,7 +20,7 @@ module el2_tmr_complex
     /*pragma coverage off*/
     input logic [31:1]           nmi_vec,
     /*pragma coverage on*/
-    output logic                 core_rst_l,   // This is "rst_l | dbg_rst_l"
+    output logic                 core_rst_l,   // This is "rst_l & dbg_core_rst_l"
 
     output logic                 active_l2clk,
     output logic                 free_l2clk,
@@ -929,6 +929,12 @@ module el2_tmr_complex
   logic dec_tlu_force_halt_int;
   el2_mubi_pkg::el2_mubi_t lsu_idle_any_int;
 
+  logic dbg_core_rst_l_ungated[3];
+  logic dbg_core_rst_l[3];
+  logic dbg_core_rst_l_voted;
+  el2_mubi_pkg::el2_mubi_t dbg_core_rst_l_fault[3];
+  el2_mubi_pkg::el2_mubi_t dbg_core_rst_l_critical;
+
   // PIC ports
   logic        pic_clk_override_int;
   logic        pic_io_clk_override_int;
@@ -1042,7 +1048,7 @@ module el2_tmr_complex
     assign tmr_fault_q[i]  = mubi_or3(
       mubi_or3(ic_fault_q[i],   dmi_fault_q[i],  misc_fault_q[i]),
       mubi_or3(axi_fault_q[i],  iccm_fault_q[i], exec_fault_q[i]),
-      mubi_or3(dccm_fault_q[i], pic_fault_q[i],  dma_axi_count_fatal)
+      mubi_or3(dccm_fault_q[i], pic_fault_q[i],  dbg_core_rst_l_fault[i])
     );
 
     // Store TMR fault
@@ -1075,7 +1081,10 @@ module el2_tmr_complex
   el2_mubi_t tmr_fatal_next;
 
   rvtmr #($bits(el2_mubi_t)) tmr_fatal_voter (.I(tmr_core_fault), .O(tmr_fatal_d));
-  assign tmr_fatal_next = mubi_or3(tmr_fatal, tmr_fatal_d, recovery_fault);
+  assign tmr_fatal_next = mubi_or(
+      mubi_or(tmr_fatal, tmr_fatal_d),
+      mubi_or(recovery_fault, dma_axi_count_fatal)
+  );
   el2_tmr_mubidff tmr_fatal_dff (.*, .din(tmr_fatal_next), .dout(tmr_fatal));
 
   // Recovery fault latch register
@@ -1304,6 +1313,7 @@ module el2_tmr_complex
     rvogate #(1) u_dec_pause_state_gate (.*, .din(dec_pause_state_ungated), .dout(dec_pause_state_veer[i]));
     rvogate #(1) u_dec_tlu_pmu_fw_halted_gate (.*, .din(dec_tlu_pmu_fw_halted_ungated), .dout(dec_tlu_pmu_fw_halted_veer[i]));
     rvogate #(1) u_internal_dbg_halt_timers_gate (.*, .din(internal_dbg_halt_timers_ungated), .dout(internal_dbg_halt_timers_veer[i]));
+    rvogate #(1) u_dbg_core_rst_l_gate (.*, .din(dbg_core_rst_l_ungated[i]), .dout(dbg_core_rst_l[i]));
 
     // VeeR core
     el2_veer #(.pt(pt)) veer (
@@ -1582,6 +1592,7 @@ module el2_tmr_complex
         .dec_timer_read_d_tmr(dec_timer_read_d_veer[i]),
         .dec_timer_t0_pulse_tmr(dec_timer_t0_pulse_veer[i]),
         .dec_timer_t1_pulse_tmr(dec_timer_t1_pulse_veer[i]),
+        .dbg_core_rst_l(dbg_core_rst_l_ungated[i]),
         .pic_clk_override(pic_clk_override_veer[i]),
         .pic_io_clk_override(pic_io_clk_override_veer[i]),
         .picm_rdaddr(picm_rdaddr_veer[i]),
@@ -1649,9 +1660,31 @@ module el2_tmr_complex
       );
   end
 
+  el2_tmr_voter dbg_core_rst_l_voter (
+      .in_a(dbg_core_rst_l[0]),
+      .in_b(dbg_core_rst_l[1]),
+      .in_c(dbg_core_rst_l[2]),
+      .en_a(core_active_0),
+      .en_b(core_active_1),
+      .en_c(core_active_2),
+      .out(dbg_core_rst_l_voted),
+      .fault_a(dbg_core_rst_l_fault[0]),
+      .fault_b(dbg_core_rst_l_fault[1]),
+      .fault_c(dbg_core_rst_l_fault[2]),
+      .critical(dbg_core_rst_l_critical)
+  );
+
   // Common PIC for all the VeeRs instances
+  // PIC reset is handled by external reset input and voted debug reset
   logic  pic_rst_l;
-  assign pic_rst_l = rst_l | dbg_rst_l;
+  assign pic_rst_l = rst_l & dbg_core_rst_l_voted;
+
+`ifdef RV_ASSERT_ON
+  property pic_rst_prop;
+    @(posedge clk) (pic_rst_l == 1'b1) |-> (rst_l && dbg_core_rst_l_voted);
+  endproperty
+  assert_pic_rst: assert property (pic_rst_prop) else $error("ERROR: Incorrect PIC reset behaviour! pic_rst_l=%b rst_l=%b dbg_core_rst_l_voted=%b", pic_rst_l, rst_l, dbg_core_rst_l_voted);
+`endif
 
   el2_pic_ctrl  #(.pt(pt)) pic_ctrl_inst (
     .clk(free_l2clk),

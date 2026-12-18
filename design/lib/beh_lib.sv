@@ -34,6 +34,7 @@ else begin
       #0 $strobe("CG: %0t %m din %x dout %x clk %b width %d",$time,din,dout,clk,WIDTH);
    end
 `endif
+
 `ifdef RV_SYNC_RESET
    always_ff @(posedge clk) begin
 `else
@@ -831,16 +832,16 @@ module rvclkhdr
    output logic l1clk
    );
 
-   logic en_int;
+   logic   en_int;
 `ifdef RV_SYNC_RESET
-   assign en_int = en | !rst_l;
+   // Force the gate open during reset so sync-reset flops see a clock edge
+   assign       en_int = en | ~rst_l;
 `else
-   assign en_int = en;
+   assign       en_int = en;
 `endif
 
    logic   SE;
    assign       SE = 0;
-
 
 `ifdef TECH_SPECIFIC_EC_RV_ICG
    `USER_EC_RV_ICG clkhdr ( .*, .EN(en_int), .CK(clk), .Q(l1clk));
@@ -862,11 +863,13 @@ module rvoclkhdr
    /*pragma coverage on*/
    output logic l1clk
    );
-   logic en_int;
+
+   logic   en_int;
 `ifdef RV_SYNC_RESET
-   assign en_int = en | !rst_l;
+   // Force the gate open during reset so sync-reset flops see a clock edge
+   assign       en_int = en | ~rst_l;
 `else
-   assign en_int = en;
+   assign       en_int = en;
 `endif
 
    logic   SE;

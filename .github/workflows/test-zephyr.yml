@@ -99,68 +99,59 @@ jobs:
         test: ["zephyr_hello_world"]
         zephyr_config: ["-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"]
         test-ids: ${{ fromJSON(needs.generate-tmr-matrix.outputs.test-id) }}
-    env:
-      DEBIAN_FRONTEND: "noninteractive"
     steps:
-      - name: Clone repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tmr-zephyr-test
         with:
-          submodules: recursive
+          test: ${{ matrix.test }}
+          zephyr-config: ${{ matrix.zephyr_config }}
+          fault-id-start: ${{ matrix.test-ids[0] }}
+          fault-id-end: ${{ matrix.test-ids[1] }}
+          run-extra-make-args: assert=1
+          artifact-name: zephyr_${{ matrix.test }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results
 
-      - name: Setup environment
-        run: |
-          echo "RV_ROOT=$(pwd)" >> $GITHUB_ENV
-          echo "ARTIFACTS_DIR=$(pwd)/artifacts/${TEST}" >> $GITHUB_ENV
-
-      - name: Build simulation
-        env:
-          TMR_TB: 1
-        run: |
-          source $ZEPHYR_VENV_BASE/.venv/bin/activate
-          make -j$(nproc) -f $RV_ROOT/tools/Makefile TEST=${{ matrix.test }} CLK_PERIOD_NS=1 \
-            ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" verilator-build-tmr program.hex
-
-      - name: Run test
-        env:
-          TMR_TB: 1
-          BASE_TB_PLUSARGS: "+veer_upsets +tmr_upsets"
-        run: |
-          RESULTS=${ARTIFACTS_DIR}/results_${{ matrix.test-ids[0] }}.csv
-          N_PASSED=0
-          N_SKIPPED=0
-          N_FAILED=0
-          for i in {${{ matrix.test-ids[0] }}..${{ matrix.test-ids[1] }}}; do
-            OUT=${ARTIFACTS_DIR}/fault_id_$i
-            mkdir -p ${OUT}
-            RC=0
-            export TB_PLUSARGS="$BASE_TB_PLUSARGS +fault_id=$i"
-            make ZEPHYR_CONFIG="${{ matrix.zephyr_config }}" -f $RV_ROOT/tools/Makefile \
-              TEST="${{ matrix.test }}" CLK_PERIOD_NS=1 assert=1 verilator || RC=$?
-            for f in console.log exec.log run.log trace_port.csv; do
-              if [ -f "$f" ]; then mv "$f" ${OUT}/; fi
-            done
-            if   grep -q "skipping test"       ${OUT}/run.log; then RES=SKIPPED
-            elif grep -q "TEST_PASSED"         ${OUT}/run.log; then RES=PASSED
-            elif grep -q "Hit max cycle count" ${OUT}/run.log; then RES=TIMEOUT
-            elif grep -q "TEST_FAILED"         ${OUT}/run.log; then RES=FAILED
-            else                                                    RES=ERROR
-            fi
-            echo "Fault ID = ${FAULT_ID}, Result = ${RES}, Returncode = ${RC}" >> ${RESULTS}
-            case ${RES} in
-              PASSED)  N_PASSED=$((N_PASSED + 1)) ;;
-              SKIPPED) N_SKIPPED=$((N_SKIPPED + 1)) ;;
-              *)
-                N_FAILED=$((N_FAILED + 1))
-                ;;
-            esac
-          done
-
-          echo "passed=${N_PASSED} skipped=${N_SKIPPED} failed=${N_FAILED} total=${NUM_OF_FAULTS}"
-          [[ ${N_FAILED} -eq 0 ]]
-
-      - name: Upload artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
+  tmr-inject-regression-to-single-core:
+    name: Test fault injection to single core (${{ matrix.cores }}, ids=${{ join(matrix.test-ids, '-') }})
+    runs-on: ubuntu-24.04
+    container: ${{ inputs.test_image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ["zephyr_hello_world"]
+        zephyr_config: ["-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"]
+        cores: ["100", "010", "001"]
+        test-ids: [[0, 2], [3, 5], [6, 8], [245, 247]]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tmr-zephyr-test
         with:
-          name: zephyr_${{ matrix.test }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results
-          path: artifacts
+          test: ${{ matrix.test }}
+          zephyr-config: ${{ matrix.zephyr_config }}
+          fault-id-start: ${{ matrix.test-ids[0] }}
+          fault-id-end: ${{ matrix.test-ids[1] }}
+          cores: ${{ matrix.cores }}
+          run-extra-make-args: assert=1
+          artifact-name: zephyr_${{ matrix.test }}_single_core_${{ matrix.cores }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results
+
+  tmr-inject-regression-to-dcls:
+    name: Test fault injection to DCLS (${{ matrix.cores }}, ids=${{ join(matrix.test-ids, '-') }})
+    runs-on: ubuntu-24.04
+    container: ${{ inputs.test_image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ["zephyr_hello_world"]
+        zephyr_config: ["-DCONFIG_VEER_EL2_TB_EXIT_ON_MAIN_RETURN=y"]
+        cores: ["110", "101", "011"]
+        test-ids: [[0, 2], [3, 5], [6, 8], [245, 247]]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tmr-zephyr-test
+        with:
+          test: ${{ matrix.test }}
+          zephyr-config: ${{ matrix.zephyr_config }}
+          fault-id-start: ${{ matrix.test-ids[0] }}
+          fault-id-end: ${{ matrix.test-ids[1] }}
+          cores: ${{ matrix.cores }}
+          run-extra-make-args: assert=1
+          artifact-name: zephyr_${{ matrix.test }}_dcls_${{ matrix.cores }}_${{ matrix.test-ids[0] }}_${{ matrix.test-ids[1] }}_results

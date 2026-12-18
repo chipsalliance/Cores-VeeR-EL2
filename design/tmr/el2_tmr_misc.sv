@@ -98,6 +98,8 @@ module el2_tmr_misc
   el2_mubi_t fault_dec_tlu_perfcnt_veer[3];
   el2_mubi_t fault_dec_tlu_force_halt_veer[3];
 
+  el2_mubi_t fault_core_rst_l[3];
+
   // ......................................................
 
   el2_mubi_t crit_trace_rv_i_insn_ip_veer;
@@ -110,15 +112,30 @@ module el2_tmr_misc
   el2_mubi_t crit_dec_tlu_perfcnt_veer_nc;
   el2_mubi_t crit_dec_tlu_force_halt_veer_nc;
 
+  el2_mubi_t crit_core_rst_l;
+
   el2_mubi_t crit_any;
 
   // ......................................................
 
-  // Pass reset through only a single voter
+  // Pass reset through only a single voter, inactive cores (held in reset) don't vote
   // No input/output gating, it's not directly driven by any VeeR logic
-  rvtmr #(.WIDTH(1)) u_core_rst_l (
-    .I (core_rst_l_veer),
-    .O (core_rst_l)
+  el2_tmr_voter #(.Width(1)) u_core_rst_l (
+    .in_a     (core_rst_l_veer[0]),
+    .in_b     (core_rst_l_veer[1]),
+    .in_c     (core_rst_l_veer[2]),
+
+    .en_a     (core_active[0]),
+    .en_b     (core_active[1]),
+    .en_c     (core_active[2]),
+
+    .out      (core_rst_l),
+
+    .fault_a  (fault_core_rst_l[0]),
+    .fault_b  (fault_core_rst_l[1]),
+    .fault_c  (fault_core_rst_l[2]),
+
+    .critical (crit_core_rst_l)
   );
 
   // ......................................................
@@ -245,15 +262,20 @@ module el2_tmr_misc
   );
 
   // Aggregate critical failure signals for the trace interface
+  el2_mubi_t crit_l00;
+  el2_mubi_t crit_l01;
+  el2_mubi_t crit_l02;
   el2_mubi_t crit_l0;
   el2_mubi_t crit_l1;
-  el2_mubi_t crit_l2;
 
-  assign crit_l0 = mubi_or(crit_trace_rv_i_insn_ip_veer,   crit_trace_rv_i_address_ip_veer);
-  assign crit_l1 = mubi_or(crit_trace_rv_i_valid_ip_veer,  crit_trace_rv_i_exc_int_ip_veer);
-  assign crit_l2 = mubi_or(crit_trace_rv_i_ecause_ip_veer, crit_trace_rv_i_tval_ip_veer);
+  assign crit_l00 = mubi_or(crit_trace_rv_i_insn_ip_veer,   crit_trace_rv_i_address_ip_veer);
+  assign crit_l01 = mubi_or(crit_trace_rv_i_valid_ip_veer,  crit_trace_rv_i_exc_int_ip_veer);
+  assign crit_l02 = mubi_or(crit_trace_rv_i_ecause_ip_veer, crit_trace_rv_i_tval_ip_veer);
 
-  assign crit_any = mubi_or3(crit_l0, crit_l1, crit_l2);
+  assign crit_l0 = mubi_or(crit_l00, crit_l01);
+  assign crit_l1 = mubi_or(crit_l02, crit_core_rst_l);
+
+  assign crit_any = mubi_or(crit_l0, crit_l1);
 
   // ......................................................
 
@@ -331,23 +353,28 @@ module el2_tmr_misc
 
   // Fault aggregation and registers
   for (genvar i=0; i<3; i=i+1) begin : fault
+    el2_mubi_t  fault_l000;
+    el2_mubi_t  fault_l001;
+    el2_mubi_t  fault_l002;
+    el2_mubi_t  fault_l003;
     el2_mubi_t  fault_l00;
     el2_mubi_t  fault_l01;
-    el2_mubi_t  fault_l02;
-    el2_mubi_t  fault_l03;
     el2_mubi_t  fault_l0;
     el2_mubi_t  fault_l1;
     el2_mubi_t  fault_any;
 
-    assign fault_l00 = mubi_or(fault_trace_rv_i_insn_ip_veer[i],   fault_trace_rv_i_address_ip_veer[i]);
-    assign fault_l01 = mubi_or(fault_trace_rv_i_valid_ip_veer[i],  fault_trace_rv_i_exc_int_ip_veer[i]);
-    assign fault_l02 = mubi_or(fault_trace_rv_i_ecause_ip_veer[i], fault_trace_rv_i_tval_ip_veer[i]);
-    assign fault_l03 = mubi_or(fault_dec_tlu_perfcnt_veer[i],      fault_dec_tlu_force_halt_veer[i]);
+    assign fault_l000 = mubi_or(fault_trace_rv_i_insn_ip_veer[i],   fault_trace_rv_i_address_ip_veer[i]);
+    assign fault_l001 = mubi_or(fault_trace_rv_i_valid_ip_veer[i],  fault_trace_rv_i_exc_int_ip_veer[i]);
+    assign fault_l002 = mubi_or(fault_trace_rv_i_ecause_ip_veer[i], fault_trace_rv_i_tval_ip_veer[i]);
+    assign fault_l003 = mubi_or(fault_dec_tlu_perfcnt_veer[i],      fault_dec_tlu_force_halt_veer[i]);
 
-    assign fault_l0  = mubi_or(fault_l00, fault_l01);
-    assign fault_l1  = mubi_or(fault_l02, fault_l03);
+    assign fault_l00  = mubi_or(fault_l000, fault_l001);
+    assign fault_l01  = mubi_or(fault_l002, fault_l003);
 
-    assign fault_any = mubi_or3(fault_l0, fault_l1, misc_fault_d[i]);
+    assign fault_l0 = mubi_or(fault_l00, fault_l01);
+    assign fault_l1 = mubi_or(fault_core_rst_l[i], misc_fault_d[i]);
+
+    assign fault_any = mubi_or(fault_l0, fault_l1);
 
     el2_tmr_fault_storage storage (
       .*,

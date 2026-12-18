@@ -95,7 +95,15 @@ module el2_tmr_recovery_fsm
   rvdffiee #($bits(recovery_state_t)) fsm_state_ff
     (.*, .din(recovery_nxstate), .dout({recovery_state}), .en(recovery_state_en));
 
-  assign pending = mubi_and(mubi_from_bool(recovery_state != IDLE && recovery_state != '0), external_flag);
+  // Consider the core faulty if the `faulty_core` is an invalid MuBi
+  el2_mubi_t faulty_core_valid[3];
+  for (genvar i=0; i<3; ++i) begin : gen_faulty_core
+    assign faulty_core_valid[i] = mubi_invalid_to_true(faulty_core[i]);
+  end
+
+  assign pending = mubi_and3(mubi_not(el2_mubi_reg_comp(32'(recovery_state), 32'(IDLE))),
+                             mubi_not(el2_mubi_reg_comp(32'(recovery_state), 32'h0)),
+                             external_flag);
 
   // GPR and CSR counters
   logic [7:0] cnt_csr [3], cnt_nxtcsr [3];
@@ -129,7 +137,9 @@ module el2_tmr_recovery_fsm
   rvdffs #(1) sync_rst_l_ff (.*, .din(sync_rst_ns), .dout(sync_rst), .en(sync_rst_en));
 
   assign sync_rst_l = !sync_rst;
-  assign gate_outputs = el2_mubi_reg_comp(32'(recovery_state), 32'(RESET_CPU));
+  // Gate the outputs in RESET_CPU, including when `recovery_state` is upset
+  assign gate_outputs = mubi_or(el2_mubi_reg_comp(32'(recovery_state), 32'(RESET_CPU)),
+                                mubi_from_bool(sync_rst));
 
   rvdff #(.WIDTH(2+$bits(el2_mubi_t))) cpu_exec_status_d (.*,
     .din ({int_mpc_debug_halt_ack_veer,   int_mpc_debug_run_ack_veer  , dma_pending  }),
@@ -138,9 +148,9 @@ module el2_tmr_recovery_fsm
 
   assign int_mpc_debug_halt_req_veer = recovery_state == HALT_CORES;
   assign int_mpc_debug_run_req_veer = recovery_state == RESTART_CPU;
-  assign int_mpc_debug_halt_ack_veer = (mpc_debug_halt_ack_veer[0] | mubi_check_true(faulty_core[0])) &
-                                       (mpc_debug_halt_ack_veer[1] | mubi_check_true(faulty_core[1])) &
-                                       (mpc_debug_halt_ack_veer[2] | mubi_check_true(faulty_core[2]));
+  assign int_mpc_debug_halt_ack_veer = (mpc_debug_halt_ack_veer[0] | mubi_check_true(faulty_core_valid[0])) &
+                                       (mpc_debug_halt_ack_veer[1] | mubi_check_true(faulty_core_valid[1])) &
+                                       (mpc_debug_halt_ack_veer[2] | mubi_check_true(faulty_core_valid[2]));
 
   assign int_mpc_reset_run_req_veer = ~(recovery_state == RESET_CPU   |
                                         recovery_state == SET_FLAG_CC |
@@ -204,7 +214,7 @@ module el2_tmr_recovery_fsm
     for (genvar i=0; i<3; ++i) begin : cold_rst_flag_logic
       el2_mubi_t cold_rst_flag_int;
       el2_mubi_t nxcold_rst_flag;
-      rvdff #(El2MuBiWidth) cold_rst_flag_ff (.*,
+      el2_tmr_mubidff cold_rst_flag_ff (.*,
         .din(nxcold_rst_flag),
         .dout(cold_rst_flag_r[i])
       );
@@ -275,17 +285,17 @@ module el2_tmr_recovery_fsm
     assign gpr_ready[i] = el2_mubi_reg_comp(recovery_gpr_rddata_veer[i], recovery_gpr_rddata_veer_d[i]);
   end
   assign all_csr_ready = mubi_and(
-                            mubi_and3(mubi_or(csr_ready[0], faulty_core[0]),
-                                      mubi_or(csr_ready[1], faulty_core[1]),
-                                      mubi_or(csr_ready[2], faulty_core[2])),
+                            mubi_and3(mubi_or(csr_ready[0], faulty_core_valid[0]),
+                                      mubi_or(csr_ready[1], faulty_core_valid[1]),
+                                      mubi_or(csr_ready[2], faulty_core_valid[2])),
                             mubi_or(el2_mubi_reg_comp(32'(recovery_state), 32'(READ_REG)),
                                     el2_mubi_reg_comp(32'(recovery_state), 32'(WRITE_REG))
                             )
                           );
   assign all_gpr_ready = mubi_and(
-                            mubi_and3(mubi_or(gpr_ready[0], faulty_core[0]),
-                                      mubi_or(gpr_ready[1], faulty_core[1]),
-                                      mubi_or(gpr_ready[2], faulty_core[2])),
+                            mubi_and3(mubi_or(gpr_ready[0], faulty_core_valid[0]),
+                                      mubi_or(gpr_ready[1], faulty_core_valid[1]),
+                                      mubi_or(gpr_ready[2], faulty_core_valid[2])),
                             mubi_or(el2_mubi_reg_comp(32'(recovery_state), 32'(READ_REG)),
                                     el2_mubi_reg_comp(32'(recovery_state), 32'(WRITE_REG))
                             )
@@ -293,10 +303,10 @@ module el2_tmr_recovery_fsm
 
   el2_mubi_t csr_fatal, gpr_fatal;
   el2_tmr_3way_fatal_check_mubi #(.Width(32)) verify_csr(.in(recovery_csr_rddata_veer_d),
-                                                         .faulty_core(faulty_core),
+                                                         .faulty_core(faulty_core_valid),
                                                          .fatal(csr_fatal));
   el2_tmr_3way_fatal_check_mubi #(.Width(32)) verify_gpr(.in(recovery_gpr_rddata_veer_d),
-                                                         .faulty_core(faulty_core),
+                                                         .faulty_core(faulty_core_valid),
                                                          .fatal(gpr_fatal));
 
   el2_mubi_t csr_ready_and_fatal, gpr_ready_and_fatal;
@@ -507,7 +517,7 @@ module el2_tmr_recovery_fsm
     el2_mubi_t read_reg_flag_int;
     el2_mubi_t nxread_reg_flag;
     logic read_reg_flag_clr;
-    rvdff #(El2MuBiWidth) read_reg_flag_ff (.*,
+    el2_tmr_mubidff read_reg_flag_ff (.*,
       .din(nxread_reg_flag),
       .dout(read_reg_flag_r[i])
     );
@@ -519,7 +529,7 @@ module el2_tmr_recovery_fsm
           .sel(el2_mubi_reg_comp(32'(recovery_state), 32'(CLEAR_FLAG_RD))),
           .match(El2MuBiFalse),
           .mismatch(el2_mubi_mux_el2_mubi_true(
-              .sel(el2_mubi_reg_comp(32'(read_reg_flag_int), 32'h0)),
+              .sel(mubi_check_invalid(read_reg_flag_int)),
               .match(El2MuBiFalse),
               .mismatch(read_reg_flag_int)
             )
@@ -532,7 +542,7 @@ module el2_tmr_recovery_fsm
     el2_mubi_t cpu_clear_flag_int;
     el2_mubi_t nxcpu_clear_flag;
     logic cpu_clear_flag_clr;
-    rvdff #(El2MuBiWidth) cpu_clear_flag_ff (.*,
+    el2_tmr_mubidff cpu_clear_flag_ff (.*,
       .din(nxcpu_clear_flag),
       .dout(cpu_clear_flag_r[i])
     );
@@ -544,7 +554,7 @@ module el2_tmr_recovery_fsm
           .sel(el2_mubi_reg_comp(32'(recovery_state), 32'(CLEAR_FLAG_CC))),
           .match(El2MuBiFalse),
           .mismatch(el2_mubi_mux_el2_mubi_true(
-              .sel(el2_mubi_reg_comp(32'(cpu_clear_flag_int), 32'h0)),
+              .sel(mubi_check_invalid(cpu_clear_flag_int)),
               .match(El2MuBiFalse),
               .mismatch(cpu_clear_flag_int)
             )
@@ -557,7 +567,7 @@ module el2_tmr_recovery_fsm
     el2_mubi_t state_recovered_flag_int;
     el2_mubi_t nxstate_recovered_flag;
     logic state_recovered_flag_clr;
-    rvdff #(El2MuBiWidth) state_recovered_flag_ff (.*,
+    el2_tmr_mubidff state_recovered_flag_ff (.*,
           .din(nxstate_recovered_flag),
           .dout(state_recovered_flag_r[i])
     );
@@ -569,7 +579,7 @@ module el2_tmr_recovery_fsm
           .sel(el2_mubi_reg_comp(32'(recovery_state), 32'(CLEAR_FLAG_SR))),
           .match(El2MuBiFalse),
           .mismatch(el2_mubi_mux_el2_mubi_true(
-              .sel(el2_mubi_reg_comp(32'(state_recovered_flag_int), 32'h0)),
+              .sel(mubi_check_invalid(state_recovered_flag_int)),
               .match(El2MuBiFalse),
               .mismatch(state_recovered_flag_int)
             )
@@ -582,7 +592,7 @@ module el2_tmr_recovery_fsm
     el2_mubi_t cpu_running_flag_int;
     el2_mubi_t nxcpu_running_flag;
     logic cpu_running_flag_clr;
-    rvdff #(El2MuBiWidth) cpu_running_flag_ff (.*,
+    el2_tmr_mubidff cpu_running_flag_ff (.*,
           .din(nxcpu_running_flag),
           .dout(cpu_running_flag_r[i])
     );
@@ -594,7 +604,7 @@ module el2_tmr_recovery_fsm
           .sel(el2_mubi_reg_comp(32'(recovery_state), 32'(CLEAR_FLAG_CR))),
           .match(El2MuBiFalse),
           .mismatch(el2_mubi_mux_el2_mubi_true(
-              .sel(el2_mubi_reg_comp(32'(cpu_running_flag_int), 32'h0)),
+              .sel(mubi_check_invalid(cpu_running_flag_int)),
               .match(El2MuBiFalse),
               .mismatch(cpu_running_flag_int)
             )

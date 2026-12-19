@@ -996,11 +996,22 @@ import el2_pkg::*;
    always_comb dmi_active = dmi_en;
 
 `ifdef RV_ASSERT_ON
+`ifdef RV_SYNC_RESET
+  // to avoid internal assertions failure before first synchronous reset edge
+  initial begin
+    $assertoff(0, veer);
+    wait (rst_l === 1'b0);
+    @(posedge clk);
+    @(negedge clk);
+    $asserton(0, veer);
+  end
+`else
   // to avoid internal assertions failure at time 0
   initial begin
     $assertoff(0, veer);
     @(negedge clk) $asserton(0, veer);
   end
+`endif
 `endif
 
 `ifdef RV_LOCKSTEP_ENABLE

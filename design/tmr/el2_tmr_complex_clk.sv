@@ -7,6 +7,9 @@ module el2_tmr_complex_clk
   import el2_mubi_pkg::*;
 (
     input  logic clk,
+`ifdef RV_SYNC_RESET
+    input  logic rst_l,
+`endif
     output logic clk_veer[3],
 
     output logic active_l2clk,

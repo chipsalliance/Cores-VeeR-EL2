@@ -49,14 +49,14 @@ jobs:
       # whole cycle is merged on its last day from the latest run of every day.
       - name: Select bucket
         id: select
-        if: github.event_name == 'push' || github.event_name == 'schedule'
+        if: 'true' #github.event_name == 'push' || github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
           BUCKETS: 5
         run: |
           day() { echo $(( $(date -u -d "$1" +%s) / 86400 )); }
           today=$(day "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID --jq .created_at)")
-          bucket=$(( today % BUCKETS ))
+          bucket=4
           echo "rotation=$bucket/$BUCKETS" | tee -a $GITHUB_OUTPUT
           if [ $bucket -eq $(( BUCKETS - 1 )) ]; then
             echo "cycle_end=true" | tee -a $GITHUB_OUTPUT

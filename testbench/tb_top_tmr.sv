@@ -2956,6 +2956,16 @@ for (genvar i = 1; i < 32; i++) begin
   end
 end
 
+for (genvar j = 0; j < 3; j++) begin
+  for (genvar i = 1; i < 32; i++) begin
+    always @(negedge core_clk) begin
+      if (mailbox_write && mailbox_data[7:0] == 8'hB4 && mailbox_data[15:8] == i && mailbox_data[23:16] == j) begin
+        `TMR_COMPLEX.cores[j].veer.dec.arf.gpr[i].gprff.gen_ff.genblock.dff.dout = $urandom();
+      end
+    end
+  end
+end
+
 // TMR Recovery Count register
 // Must be in sync with tmr.c test
 localparam bit [31:0] TMR_CNT_ADDR= 32'hD058_0100;
@@ -2981,6 +2991,16 @@ always @(posedge core_clk) begin
     lmem.mem[TMR_CNT_ADDR + 1] = tmr_cnt_reg[15: 8];
     lmem.mem[TMR_CNT_ADDR + 2] = tmr_cnt_reg[23:16];
     lmem.mem[TMR_CNT_ADDR + 3] = tmr_cnt_reg[31:24];
+end
+
+// TMR Active cores register
+// Must be in sync with tmr_err_detect.c test
+localparam bit [31:0] TMR_ACT_ADDR= 32'hD058_0104;
+always @(posedge core_clk) begin
+    lmem.mem[TMR_ACT_ADDR + 0] = {5'b0, mubi_check_true(core_active_2), mubi_check_true(core_active_1), mubi_check_true(core_active_0)};
+    lmem.mem[TMR_ACT_ADDR + 1] = '0;
+    lmem.mem[TMR_ACT_ADDR + 2] = '0;
+    lmem.mem[TMR_ACT_ADDR + 3] = '0;
 end
 
 // End of test monitor

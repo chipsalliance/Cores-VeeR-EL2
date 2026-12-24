@@ -335,7 +335,7 @@ import el2_pkg::*;
    logic [1:0] mtsel_ns, mtsel;
    logic tlu_i0_kill_writeb_r;
 `ifdef RV_USER_MODE
-   logic [3:0]  mstatus_ns, mstatus; // MPRV, MPP (inverted! 0-M, 1-U), MPIE, MIE
+   logic [4:0]  mstatus_ns, mstatus; // TW, MPRV, MPP (inverted! 0-M, 1-U), MPIE, MIE
 `else
    logic [1:0]  mstatus_ns, mstatus;
 `endif
@@ -623,6 +623,7 @@ localparam int MSTATUS_MPIE  = 1;
 `ifdef RV_USER_MODE
 localparam MSTATUS_MPP   = 2;
 localparam MSTATUS_MPRV  = 3;
+localparam MSTATUS_TW   = 4;
 `endif
 
 localparam MIP_MCEIP     = 5;
@@ -1418,7 +1419,9 @@ end // else: !if(pt.BTB_ENABLE==1)
    assign       ebreak_r     =  (dec_tlu_packet_r.pmu_i0_itype == EBREAK)  & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~dcsr[DCSR_EBREAKM] & ~rfpc_i0_r;
    assign       ecall_r      =  (dec_tlu_packet_r.pmu_i0_itype == ECALL)   & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~rfpc_i0_r;
 `ifdef RV_USER_MODE
-   assign       illegal_r    =  (((dec_tlu_packet_r.pmu_i0_itype == MRET) &  priv_mode) | ~dec_tlu_packet_r.legal) & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~rfpc_i0_r;
+   assign       illegal_r    =  (((dec_tlu_packet_r.pmu_i0_itype == MRET) & priv_mode) |
+                                ((dec_tlu_packet_r.pmu_i0_itype == WFI) & priv_mode & mstatus[MSTATUS_TW]) |   // Illegal instruction exception when WFI in U-mode and mstatus.TW is set
+                                ~dec_tlu_packet_r.legal) & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~rfpc_i0_r;
    assign       mret_r       =  ( (dec_tlu_packet_r.pmu_i0_itype == MRET) & ~priv_mode                           ) & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~rfpc_i0_r;
 `else
    assign       illegal_r    =  ~dec_tlu_packet_r.legal   & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~rfpc_i0_r;
@@ -1730,12 +1733,12 @@ end
 
 `ifdef RV_USER_MODE
    // mstatus[2] / mstatus_ns[2] actually stores inverse of the MPP field !
-   assign mstatus_ns[3:0] = ( ({4{~wr_mstatus_r & exc_or_int_valid_r}} & {mstatus[MSTATUS_MPRV], priv_mode, mstatus[MSTATUS_MIE], 1'b0}) |
-                              ({4{ wr_mstatus_r & exc_or_int_valid_r}} & {mstatus[MSTATUS_MPRV], priv_mode, dec_csr_wrdata_r[3],  1'b0}) |
-                              ({4{mret_r & ~exc_or_int_valid_r}}       & {mstatus[MSTATUS_MPRV] & ~mstatus[MSTATUS_MPP], 1'b1, 1'b1, mstatus[MSTATUS_MPIE]}) |
-                              ({4{set_mie_pmu_fw_halt}}                & {mstatus[3:2], mstatus[MSTATUS_MPIE], 1'b1}) |
-                              ({4{wr_mstatus_r & ~exc_or_int_valid_r}} & {dec_csr_wrdata_r[17], ~dec_csr_wrdata_r[12], dec_csr_wrdata_r[7], dec_csr_wrdata_r[3]}) |
-                              ({4{~wr_mstatus_r & ~exc_or_int_valid_r  & ~mret_r & ~set_mie_pmu_fw_halt}} & mstatus[3:0]) );
+   assign mstatus_ns[4:0] = ( ({5{~wr_mstatus_r & exc_or_int_valid_r}} & {mstatus[MSTATUS_TW], mstatus[MSTATUS_MPRV], priv_mode, mstatus[MSTATUS_MIE], 1'b0}) |
+                              ({5{ wr_mstatus_r & exc_or_int_valid_r}} & {mstatus[MSTATUS_TW], mstatus[MSTATUS_MPRV], priv_mode, dec_csr_wrdata_r[3],  1'b0}) |
+                              ({5{mret_r & ~exc_or_int_valid_r}}       & {mstatus[MSTATUS_TW], mstatus[MSTATUS_MPRV] & ~mstatus[MSTATUS_MPP], 1'b1, 1'b1, mstatus[MSTATUS_MPIE]}) |
+                              ({5{set_mie_pmu_fw_halt}}                & {mstatus[MSTATUS_TW:2], mstatus[MSTATUS_MPIE], 1'b1}) |
+                              ({5{wr_mstatus_r & ~exc_or_int_valid_r}} & {dec_csr_wrdata_r[21], dec_csr_wrdata_r[17], ~dec_csr_wrdata_r[12], dec_csr_wrdata_r[7], dec_csr_wrdata_r[3]}) |
+                              ({5{~wr_mstatus_r & ~exc_or_int_valid_r  & ~mret_r & ~set_mie_pmu_fw_halt}} & mstatus[4:0]) );
 
    // gate MIE if we are single stepping and DCSR[STEPIE] is off
    // in user mode machine interrupts are always enabled as per RISC-V privilege spec (chapter 3.1.6.1).
@@ -1980,7 +1983,7 @@ end
                             ({32{mtval_capture_inst_r}} & dec_illegal_inst[31:0]) |
                             ({32{mtval_capture_lsu_r}} & lsu_error_pkt_addr_r[31:0]) |
                             ({32{wr_mtval_r & ~interrupt_valid_r}} & dec_csr_wrdata_r[31:0]) |
-                            ({32{~take_nmi & ~wr_mtval_r & ~mtval_capture_pc_r & ~mtval_capture_inst_r & ~mtval_clear_r & ~mtval_capture_lsu_r}} & mtval[31:0]) );
+                            ({32{~take_nmi & ~wr_mtval_r & ~mtval_capture_pc_r & ~mtval_capture_inst_r & ~mtval_clear_r & ~mtval_capture_lsu_r}} & mtval[31:0]));
 
 
    rvdffe #(32)  mtval_ff (.*, .en(tlu_flush_lower_r | wr_mtval_r), .din(mtval_ns[31:0]), .dout(mtval[31:0]));
@@ -2679,8 +2682,8 @@ else
    assign mhpme_vec[3][9:0] = mhpme6[9:0];
 
    // only consider committed itypes
-   //logic [3:0] pmu_i0_itype_qual;
-   assign pmu_i0_itype_qual[3:0] = dec_tlu_packet_r.pmu_i0_itype[3:0] & {4{tlu_i0_commit_cmt}};
+   //logic [4:0] pmu_i0_itype_qual;
+   assign pmu_i0_itype_qual[4:0] = dec_tlu_packet_r.pmu_i0_itype[4:0] & {5{tlu_i0_commit_cmt}};
 
    // Generate the muxed incs for all counters based on event type
    for (genvar i=0 ; i < 4; i++) begin
@@ -2702,7 +2705,7 @@ else
                                                                       {1{dec_tlu_packet_r.pmu_lsu_misaligned}})    |
              ({1{(mhpme_vec[i][9:0] == MHPME_INST_MASTORE    )}} & {(pmu_i0_itype_qual == STORE)} &
                                                                       {1{dec_tlu_packet_r.pmu_lsu_misaligned}})    |
-             ({1{(mhpme_vec[i][9:0] == MHPME_INST_ALU        )}} & {(pmu_i0_itype_qual == ALU)})     |
+             ({1{(mhpme_vec[i][9:0] == MHPME_INST_ALU        )}} & {(pmu_i0_itype_qual == ALU | pmu_i0_itype_qual == WFI)})     |
              ({1{(mhpme_vec[i][9:0] == MHPME_INST_CSRREAD    )}} & {(pmu_i0_itype_qual == CSRREAD)}) |
              ({1{(mhpme_vec[i][9:0] == MHPME_INST_CSRWRITE   )}} & {(pmu_i0_itype_qual == CSRWRITE)})|
              ({1{(mhpme_vec[i][9:0] == MHPME_INST_CSRRW      )}} & {(pmu_i0_itype_qual == CSRRW)})   |
@@ -2753,19 +2756,19 @@ else
    if(pt.FAST_INTERRUPT_REDIRECT) begin : genblock2
 
 `ifdef RV_USER_MODE
-   rvdffie #(33)  mstatus_ff (.*, .clk(free_l2clk),
+   rvdffie #(34)  mstatus_ff (.*, .clk(free_l2clk),
                              .din({mdseac_locked_ns, lsu_single_ecc_error_r, lsu_exc_valid_r, lsu_i0_exc_r,
                                    take_ext_int_start,    take_ext_int_start_d1, take_ext_int_start_d2, ext_int_freeze,
                                    mip_ns[5:0], mcyclel_cout & ~wr_mcycleh_r & mcyclel_cout_in,
                                    minstret_enable, minstretl_cout_ns, fw_halted_ns,
                                    meicidpl_ns[3:0], icache_rd_valid, icache_wr_valid, mhpmc_inc_r[3:0], perfcnt_halted,
-                                   mstatus_ns[3:0]}),
+                                   mstatus_ns[4:0]}),
                              .dout({mdseac_locked_f, lsu_single_ecc_error_r_d1, lsu_exc_valid_r_d1, lsu_i0_exc_r_d1,
                                     take_ext_int_start_d1, take_ext_int_start_d2, take_ext_int_start_d3, ext_int_freeze_d1,
                                     mip[5:0], mcyclel_cout_f, minstret_enable_f, minstretl_cout_f,
                                     fw_halted, meicidpl[3:0], icache_rd_valid_f, icache_wr_valid_f,
                                     mhpmc_inc_r_d1[3:0], perfcnt_halted_d1,
-                                    mstatus[3:0]}));
+                                    mstatus[4:0]}));
 `else
    rvdffie #(31)  mstatus_ff (.*, .clk(free_l2clk),
                              .din({mdseac_locked_ns, lsu_single_ecc_error_r, lsu_exc_valid_r, lsu_i0_exc_r,
@@ -2786,17 +2789,17 @@ else
    end
    else begin : genblock2
 `ifdef RV_USER_MODE
-   rvdffie #(29)  mstatus_ff (.*, .clk(free_l2clk),
+   rvdffie #(30)  mstatus_ff (.*, .clk(free_l2clk),
                              .din({mdseac_locked_ns, lsu_single_ecc_error_r, lsu_exc_valid_r, lsu_i0_exc_r,
                                    mip_ns[5:0], mcyclel_cout & ~wr_mcycleh_r & mcyclel_cout_in,
                                    minstret_enable, minstretl_cout_ns, fw_halted_ns,
                                    meicidpl_ns[3:0], icache_rd_valid, icache_wr_valid, mhpmc_inc_r[3:0], perfcnt_halted,
-                                   mstatus_ns[3:0]}),
+                                   mstatus_ns[4:0]}),
                              .dout({mdseac_locked_f, lsu_single_ecc_error_r_d1, lsu_exc_valid_r_d1, lsu_i0_exc_r_d1,
                                     mip[5:0], mcyclel_cout_f, minstret_enable_f, minstretl_cout_f,
                                     fw_halted, meicidpl[3:0], icache_rd_valid_f, icache_wr_valid_f,
                                     mhpmc_inc_r_d1[3:0], perfcnt_halted_d1,
-                                    mstatus[3:0]}));
+                                    mstatus[4:0]}));
 `else
    rvdffie #(27)  mstatus_ff (.*, .clk(free_l2clk),
                              .din({mdseac_locked_ns, lsu_single_ecc_error_r, lsu_exc_valid_r, lsu_i0_exc_r,
@@ -3007,7 +3010,7 @@ assign dec_csr_legal_d = ( dec_csr_any_unq_d &
    // CSR read mux
 logic [31:0] mstatus_rf, mie_rf, mtvec_rf, mscratch_rf, mepc_rf, mcause_rf, mtval_rf, mip_rf, mcyclel_rf, mcycleh_rf, minstretl_rf, minstreth_rf, mrac_rf;
 `ifdef RV_USER_MODE
-assign mstatus_rf = {14'b0, mstatus[MSTATUS_MPRV], 4'b0, ~mstatus[MSTATUS_MPP], ~mstatus[MSTATUS_MPP], 3'b0, mstatus[MSTATUS_MPIE], 3'b0, mstatus[MSTATUS_MIE], 3'b0};
+assign mstatus_rf = {10'b0, mstatus[MSTATUS_TW], 3'b0, mstatus[MSTATUS_MPRV], 4'b0, ~mstatus[MSTATUS_MPP], ~mstatus[MSTATUS_MPP], 3'b0, mstatus[MSTATUS_MPIE], 3'b0, mstatus[MSTATUS_MIE], 3'b0};
 `else
 assign mstatus_rf = {19'b0, 2'b11, 3'b0, mstatus[MSTATUS_MPIE], 3'b0, mstatus[MSTATUS_MIE], 3'b0};
 `endif

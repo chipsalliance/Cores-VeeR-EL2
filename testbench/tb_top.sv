@@ -4600,6 +4600,58 @@ axi_lsu_dma_bridge # (RV_MUX_BUS_TAG, RV_MUX_BUS_TAG) bridge(
 
 `include "ccm_macros.svh"
 
+`ifndef GATELEVEL_DUT
+    // Mailbox 0xA2: debug a program that is about to PAUSE. Halt it through the
+    // Debug Module during the PAUSE, copy x8 to x2 with abstract commands, do
+    // a fence.i through dmst, write a new count to mcpc, single step 8
+    // instructions and resume. The writes are driven on the bus that comes out of
+    // the JTAG DTM.
+    logic        dbg_dmi_wr = 1'b0;
+    logic [6:0]  dbg_dmi_addr;
+    logic [31:0] dbg_dmi_wdata;
+
+    task automatic dbg_dmi_write(input logic [6:0] addr, input logic [31:0] data);
+        @(negedge core_clk);
+        dbg_dmi_wr    = 1'b1;
+        dbg_dmi_addr  = addr;
+        dbg_dmi_wdata = data;
+        @(negedge core_clk);
+        dbg_dmi_wr    = 1'b0;
+        repeat (30) @(negedge core_clk);
+    endtask
+
+    initial begin
+        wait (mailbox_write && (mailbox_data[7:0] == 8'hA2));
+        repeat (100) @(negedge core_clk);
+        force rvtop_wrapper.rvtop.dmi_en    = dbg_dmi_wr;
+        force rvtop_wrapper.rvtop.dmi_wr_en = dbg_dmi_wr;
+        force rvtop_wrapper.rvtop.dmi_addr  = dbg_dmi_addr;
+        force rvtop_wrapper.rvtop.dmi_wdata = dbg_dmi_wdata;
+        dbg_dmi_write(7'h10, 32'h0000_0001);     // dmcontrol: dmactive
+        dbg_dmi_write(7'h10, 32'h8000_0001);     // dmcontrol: haltreq
+        while (!`VEER.dbg.dmstatus_reg[9]) @(negedge core_clk);
+        dbg_dmi_write(7'h17, 32'h0022_1008);     // command: read x8 to data0
+        dbg_dmi_write(7'h17, 32'h0023_1002);     // command: write data0 to x2
+        dbg_dmi_write(7'h04, 32'h0000_0001);     // data0: fence.i
+        dbg_dmi_write(7'h17, 32'h0023_07c4);     // command: write data0 to dmst, which flushes the pipeline
+        dbg_dmi_write(7'h04, 32'd3000);          // data0: new PAUSE count
+        dbg_dmi_write(7'h17, 32'h0023_07c2);     // command: write data0 to mcpc
+        dbg_dmi_write(7'h04, 32'h0000_0007);     // data0: dcsr with step set
+        dbg_dmi_write(7'h17, 32'h0023_07b0);     // command: write data0 to dcsr
+        repeat (8) begin
+            dbg_dmi_write(7'h10, 32'h4000_0001); // dmcontrol: resumereq
+            while (!`VEER.dbg.dmstatus_reg[9]) @(negedge core_clk);
+        end
+        dbg_dmi_write(7'h04, 32'h0000_0003);     // data0: dcsr with step cleared
+        dbg_dmi_write(7'h17, 32'h0023_07b0);     // command: write data0 to dcsr
+        dbg_dmi_write(7'h10, 32'h4000_0001);     // dmcontrol: resumereq
+        release rvtop_wrapper.rvtop.dmi_en;
+        release rvtop_wrapper.rvtop.dmi_wr_en;
+        release rvtop_wrapper.rvtop.dmi_addr;
+        release rvtop_wrapper.rvtop.dmi_wdata;
+    end
+`endif
+
 `ifdef RV_DCCM_WR_READBACK
 task write_dccm_word(input [31:0] addr, input [31:0] val);
 `ifdef RV_DCCM_ADDR_XOR

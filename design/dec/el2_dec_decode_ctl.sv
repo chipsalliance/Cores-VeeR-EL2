@@ -199,7 +199,7 @@ import el2_pkg::*;
    input  logic       take_halt,                      // core enters halt state
    input  logic       resume_halt,                    // core exits PMU/FW halt
    input  logic       resume_debug_halt,              // core exits debug halt
-   input  logic       debug_mode_status,              // core in the debug halt state
+   input  logic       dec_tlu_dbg_halted,             // core halted in debug mode, 0 during a single step
    input  logic       cpu_halt_status,                // core in the PMU/FW halt state
 
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
@@ -973,8 +973,9 @@ end : cam_array
 
 
 
-   assign clear_pause = (dec_tlu_flush_lower_r & ~dec_tlu_flush_pause_r & ~take_halt & ~resume_halt & ~resume_debug_halt) |
-                        (pause_state & (write_csr_data[31:1] == 31'b0));        // if 0 or 1 then exit pause state - 1 cycle pause
+   assign clear_pause = ~dec_tlu_dbg_halted &                                      // a debug halt holds the PAUSE
+                        ((dec_tlu_flush_lower_r & ~dec_tlu_flush_pause_r & ~take_halt & ~resume_halt & ~resume_debug_halt) |
+                         (pause_state & (write_csr_data[31:1] == 31'b0)));      // if 0 or 1 then exit pause state - 1 cycle pause
 
    assign pause_state_in = (dec_tlu_wr_pause_r | pause_state) & ~clear_pause
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
@@ -988,12 +989,12 @@ end : cam_array
 
 
 
-      assign dec_pause_state_cg = pause_state & ~tlu_wr_pause_r1 & ~tlu_wr_pause_r2;
+      assign dec_pause_state_cg = pause_stall & ~tlu_wr_pause_r1 & ~tlu_wr_pause_r2;
 
 // end pause
 
 
-   assign csr_data_wen = (((csr_clr_x | csr_set_x | csr_write_x) & csr_read_x) | dec_tlu_wr_pause_r | pause_state) & ~(debug_mode_status | cpu_halt_status)
+   assign csr_data_wen = ((csr_clr_x | csr_set_x | csr_write_x) & csr_read_x) | dec_tlu_wr_pause_r | (pause_state & ~(dec_tlu_dbg_halted | cpu_halt_status))
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
           | recovery_pause_write
 `endif
@@ -1003,8 +1004,8 @@ end : cam_array
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
                                     (recovery_pause_write) ? recovery_pause_wrdata :
 `endif
-                                    (pause_state)         ? (write_csr_data[31:0] - 32'b1) :
                                     (dec_tlu_wr_pause_r) ? dec_csr_wrdata_r[31:0] :
+                                    (pause_state)         ? (write_csr_data[31:0] - 32'b1) :
                                     write_csr_data_x[31:0];
 
    // will hold until write-back at which time the CSR will be updated while GPR is possibly written with prior CSR
@@ -1014,7 +1015,8 @@ end : cam_array
    assign recovery_pause_state_rddata = pause_state;
 `endif
 
-   assign pause_stall = pause_state;
+   // abstract commands still have to issue while a debug halt holds the PAUSE
+   assign pause_stall = pause_state & ~dec_tlu_dbg_halted;
 
    // for csr write only data is produced by the alu
    assign dec_csr_wrdata_r[31:0]  = (r_d.csrwonly & r_d.i0valid) ? i0_result_corr_r[31:0] : write_csr_data[31:0];

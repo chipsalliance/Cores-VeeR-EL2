@@ -111,6 +111,12 @@ FROM base AS spike-build
 ARG SPIKE_VERSION=d70ea67df7e85a8d92a8baa254afde67c33c43a9
 ENV SPIKE_VERSION=$SPIKE_VERSION
 
+# spike-veer-el2.patch makes the CSRs of Spike match those of VeeR EL2.
+# The image tag is computed from this file only, so the checksum of the
+# patch is kept here: a change to the patch must update it.
+ARG SPIKE_PATCH_SHA256=fdadc83eee4271368d813dd5ef3af00ca730647480b55ec048dcc508b5612e22
+COPY .github/scripts/spike-veer-el2.patch /tmp/spike-veer-el2.patch
+
 # Clone and build Spike
 # FIXME: sed replacements in this part should be done in a VeeR-specific Spike fork
 #
@@ -126,6 +132,9 @@ RUN git clone https://github.com/riscv-software-src/riscv-isa-sim spike && \
   git checkout ${SPIKE_VERSION} && \
   sed -i 's/((reg_t(1) << (MAX_PADDR_BITS - PMP_SHIFT)) - 1);/0x3fffffff;/g' riscv/csrs.cc && \
   sed -i 's/return (addr >> MAX_PADDR_BITS) == 0;/return (addr >> 32) == 0;/g' riscv/sim.cc && \
+  echo "${SPIKE_PATCH_SHA256}  /tmp/spike-veer-el2.patch" | sha256sum -c - && \
+  git apply /tmp/spike-veer-el2.patch && \
+  rm /tmp/spike-veer-el2.patch && \
   mkdir build && \
   cd build && \
   ../configure --prefix=/opt/spike && \

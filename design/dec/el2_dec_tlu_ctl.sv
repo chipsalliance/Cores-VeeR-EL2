@@ -383,7 +383,7 @@ import el2_pkg::*;
 
    logic [6:0]  dicad1_ns, dicad1_raw;
    logic [31:0] dicad1;
-   logic        ebreak_r, ebreak_to_debug_mode_r, ecall_r, illegal_r, mret_r, inst_acc_r, fence_i_r,
+   logic        ebreak_r, ebreak_to_debug_mode_r, ebreak_to_debug, ecall_r, illegal_r, mret_r, inst_acc_r, fence_i_r,
                 ic_perr_r, iccm_sbecc_r, ebreak_to_debug_mode_r_d1, kill_ebreak_count_r, inst_acc_second_r;
    logic ce_int_ready, ext_int_ready, timer_int_ready, soft_int_ready, int_timer0_int_ready, int_timer1_int_ready, mhwakeup_ready,
          take_ext_int, take_ce_int, take_timer_int, take_soft_int, take_int_timer0_int, take_int_timer1_int, take_nmi, take_nmi_r_d1, int_timer0_int_possible, int_timer1_int_possible;
@@ -1414,8 +1414,15 @@ else begin
 end // else: !if(pt.BTB_ENABLE==1)
 
 
+`ifdef RV_USER_MODE
+   // dcsr.ebreaku is hardwired to 0: ebreak in U-mode always traps to M-mode
+   assign       ebreak_to_debug = dcsr[DCSR_EBREAKM] & ~priv_mode;
+`else
+   assign       ebreak_to_debug = dcsr[DCSR_EBREAKM];
+`endif
+
    // only expect these in pipe 0
-   assign       ebreak_r     =  (dec_tlu_packet_r.pmu_i0_itype == EBREAK)  & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~dcsr[DCSR_EBREAKM] & ~rfpc_i0_r;
+   assign       ebreak_r     =  (dec_tlu_packet_r.pmu_i0_itype == EBREAK)  & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~ebreak_to_debug & ~rfpc_i0_r;
    assign       ecall_r      =  (dec_tlu_packet_r.pmu_i0_itype == ECALL)   & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~rfpc_i0_r;
 `ifdef RV_USER_MODE
    assign       illegal_r    =  (((dec_tlu_packet_r.pmu_i0_itype == MRET) &  priv_mode) | ~dec_tlu_packet_r.legal) & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ~rfpc_i0_r;
@@ -1432,7 +1439,7 @@ end // else: !if(pt.BTB_ENABLE==1)
    assign       inst_acc_r = inst_acc_r_raw & ~rfpc_i0_r & ~i0_trigger_hit_r;
    assign       inst_acc_second_r = dec_tlu_packet_r.icaf_second;
 
-   assign       ebreak_to_debug_mode_r = (dec_tlu_packet_r.pmu_i0_itype == EBREAK)  & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & dcsr[DCSR_EBREAKM] & ~rfpc_i0_r;
+   assign       ebreak_to_debug_mode_r = (dec_tlu_packet_r.pmu_i0_itype == EBREAK)  & dec_tlu_i0_valid_r & ~i0_trigger_hit_r & ebreak_to_debug & ~rfpc_i0_r;
 
    rvdff #(1)  exctype_wb_ff (.*, .clk(e4e5_clk),
                                 .din (ebreak_to_debug_mode_r   ),

@@ -627,6 +627,12 @@ If the PMU sends a halt request while PAUSE is still executing, the core enters 
 :::
 
 :::{note}
+If the debugger halts the core while PAUSE is still executing, the *pause* clock counter stops until the core leaves the Debug Halt state.
+An instruction that is single-stepped at this point executes once the PAUSE has finished.
+To end the PAUSE early, the debugger can write 0 to the mcpc register while the core is halted.
+:::
+
+:::{note}
 WFI is another candidate for a function that stops the core temporarily.
 Currently, the WFI instruction is implemented as NOP, which is a fully RISC-V-compliant option.
 :::

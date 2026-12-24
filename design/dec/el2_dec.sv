@@ -491,7 +491,7 @@ module el2_dec
 
 
   el2_dec_decode_ctl #(.pt(pt)) decode (
-    .*, .debug_mode_status(o_debug_mode_status), .cpu_halt_status(o_cpu_halt_status));
+    .*, .cpu_halt_status(o_cpu_halt_status));
 
 `ifdef RV_LOCKSTEP_REGFILE_ENABLE
       el2_regfile_if regfile_if ();

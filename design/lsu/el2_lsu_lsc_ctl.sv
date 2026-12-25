@@ -137,6 +137,9 @@ import el2_pkg::*;
    logic               access_fault_d, misaligned_fault_d;
    logic               access_fault_m, misaligned_fault_m;
 
+   logic lsu_pmp_error_start_m;
+   logic lsu_pmp_error_end_m;
+
    logic               fir_dccm_access_error_d, fir_nondccm_access_error_d;
    logic               fir_dccm_access_error_m, fir_nondccm_access_error_m;
 
@@ -185,6 +188,7 @@ import el2_pkg::*;
    if (pt.LOAD_TO_USE_PLUS1 == 1) begin: L2U_Plus1_1
       logic               access_fault_r, misaligned_fault_r;
       logic [3:0]         exc_mscause_r;
+      logic               lsu_pmp_error_start_r, lsu_pmp_error_end_r;
       logic               fir_dccm_access_error_r, fir_nondccm_access_error_r;
 
       // Generate exception packet
@@ -193,15 +197,17 @@ import el2_pkg::*;
       assign lsu_error_pkt_r.inst_type = lsu_pkt_r.store;
       assign lsu_error_pkt_r.exc_type  = ~misaligned_fault_r;
       assign lsu_error_pkt_r.mscause[3:0] = (lsu_double_ecc_error_r & ~misaligned_fault_r & ~access_fault_r) ? 4'h1 : exc_mscause_r[3:0];
-      assign lsu_error_pkt_r.addr[31:0] = lsu_addr_r[31:0];
+      assign lsu_error_pkt_r.addr[31:0] = (access_fault_r & lsu_pmp_error_end_r & ~lsu_pmp_error_start_r) ? {end_addr_r[31:2], 2'b00} : lsu_addr_r[31:0];
 
       assign lsu_fir_error[1:0] = fir_nondccm_access_error_r ? 2'b11 : (fir_dccm_access_error_r ? 2'b10 : ((lsu_pkt_r.fast_int & lsu_double_ecc_error_r) ? 2'b01 : 2'b00));
 
       rvdff #(1) access_fault_rff             (.din(access_fault_m),             .dout(access_fault_r),             .clk(lsu_c1_r_clk), .*);
       rvdff #(1) misaligned_fault_rff         (.din(misaligned_fault_m),         .dout(misaligned_fault_r),         .clk(lsu_c1_r_clk), .*);
       rvdff #(4) exc_mscause_rff              (.din(exc_mscause_m[3:0]),         .dout(exc_mscause_r[3:0]),         .clk(lsu_c1_r_clk), .*);
-      rvdff #(1) fir_dccm_access_error_mff    (.din(fir_dccm_access_error_m),    .dout(fir_dccm_access_error_r),    .clk(lsu_c1_r_clk), .*);
-      rvdff #(1) fir_nondccm_access_error_mff (.din(fir_nondccm_access_error_m), .dout(fir_nondccm_access_error_r), .clk(lsu_c1_r_clk), .*);
+      rvdff #(1) lsu_pmp_error_start_rff      (.din(lsu_pmp_error_start_m),      .dout(lsu_pmp_error_start_r),      .clk(lsu_c1_r_clk), .*);
+      rvdff #(1) lsu_pmp_error_end_rff        (.din(lsu_pmp_error_end_m),        .dout(lsu_pmp_error_end_r),        .clk(lsu_c1_r_clk), .*);
+      rvdff #(1) fir_dccm_access_error_rff    (.din(fir_dccm_access_error_m),    .dout(fir_dccm_access_error_r),    .clk(lsu_c1_r_clk), .*);
+      rvdff #(1) fir_nondccm_access_error_rff (.din(fir_nondccm_access_error_m), .dout(fir_nondccm_access_error_r), .clk(lsu_c1_r_clk), .*);
 
    end else begin: L2U_Plus1_0
       logic [1:0] lsu_fir_error_m;
@@ -212,7 +218,7 @@ import el2_pkg::*;
       assign lsu_error_pkt_m.inst_type = lsu_pkt_m.store;
       assign lsu_error_pkt_m.exc_type  = ~misaligned_fault_m;
       assign lsu_error_pkt_m.mscause[3:0] = (lsu_double_ecc_error_m & ~misaligned_fault_m & ~access_fault_m) ? 4'h1 : exc_mscause_m[3:0];
-      assign lsu_error_pkt_m.addr[31:0] = lsu_addr_m[31:0];
+      assign lsu_error_pkt_m.addr[31:0] = (access_fault_m & lsu_pmp_error_end_m & ~lsu_pmp_error_start_m) ? {end_addr_m[31:2], 2'b00} : lsu_addr_m[31:0];
 
       assign lsu_fir_error_m[1:0] = fir_nondccm_access_error_m ? 2'b11 : (fir_dccm_access_error_m ? 2'b10 : ((lsu_pkt_m.fast_int & lsu_double_ecc_error_m) ? 2'b01 : 2'b00));
 
@@ -338,6 +344,9 @@ import el2_pkg::*;
    rvdff #(1) access_fault_mff     (.din(access_fault_d),     .dout(access_fault_m),     .clk(lsu_c1_m_clk), .*);
    rvdff #(1) misaligned_fault_mff (.din(misaligned_fault_d), .dout(misaligned_fault_m), .clk(lsu_c1_m_clk), .*);
    rvdff #(4) exc_mscause_mff      (.din(exc_mscause_d[3:0]), .dout(exc_mscause_m[3:0]), .clk(lsu_c1_m_clk), .*);
+
+   rvdff #(1) lsu_pmp_error_start_mff(.din(lsu_pmp_error_start), .dout(lsu_pmp_error_start_m), .clk(lsu_c1_m_clk), .*);
+   rvdff #(1) lsu_pmp_error_end_mff(.din(lsu_pmp_error_end), .dout(lsu_pmp_error_end_m), .clk(lsu_c1_m_clk), .*);
 
    rvdff #(1) fir_dccm_access_error_mff    (.din(fir_dccm_access_error_d),    .dout(fir_dccm_access_error_m),    .clk(lsu_c1_m_clk), .*);
    rvdff #(1) fir_nondccm_access_error_mff (.din(fir_nondccm_access_error_d), .dout(fir_nondccm_access_error_m), .clk(lsu_c1_m_clk), .*);

@@ -1181,6 +1181,8 @@ If the aforementioned configuration options are not specified explicitly, the DC
 ```{warning}
 The DCLS feature is not supported in Debug Mode.
 Entering Debug Mode with DCLS enabled will disable DCLS until the next reset.
+In scan mode (`scan_mode` = 1), the Shadow Core's resets are taken directly from the reset inputs.
+DCLS error detection is disabled while `scan_mode` is set and until the next reset after it is cleared.
 ```
 
 The DCLS feature can be enabled via `-set lockstep_enable=1` option.
@@ -1216,6 +1218,12 @@ An integrator targeting silicon (or fault-injection / safety hardening) **must**
 * Override `RV_PRIM_BUF_IMPL` to point at a primitive that already carries those constraints. For example, Caliptra builds pass `+define+RV_PRIM_BUF_IMPL=caliptra_prim_buf`, whose generic/Xilinx implementations are constrained `size_only` / `keep` by the Caliptra synthesis flow.
 
 Failing to do either leaves the DCLS protection unverified against logic-optimization removal.
+
+## Synthesis: scan-mode reset muxes (`el2_prim_rst_mux2`)
+
+The scan-mode reset muxes of the core, the Debug Module and the Shadow Core are instantiated as `el2_prim_rst_mux2`, which selects its implementation through the `RV_PRIM_RST_MUX2_IMPL` macro.
+The default `el2_prim_generic_rst_mux2` is a plain AND/OR mux and is **not** guaranteed to be glitchless after synthesis.
+Integrators targeting silicon must replace it with a qualified glitchless reset mux cell or override `RV_PRIM_RST_MUX2_IMPL` (e.g. Caliptra uses `caliptra_prim_rst_mux2`).
 
 ## Validation Plan
 

@@ -7,6 +7,7 @@ module el2_tmr_complex_clk
   import el2_mubi_pkg::*;
 (
     input  logic clk,
+    input  logic rst_l,
     output logic clk_veer[3],
 
     output logic active_l2clk,

@@ -266,6 +266,7 @@ jobs:
       rotation: ${{ needs.Rotation.outputs.rotation }}
       waypack: 0
       num_ways: 4
+      sync_reset: 1
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-Regression-Cache-Waypack-1-num-ways-2:
@@ -277,6 +278,7 @@ jobs:
       rotation: ${{ needs.Rotation.outputs.rotation }}
       waypack: 1
       num_ways: 2
+      sync_reset: 1
       run_custom: ${{ needs.Check-PR-Origin.outputs.is_internal == 'true' }}
 
   Test-Regression-Cache-Waypack-1-num-ways-4:

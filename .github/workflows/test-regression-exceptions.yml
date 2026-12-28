@@ -52,6 +52,7 @@ jobs:
         coverage: ["all"]
         cache_waypack: ["0", "1"]
         priv: ["0"]
+        sync_reset: ["0", "1"]
     env:
       DEBIAN_FRONTEND: "noninteractive"
       CCACHE_DIR: "/opt/regression/.cache/"
@@ -78,11 +79,12 @@ jobs:
           echo "PYTHONUNBUFFERED=$PYTHONUNBUFFERED" >> $GITHUB_ENV
           TEST_PATH=$RV_ROOT/test_results
           echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
-          echo "FULL_NAME=${{ matrix.bus }}-exceptions-${{ matrix.test }}-waypack${{ matrix.cache_waypack }}" >> $GITHUB_ENV
+          echo "FULL_NAME=${{ matrix.bus }}-exceptions-${{ matrix.test }}-waypack${{ matrix.cache_waypack }}-sync-reset${{ matrix.sync_reset }}" >> $GITHUB_ENV
 
       - name: Run tests
         run: |
           export RV_ROOT=`pwd`
+          export SYNC_RESET="${{ matrix.sync_reset }}"
           .github/scripts/run_regression_test.sh $TEST_PATH ${{ matrix.bus }} ${{ matrix.test}} ${{ matrix.coverage }} ${{ matrix.priv }} ${{ matrix.cache_waypack }}
 
       - name: Prepare coverage data

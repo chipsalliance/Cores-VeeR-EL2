@@ -14,6 +14,10 @@ inputs:
   priv:
     description: Privilege mode passed to run_regression_test.sh
     required: true
+  tmr-output-gate-latch:
+    description: Enable latches as output gating solution for TMR, tie-off used as default
+    required: false
+    default: "0"
   full-name:
     description: >
       Name identifying this run in FULL_NAME and in the uploaded coverage
@@ -68,7 +72,7 @@ runs:
           CORE_ACTIVE="+core_active_0=${CORES:0:1} +core_active_1=${CORES:1:1} +core_active_2=${CORES:2:1}"
         fi
         export TB_EXTRA_ARGS="${{ inputs.tb-extra-args }} ${CORE_ACTIVE}"
-        .github/scripts/run_regression_test.sh $TEST_PATH ${{ inputs.bus }} ${{ inputs.test }} ${{ inputs.coverage }} ${{ inputs.priv }} 0
+        .github/scripts/run_regression_test.sh $TEST_PATH ${{ inputs.bus }} ${{ inputs.test }} ${{ inputs.coverage }} ${{ inputs.priv }} 0 verilator 2 ${{ inputs.tmr-output-gate-latch }}
 
     - name: Prepare coverage data
       shell: bash

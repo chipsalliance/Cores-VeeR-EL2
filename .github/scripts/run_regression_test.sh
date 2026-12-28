@@ -28,6 +28,7 @@ run_regression_test(){
     # CACHE WAYPACK -
     # SIMULATOR - (Optional) 'verilator' (default) or 'vcs'
     # ICACHE_NUM_WAYS - (Optional) '2' (default) or '4'
+    # TMR_OUTPUT_GATE_LATCH - (Optional) '0' (default) or '1'
     RESULTS_DIR=$1
     BUS=$2
     NAME=$3
@@ -36,6 +37,7 @@ run_regression_test(){
     ICACHE_WAYPACK=$6
     SIMULATOR=${7:-verilator}
     ICACHE_NUM_WAYS=${8:-2}
+    TMR_OUTPUT_GATE_LATCH=${9:-0}
     echo -e "${COLOR_WHITE}========== running test '${NAME}' =========${COLOR_CLEAR}"
     echo -e "${COLOR_WHITE} RESULTS_DIR     = ${RESULTS_DIR}${COLOR_CLEAR}"
     echo -e "${COLOR_WHITE} SYSTEM BUS      = ${BUS}${COLOR_CLEAR}"
@@ -45,6 +47,7 @@ run_regression_test(){
     echo -e "${COLOR_WHITE} ICACHE_WAYPACK  = ${ICACHE_WAYPACK}${COLOR_CLEAR}"
     echo -e "${COLOR_WHITE} ICACHE_NUM_WAYS = ${ICACHE_NUM_WAYS}${COLOR_CLEAR}"
     echo -e "${COLOR_WHITE} SIMULATOR       = ${SIMULATOR}${COLOR_CLEAR}"
+    echo -e "${COLOR_WHITE} TMR_OUTPUT_GATE_LATCH = ${TMR_OUTPUT_GATE_LATCH}${COLOR_CLEAR}"
 
     COMMON_PARAMS="-set bitmanip_zba -set bitmanip_zbb -set bitmanip_zbc -set bitmanip_zbe -set bitmanip_zbf -set bitmanip_zbp -set bitmanip_zbr -set bitmanip_zbs -set=fpga_optimize=0"
 
@@ -141,6 +144,10 @@ run_regression_test(){
 
     COMMON_PARAMS="-set=icache_waypack=${ICACHE_WAYPACK} -set=icache_num_ways=${ICACHE_NUM_WAYS} ${COMMON_PARAMS}"
 
+    if [[ "${TMR_OUTPUT_GATE_LATCH}" == "1" ]]; then
+        COMMON_PARAMS="-set triple_modular_redundancy_isolate_latch=1 ${COMMON_PARAMS}"
+    fi
+
     if [[ "${BUS}" == "axi" ]]; then
         PARAMS="-set build_axi4 ${COMMON_PARAMS}"
     elif [[ "${BUS}" == "ahb" ]]; then
@@ -154,9 +161,14 @@ run_regression_test(){
 
     mkdir -p ${RESULTS_DIR}
     ECC_VAL="${ECC:-1}"
-    LOG="${RESULTS_DIR}/test_${NAME}_${BUS}_${COVERAGE}_${USER_MODE}_ecc_${ECC_VAL}.log"
+    LATCH_SUFFIX=""
+    if [[ "${TMR_OUTPUT_GATE_LATCH}" == "1" ]]; then
+        LATCH_SUFFIX="_latch"
+    fi
+
+    LOG="${RESULTS_DIR}/test_${NAME}_${BUS}_${COVERAGE}_${USER_MODE}_ecc_${ECC_VAL}${LATCH_SUFFIX}.log"
     touch ${LOG}
-    DIR="run_${NAME}_${BUS}_${COVERAGE}_${USER_MODE}_ecc_${ECC_VAL}"
+    DIR="run_${NAME}_${BUS}_${COVERAGE}_${USER_MODE}_ecc_${ECC_VAL}${LATCH_SUFFIX}"
 
     # Run the test
     mkdir -p ${DIR}
@@ -171,8 +183,8 @@ run_regression_test(){
 # USER_MODE=1
 # run_regression_test.sh $RESULTS_DIR $BUS $NAME $COVERAGE $USER_MODE $ICACHE_WAYPACK $SIMULATOR $ICACHE_NUM_WAYS
 
-if [ "$#" -lt 6 ] || [ "$#" -gt 8 ]; then
-    echo -e "${COLOR_WHITE}Expected 6, 7 or 8 arguments, but received $# ${COLOR_RED}FAIL${COLOR_CLEAR}"
+if [ "$#" -lt 6 ] || [ "$#" -gt 9 ]; then
+    echo -e "${COLOR_WHITE}Expected 6, 7, 8 or 9 arguments, but received $# ${COLOR_RED}FAIL${COLOR_CLEAR}"
     exit 1
 fi
 run_regression_test "$@"

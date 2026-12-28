@@ -5,10 +5,12 @@
 
 module el2_tmr_dec_timer_ctl
 import el2_pkg::*;
+import el2_mubi_pkg::*;
 (
    input logic gclk,
    input logic rst_l,
    input logic recovery_halt,
+   input el2_mubi_t core_active[3],
    input logic active_state_veer[3],
    input logic dec_tlu_dec_clk_override_veer[3],
 
@@ -55,8 +57,16 @@ import el2_pkg::*;
   logic mit0_match_ns[3];
   logic mit1_match_ns[3];
 
+  // Copy i takes its inputs from core src[i]: core i or, if core i is inactive, an active core.
+  // This keeps the three copies equal with fewer than three active cores.
+  logic [1:0] src[3];
+  for (genvar i=0; i < 3; ++i) begin : core_select
+    assign src[i] = mubi_check_true(core_active[i])       ? 2'(i) :
+                    mubi_check_true(core_active[(i+1)%3]) ? 2'((i+1)%3) : 2'((i+2)%3);
+  end
+
   logic active_state_int;
-  rvtmr #(1) tmr_active_state (.I(active_state_veer), .O(active_state_int));
+  rvtmr #(1) tmr_active_state (.I({active_state_veer[src[0]], active_state_veer[src[1]], active_state_veer[src[2]]}), .O(active_state_int));
 
   // Replicate clocking structure
   rvoclkhdr free_cg2 (.clk(gclk), .en(1'b1), .l1clk(free_l2clk), .*);
@@ -66,7 +76,7 @@ import el2_pkg::*;
   end
 
   for (genvar i=0; i<3; ++i) begin : csr_wr_clk_enable_logic
-    assign csr_wr_clk_en_comb[i] = dec_csr_wen_r_mod_veer[i] | dec_tlu_dec_clk_override_veer[i] | (|csr_wr_diff[i]);
+    assign csr_wr_clk_en_comb[i] = dec_csr_wen_r_mod_veer[src[i]] | dec_tlu_dec_clk_override_veer[src[i]] | (|csr_wr_diff[i]);
   end
 
   logic  mit0_match[3], mit1_match[3];
@@ -111,17 +121,17 @@ import el2_pkg::*;
     logic [31:0] mitcnt0_int;
     logic [31:0] mitcnt0_ns_int;
 
-    assign wr_mitcnt0_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITCNT0);
+    assign wr_mitcnt0_r = dec_csr_wen_r_mod_veer[src[i]] & (dec_csr_wraddr_r_veer[src[i]][11:0] == MITCNT0);
 
     assign mitcnt0_inc_ok = mitctl0[i][MITCTL_ENABLE] &
-                            (~dec_pause_state_veer[i] | mitctl0[i][MITCTL_ENABLE_PAUSED]) &
-                            (~dec_tlu_pmu_fw_halted_veer[i] | mitctl0[i][MITCTL_ENABLE_HALTED]) &
-                            (~internal_dbg_halt_timers_veer[i] | recovery_halt);
+                            (~dec_pause_state_veer[src[i]] | mitctl0[i][MITCTL_ENABLE_PAUSED]) &
+                            (~dec_tlu_pmu_fw_halted_veer[src[i]] | mitctl0[i][MITCTL_ENABLE_HALTED]) &
+                            (~internal_dbg_halt_timers_veer[src[i]] | recovery_halt);
 
     assign {mitcnt0_inc_cout, mitcnt0_inc[7:0]} = mitcnt0[i][7:0] + {7'b0, 1'b1};
     assign mitcnt0_inc[31:8] = mitcnt0[i][31:8] + {23'b0, mitcnt0_inc_cout};
 
-    assign mitcnt0_ns[i][31:0]  = wr_mitcnt0_r ? dec_csr_wrdata_r_veer[i][31:0] : mit0_match_ns[i] ? 'b0 : mitcnt0_inc[31:0];
+    assign mitcnt0_ns[i][31:0]  = wr_mitcnt0_r ? dec_csr_wrdata_r_veer[src[i]][31:0] : mit0_match_ns[i] ? 'b0 : mitcnt0_inc[31:0];
 
     rvtmr #(32) tmr_mitcnt0    (.I(mitcnt0),    .O(mitcnt0_int));
     rvtmr #(32) tmr_mitcnt0_ns (.I(mitcnt0_ns), .O(mitcnt0_ns_int));
@@ -149,19 +159,19 @@ import el2_pkg::*;
     logic [31:0] mitcnt1_int;
     logic [31:0] mitcnt1_ns_int;
 
-    assign wr_mitcnt1_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITCNT1);
+    assign wr_mitcnt1_r = dec_csr_wen_r_mod_veer[src[i]] & (dec_csr_wraddr_r_veer[src[i]][11:0] == MITCNT1);
 
     assign mitcnt1_inc_ok = mitctl1[i][MITCTL_ENABLE] &
-                            (~dec_pause_state_veer[i] | mitctl1[i][MITCTL_ENABLE_PAUSED]) &
-                            (~dec_tlu_pmu_fw_halted_veer[i] | mitctl1[i][MITCTL_ENABLE_HALTED]) &
-                            (~internal_dbg_halt_timers_veer[i] | recovery_halt) &
+                            (~dec_pause_state_veer[src[i]] | mitctl1[i][MITCTL_ENABLE_PAUSED]) &
+                            (~dec_tlu_pmu_fw_halted_veer[src[i]] | mitctl1[i][MITCTL_ENABLE_HALTED]) &
+                            (~internal_dbg_halt_timers_veer[src[i]] | recovery_halt) &
                             (~mitctl1[i][3] | mit0_match_ns[i]);
 
     // only inc MITCNT1 if not cascaded with 0, or if 0 overflows
     assign {mitcnt1_inc_cout, mitcnt1_inc[7:0]} = mitcnt1[i][7:0] + {7'b0, 1'b1};
     assign mitcnt1_inc[31:8] = mitcnt1[i][31:8] + {23'b0, mitcnt1_inc_cout};
 
-    assign mitcnt1_ns[i][31:0]  = wr_mitcnt1_r ? dec_csr_wrdata_r_veer[i][31:0] : mit1_match_ns[i] ? 'b0 : mitcnt1_inc[31:0];
+    assign mitcnt1_ns[i][31:0]  = wr_mitcnt1_r ? dec_csr_wrdata_r_veer[src[i]][31:0] : mit1_match_ns[i] ? 'b0 : mitcnt1_inc[31:0];
 
     rvtmr #(32) tmr_mitcnt1    (.I(mitcnt1),    .O(mitcnt1_int));
     rvtmr #(32) tmr_mitcnt1_ns (.I(mitcnt1_ns), .O(mitcnt1_ns_int));
@@ -183,9 +193,9 @@ import el2_pkg::*;
     logic wr_mitb0_r;
     logic [31:0] mitb0_b_int;
     logic [31:0] mitb0_b_ns_int;
-    assign wr_mitb0_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITB0);
+    assign wr_mitb0_r = dec_csr_wen_r_mod_veer[src[i]] & (dec_csr_wraddr_r_veer[src[i]][11:0] == MITB0);
 
-    assign mitb0_b_ns[i] = wr_mitb0_r ? ~dec_csr_wrdata_r_veer[i][31:0] : mitb0_b_int;
+    assign mitb0_b_ns[i] = wr_mitb0_r ? ~dec_csr_wrdata_r_veer[src[i]][31:0] : mitb0_b_int;
 
     rvtmr #(32) tmr_mitb0_b    (.I(mitb0_b),    .O(mitb0_b_int));
     rvtmr #(32) tmr_mitb0_b_ns (.I(mitb0_b_ns), .O(mitb0_b_ns_int));
@@ -204,9 +214,9 @@ import el2_pkg::*;
     logic wr_mitb1_r;
     logic [31:0] mitb1_b_int;
     logic [31:0] mitb1_b_ns_int;
-    assign wr_mitb1_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITB1);
+    assign wr_mitb1_r = dec_csr_wen_r_mod_veer[src[i]] & (dec_csr_wraddr_r_veer[src[i]][11:0] == MITB1);
 
-    assign mitb1_b_ns[i] = wr_mitb1_r ? ~dec_csr_wrdata_r_veer[i][31:0] : mitb1_b_int;
+    assign mitb1_b_ns[i] = wr_mitb1_r ? ~dec_csr_wrdata_r_veer[src[i]][31:0] : mitb1_b_int;
 
     rvtmr #(32) tmr_mitb1_b    (.I(mitb1_b),    .O(mitb1_b_int));
     rvtmr #(32) tmr_mitb1_b_ns (.I(mitb1_b_ns), .O(mitb1_b_ns_int));
@@ -230,8 +240,8 @@ import el2_pkg::*;
     logic mitctl0_0_b_ns;
     logic [2:0] mitctl0_ns_int;
 
-    assign wr_mitctl0_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITCTL0);
-    assign mitctl0_ns[i][2:0] = wr_mitctl0_r ? {dec_csr_wrdata_r_veer[i][2:0]} : {mitctl0[i][2:0]};
+    assign wr_mitctl0_r = dec_csr_wen_r_mod_veer[src[i]] & (dec_csr_wraddr_r_veer[src[i]][11:0] == MITCTL0);
+    assign mitctl0_ns[i][2:0] = wr_mitctl0_r ? {dec_csr_wrdata_r_veer[src[i]][2:0]} : {mitctl0[i][2:0]};
 
     rvtmr #(3) tmr_mitctl0_ns (.I(mitctl0_ns), .O(mitctl0_ns_int));
 
@@ -258,8 +268,8 @@ import el2_pkg::*;
     logic mitctl1_0_b_ns;
     logic [3:0] mitctl1_ns_int;
 
-    assign wr_mitctl1_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITCTL1);
-    assign mitctl1_ns[i][3:0] = wr_mitctl1_r ? {dec_csr_wrdata_r_veer[i][3:0]} : {mitctl1[i][3:0]};
+    assign wr_mitctl1_r = dec_csr_wen_r_mod_veer[src[i]] & (dec_csr_wraddr_r_veer[src[i]][11:0] == MITCTL1);
+    assign mitctl1_ns[i][3:0] = wr_mitctl1_r ? {dec_csr_wrdata_r_veer[src[i]][3:0]} : {mitctl1[i][3:0]};
 
     rvtmr #(4) tmr_mitctl1_ns (.I(mitctl1_ns), .O(mitctl1_ns_int));
 
@@ -276,12 +286,12 @@ import el2_pkg::*;
     logic [2:0]  mitctl0_int;
     logic [3:0]  mitctl1_int;
 
-    rvtmr #(1)  tmr_csr_mitcnt0 (.I(csr_mitcnt0_veer), .O(csr_mitcnt0));
-    rvtmr #(1)  tmr_csr_mitcnt1 (.I(csr_mitcnt1_veer), .O(csr_mitcnt1));
-    rvtmr #(1)  tmr_csr_mitb0   (.I(csr_mitb0_veer),   .O(csr_mitb0));
-    rvtmr #(1)  tmr_csr_mitb1   (.I(csr_mitb1_veer),   .O(csr_mitb1));
-    rvtmr #(1)  tmr_csr_mitctl0 (.I(csr_mitctl0_veer), .O(csr_mitctl0));
-    rvtmr #(1)  tmr_csr_mitctl1 (.I(csr_mitctl1_veer), .O(csr_mitctl1));
+    rvtmr #(1)  tmr_csr_mitcnt0 (.I({csr_mitcnt0_veer[src[0]], csr_mitcnt0_veer[src[1]], csr_mitcnt0_veer[src[2]]}), .O(csr_mitcnt0));
+    rvtmr #(1)  tmr_csr_mitcnt1 (.I({csr_mitcnt1_veer[src[0]], csr_mitcnt1_veer[src[1]], csr_mitcnt1_veer[src[2]]}), .O(csr_mitcnt1));
+    rvtmr #(1)  tmr_csr_mitb0   (.I({csr_mitb0_veer[src[0]], csr_mitb0_veer[src[1]], csr_mitb0_veer[src[2]]}),   .O(csr_mitb0));
+    rvtmr #(1)  tmr_csr_mitb1   (.I({csr_mitb1_veer[src[0]], csr_mitb1_veer[src[1]], csr_mitb1_veer[src[2]]}),   .O(csr_mitb1));
+    rvtmr #(1)  tmr_csr_mitctl0 (.I({csr_mitctl0_veer[src[0]], csr_mitctl0_veer[src[1]], csr_mitctl0_veer[src[2]]}), .O(csr_mitctl0));
+    rvtmr #(1)  tmr_csr_mitctl1 (.I({csr_mitctl1_veer[src[0]], csr_mitctl1_veer[src[1]], csr_mitctl1_veer[src[2]]}), .O(csr_mitctl1));
     rvtmr #(32) tmr_mitcnt0     (.I(mitcnt0), .O(mitcnt0_int));
     rvtmr #(32) tmr_mitcnt1     (.I(mitcnt1), .O(mitcnt1_int));
     rvtmr #(32) tmr_mitb0       (.I(mitb0),   .O(mitb0_int));

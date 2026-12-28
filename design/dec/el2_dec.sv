@@ -296,8 +296,8 @@ module el2_dec
     output el2_trace_pkt_t trace_rv_trace_pkt,  // trace packet
 
     // PMP signals
-    output el2_pmp_cfg_pkt_t        pmp_pmpcfg [pt.PMP_ENTRIES],
-    output logic             [31:0] pmp_pmpaddr[pt.PMP_ENTRIES],
+    output el2_pmp_cfg_pkt_t        pmp_pmpcfg [pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1],
+    output logic             [31:0] pmp_pmpaddr[pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1],
 
 `ifdef RV_USER_MODE
 

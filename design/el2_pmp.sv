@@ -38,19 +38,22 @@ module el2_pmp
     input logic priv_mode_eff,  // operating effective privilege mode
 `endif
 
-    input el2_pmp_cfg_pkt_t        pmp_pmpcfg [pt.PMP_ENTRIES],
-    input logic             [31:0] pmp_pmpaddr[pt.PMP_ENTRIES],
+    input el2_pmp_cfg_pkt_t        pmp_pmpcfg [pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1],
+    input logic             [31:0] pmp_pmpaddr[pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1],
 
     input  logic              [31:0] pmp_chan_addr[PMP_CHANNELS],
     input  el2_pmp_type_pkt_t        pmp_chan_type[PMP_CHANNELS],
     output logic                     pmp_chan_err [PMP_CHANNELS]
 );
 
-  logic [                33:0]                     csr_pmp_addr_i          [pt.PMP_ENTRIES];
+  // With PMP_ENTRIES == 0, the arrays keep one unused entry.
+  localparam int PMP_ARRAY_SIZE = pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1;
+
+  logic [                33:0]                     csr_pmp_addr_i          [PMP_ARRAY_SIZE];
   logic [                33:0]                     pmp_req_addr_i          [  PMP_CHANNELS];
 
-  logic [                33:0]                     region_start_addr       [pt.PMP_ENTRIES];
-  logic [33:PMP_GRANULARITY+2]                     region_addr_mask        [pt.PMP_ENTRIES];
+  logic [                33:0]                     region_start_addr       [PMP_ARRAY_SIZE];
+  logic [33:PMP_GRANULARITY+2]                     region_addr_mask        [PMP_ARRAY_SIZE];
   logic [    PMP_CHANNELS-1:0][pt.PMP_ENTRIES-1:0] region_match_gt;
   logic [    PMP_CHANNELS-1:0][pt.PMP_ENTRIES-1:0] region_match_lt;
   logic [    PMP_CHANNELS-1:0][pt.PMP_ENTRIES-1:0] region_match_eq;
@@ -165,7 +168,7 @@ module el2_pmp
 
     // PMP entries are statically prioritized, from 0 to N-1
     // The lowest-numbered PMP entry which matches an address determines accessibility
-    for (int r = 0; r < pt.PMP_ENTRIES; r++) begin
+    for (int r = 0; r < int'(pt.PMP_ENTRIES); r++) begin
       if (!matched && match_all[r]) begin
         access_fail = ~final_perm_check[r];
         matched = 1'b1;

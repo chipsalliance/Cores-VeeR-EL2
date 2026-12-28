@@ -469,8 +469,8 @@ import el2_pkg::*;
    assign bus_cmd_mid[pt.DMA_BUS_ID-1:0]    = '0;
    assign bus_cmd_prty[pt.DMA_BUS_PRTY-1:0] = '0;
 
-   // Sel=1 -> write has higher priority
-   assign axi_mstr_sel     = (wrbuf_vld & wrbuf_data_vld & rdbuf_vld) ? axi_mstr_priority : (wrbuf_vld & wrbuf_data_vld);
+   // Sel=1 -> write has higher priority. With AHB, the waiting write is always older than the waiting read.
+   assign axi_mstr_sel     = (wrbuf_vld & wrbuf_data_vld & rdbuf_vld) ? (axi_mstr_priority | (pt.BUILD_AHB_LITE == 1)) : (wrbuf_vld & wrbuf_data_vld);
    assign axi_mstr_prty_in = ~axi_mstr_priority;
    assign axi_mstr_prty_en = bus_cmd_sent;
    rvdffs_fpga #(.WIDTH(1)) mstr_prtyff(.din(axi_mstr_prty_in), .dout(axi_mstr_priority), .en(axi_mstr_prty_en), .clk(dma_bus_clk), .clken(dma_bus_clk_en), .rawclk(clk), .*);

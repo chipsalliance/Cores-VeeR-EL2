@@ -176,6 +176,7 @@ import el2_pkg::*;
 
    output logic take_halt,          // Enter halt state
    output logic resume_debug_halt,  // Exit debug hal
+   output logic debug_pc_capture,   // Debug PC capture pulse
 
    output logic [3:0] dec_tlu_meicurpl, // to PIC
    output logic [3:0] dec_tlu_meipt, // to PIC

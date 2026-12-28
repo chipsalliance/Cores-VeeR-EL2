@@ -123,7 +123,7 @@ jobs:
         run: |
           echo "tests=$(python3 .github/scripts/select_tests.py \
             '${{ github.event_name }}' '${{ github.event.pull_request.head.sha || github.sha }}' 4 \
-            'hello_world,hello_world_dccm,dhry,ecc,csr_misa,csr_access,csr_mstatus,csr_mseccfg,perf_counters,icache,bitmanip' \
+            'hello_world,hello_world_dccm,dhry,ecc,csr_misa,csr_access,csr_mstatus,csr_mseccfg,perf_counters,icache,bitmanip,internal_timers' \
             'csr_access,perf_counters,dhry')" | tee -a $GITHUB_OUTPUT
 
   regression-tests-tmr-degraded:

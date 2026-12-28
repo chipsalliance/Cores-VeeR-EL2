@@ -999,6 +999,11 @@ module el2_tmr_complex
   el2_mubi_pkg::el2_mubi_t exec_fault_q[3];
   el2_mubi_pkg::el2_mubi_t exec_fault_clr[3];
 
+  // TMR dec timer signals
+  el2_mubi_pkg::el2_mubi_t dec_timer_ctl_fault_d[3];
+  el2_mubi_pkg::el2_mubi_t dec_timer_ctl_fault_q[3];
+  el2_mubi_pkg::el2_mubi_t dec_timer_ctl_fault_clr[3];
+
   // TODO: Other fault signals
 
   //-------------------------------------------------------------------
@@ -1047,11 +1052,17 @@ module el2_tmr_complex
     assign exec_fault_d[i]   = tmr_fault_d;
     assign exec_fault_clr[i] = tmr_fault_clr;
 
+    assign dec_timer_ctl_fault_d[i]   = tmr_fault_d;
+    assign dec_timer_ctl_fault_clr[i] = tmr_fault_clr;
+
     // Aggregate ALL TMR fault state signals
-    assign tmr_fault_q[i]  = mubi_or3(
-      mubi_or3(ic_fault_q[i],   dmi_fault_q[i],  misc_fault_q[i]),
-      mubi_or3(axi_fault_q[i],  iccm_fault_q[i], exec_fault_q[i]),
-      mubi_or3(dccm_fault_q[i], pic_fault_q[i],  dbg_core_rst_l_fault[i])
+    assign tmr_fault_q[i]  = mubi_or(
+      mubi_or(mubi_or3(ic_fault_q[i],   dmi_fault_q[i],  misc_fault_q[i]),
+              mubi_or3(axi_fault_q[i],  iccm_fault_q[i], exec_fault_q[i])
+      ),
+      mubi_or(mubi_or(dccm_fault_q[i], pic_fault_q[i]),
+              mubi_or(dec_timer_ctl_fault_q[i], dbg_core_rst_l_fault[i])
+      )
     );
 
     // Store TMR fault
@@ -1123,7 +1134,7 @@ module el2_tmr_complex
   el2_mubi_pkg::el2_mubi_t dma_inhibit_q;
   el2_mubi_pkg::el2_mubi_t dma_inhibit_next;
 
-  assign dma_axi_inhibit   = mubi_and(tmr_fault, mubi_or(dma_inhibit_q, lsu_idle_any_int));
+  assign dma_axi_inhibit   = mubi_and(fsm_external_flag, mubi_or(dma_inhibit_q, lsu_idle_any_int));
   assign dma_inhibit_next  = mubi_check_true(tmr_fault_clr) ? El2MuBiFalse : dma_axi_inhibit;
   el2_tmr_mubidff dma_inhibit_dff (.*, .din(dma_inhibit_next), .dout(dma_inhibit_q));
 
@@ -1281,6 +1292,7 @@ module el2_tmr_complex
   el2_tmr_dec_timer_ctl el2_tmr_dec_timer_ctl_u(
     .gclk(clk),
     .recovery_halt(mubi_check_true(tmr_recovery_pending)),
+    .core_active(core_active),
     .*
   );
 

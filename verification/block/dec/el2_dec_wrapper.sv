@@ -40,6 +40,7 @@ module el2_dec_wrapper
     output logic o_cpu_halt_ack,  // Halt request ack
     output logic o_cpu_run_ack,  // Run request ack
     output logic o_debug_mode_status,         // Core to the PMU that core is in debug mode. When core is in debug mode, the PMU should refrain from sendng a halt or run request
+    output logic debug_pc_capture,    // Debug PC capture pulse
 
     /*pragma coverage off*/
     input logic [31:4] core_id,  // CORE ID

@@ -44,13 +44,12 @@
 
 // ============================================================================
 
-#define CMD_SET_FAULTY_CORE 0xB0
 #define CMD_RECOVERY        0xB1
 
 extern volatile uint32_t tohost;
 
-void set_faulty_core (int core) {
-    tohost = (core << 8) | CMD_SET_FAULTY_CORE;
+void trigger_recovery (int mask) {
+    tohost = (mask << 8) | CMD_RECOVERY;
 }
 
 // ============================================================================
@@ -76,7 +75,7 @@ void trigger_internal_timer0_irq(void) {
     tmp = MITCTL_ENABLE | MITCTL_PAUSE_EN;
     write_csr(mitctl0, tmp); // Enable and count while paused
     // Inject error and start recovery
-    set_faulty_core(1);
+    trigger_recovery(1);
     tmp = 0x2FF;
     write_csr(mcpc, tmp);
     write_csr(mitctl0, 0);
@@ -90,7 +89,7 @@ void trigger_internal_timer1_irq(void) {
     tmp = MITCTL_ENABLE | MITCTL_PAUSE_EN;
     write_csr(mitctl1, tmp); // Enable and count while paused
     // Inject error and start recovery
-    set_faulty_core(1);
+    trigger_recovery(1);
     tmp = 0x2FF;
     write_csr(mcpc, tmp);
     write_csr(mitctl1, 0);
@@ -109,7 +108,7 @@ void trigger_cascade_internal_timer_irq(void) {
     tmp = MITCTL_ENABLE | MITCTL_PAUSE_EN | MITCTL_CASCADE;
     write_csr(mitctl1, tmp); // Enable, cascade and count while paused
     // Inject error and start recovery
-    set_faulty_core(1);
+    trigger_recovery(1);
     tmp = 0x2FF;
     write_csr(mcpc, tmp);
     write_csr(mitctl0, 0);

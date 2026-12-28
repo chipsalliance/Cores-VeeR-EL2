@@ -1020,6 +1020,7 @@ import el2_pkg::*;
 
    logic        pause_state;
    logic        halt_state;
+   logic        debug_pc_capture;
 
    logic        dec_tlu_core_empty;
 
@@ -1028,7 +1029,7 @@ import el2_pkg::*;
    assign halt_state = o_cpu_halt_status & ~(dma_active | lsu_active);
 
 
-   assign active_state = (~(halt_state | pause_state) | dec_tlu_flush_lower_r | dec_tlu_flush_lower_wb)  | dec_tlu_misc_clk_override
+   assign active_state = (~(halt_state | pause_state) | dec_tlu_flush_lower_r | dec_tlu_flush_lower_wb)  | debug_pc_capture | dec_tlu_misc_clk_override
 `ifdef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
     | recovery_pause_write
 `endif

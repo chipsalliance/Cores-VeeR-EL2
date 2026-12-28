@@ -192,6 +192,7 @@ import el2_pkg::*;
 
    output logic take_halt,          // Enter halt state
    output logic resume_debug_halt,  // Exit debug halt
+   output logic debug_pc_capture,   // Debug PC capture pulse
 
    output logic [3:0] dec_tlu_meicurpl, // to PIC
    output logic [3:0] dec_tlu_meipt, // to PIC
@@ -586,7 +587,7 @@ import el2_pkg::*;
 `else
    // Inputs synchronized on the TMR complex level
    assign {nmi_int_sync, timer_int_sync, soft_int_sync, i_cpu_halt_req_sync, i_cpu_run_req_sync, mpc_debug_halt_req_sync_raw, mpc_debug_run_req_sync} =
-     {nmi_int, timer_int, soft_int, i_cpu_halt_req, i_cpu_run_req, mpc_debug_halt_req, mpc_debug_run_req};
+          {nmi_int,      timer_int,      soft_int,      i_cpu_halt_req,      i_cpu_run_req,      mpc_debug_halt_req,          mpc_debug_run_req};
 `endif
 
    // for CSRs that have inpipe writes only
@@ -2364,7 +2365,8 @@ end
                            ({31{dpc_capture_pc}} & pc_r[31:1]) |
                            ({31{~dpc_capture_pc & dpc_capture_npc}} & npc_r[31:1]) );
 
-   rvdffe #(31)  dpc_ff (.*, .en(wr_dpc_r | dpc_capture_pc | dpc_capture_npc), .din(dpc_ns[31:1]), .dout(dpc[31:1]));
+   assign debug_pc_capture = wr_dpc_r | dpc_capture_pc | dpc_capture_npc;
+   rvdffe #(31)  dpc_ff (.*, .en(debug_pc_capture), .din(dpc_ns[31:1]), .dout(dpc[31:1]));
 
    // ----------------------------------------------------------------------
    // DICAWICS (R/W) (Only accessible in debug mode)

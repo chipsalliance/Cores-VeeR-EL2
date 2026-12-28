@@ -5,14 +5,24 @@
 
 // ============================================================================
 
-#define read_csr(csr) ({ \
+#define read_spec_csr(csr) ({ \
     unsigned long res; \
-    asm volatile ("csrr %0, " #csr : "=r"(res)); \
+    asm volatile ("csrr %0, "#csr : "=r"(res)); \
     res; \
 })
 
+#define read_csr(csr) ({ \
+    unsigned long res; \
+    asm volatile ("csrr %0, %1" : "=r"(res) : "i"(csr)); \
+    res; \
+})
+
+#define write_spec_csr(csr, val) { \
+    asm volatile ("csrw "#csr" , %0" : : "r"(val)); \
+}
+
 #define write_csr(csr, val) { \
-    asm volatile ("csrw " #csr ", %0" : : "r"(val)); \
+    asm volatile ("csrw  %1 , %0" : : "r"(val), "i"(csr)); \
 }
 
 #define MSTATUS_MPP_MASK    (3 << 11)
@@ -55,6 +65,7 @@ void trigger_internal_timer0_irq(void) {
     write_csr(mitctl0, tmp);                // Enable and count while paused
     tmp = 0x2FF;
     write_csr(mcpc, tmp);
+    write_csr(mitctl0, 0);
 }
 
 void trigger_internal_timer1_irq(void) {
@@ -66,6 +77,7 @@ void trigger_internal_timer1_irq(void) {
     write_csr(mitctl1, tmp);                // Enable and count while paused
     tmp = 0x2FF;
     write_csr(mcpc, tmp);
+    write_csr(mitctl1, 0);
 }
 
 void trigger_cascade_internal_timer_irq(void) {
@@ -82,11 +94,13 @@ void trigger_cascade_internal_timer_irq(void) {
     write_csr(mitctl1, tmp);
     tmp = 0x2FF;
     write_csr(mcpc, tmp);
+    write_csr(mitctl0, 0);
+    write_csr(mitctl1, 0);
 }
 
 void disable_timers(void) {
-    write_csr(mitcnt0, 0);
-    write_csr(mitcnt1, 0);
+    write_csr(mitctl0, 0);
+    write_csr(mitctl1, 0);
 }
 
 // ============================================================================
@@ -101,9 +115,9 @@ volatile uint32_t trap_count = 0;
 
 void trap_handler () {
 
-    uint32_t mstatus = read_csr(mstatus);
-    uint32_t mcause  = read_csr(mcause);
-    uint32_t mepc    = read_csr(mepc);
+    uint32_t mstatus = read_spec_csr(mstatus);
+    uint32_t mcause  = read_spec_csr(mcause);
+    uint32_t mepc    = read_spec_csr(mepc);
 
     // Disable timers
     disable_timers();
@@ -131,17 +145,17 @@ int main () {
     printf("Hello VeeR\n");
 
     // Enable interrupts
-    unsigned long mie = read_csr(mie);
+    unsigned long mie = read_spec_csr(mie);
     mie |= MIE_MITIP0 | MIE_MITIP1;
-    write_csr(mie, mie);
+    write_spec_csr(mie, mie);
 
     // ..............................
     // Set mstatus.MIE to 0. This should disable interrupts in M mode
     printf("Machine mode, MIE=0\n");
 
-    unsigned long mstatus = read_csr(mstatus);
+    unsigned long mstatus = read_spec_csr(mstatus);
     mstatus &= ~MSTATUS_MIE;
-    write_csr(mstatus, mstatus);
+    write_spec_csr(mstatus, mstatus);
 
     // Internal timer 0
     trigger_internal_timer0_irq();
@@ -152,25 +166,25 @@ int main () {
     printf("Internal Timer1 triggered\n");
 
     // Internal timer cascade
-    mie = read_csr(mie);
+    mie = read_spec_csr(mie);
     mie &= ~MIE_MITIP0;
-    write_csr(mie, mie);
+    write_spec_csr(mie, mie);
     trigger_cascade_internal_timer_irq();
     printf("Cascade internal timer triggered\n");
 
     // Disable timers
     disable_timers();
 
-    mie = read_csr(mie);
+    mie = read_spec_csr(mie);
     mie |= MIE_MITIP0 | MIE_MITIP1;
-    write_csr(mie, mie);
+    write_spec_csr(mie, mie);
     // ..............................
     // Set mstatus.MIE to 1. This should enable interrupts in M mode
     printf("Machine mode, MIE=1\n");
 
-    mstatus  = read_csr(mstatus);
+    mstatus  = read_spec_csr(mstatus);
     mstatus |= MSTATUS_MIE;
-    write_csr(mstatus, mstatus);
+    write_spec_csr(mstatus, mstatus);
 
     // Internal timer 0
     trigger_internal_timer0_irq();
@@ -181,9 +195,9 @@ int main () {
     printf("Internal Timer1 triggered\n");
 
     // Internal timer cascade
-    mie = read_csr(mie);
+    mie = read_spec_csr(mie);
     mie &= ~MIE_MITIP0;
-    write_csr(mie, mie);
+    write_spec_csr(mie, mie);
     trigger_cascade_internal_timer_irq();
     printf("Cascade internal timer triggered\n");
 

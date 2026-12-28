@@ -5,6 +5,7 @@
 
 module el2_tmr_dec_timer_ctl
 import el2_pkg::*;
+import el2_mubi_pkg::*;
 (
    input logic gclk,
    input logic rst_l,
@@ -32,6 +33,18 @@ import el2_pkg::*;
    output logic        dec_timer_t0_pulse_veer[3], // timer0 int
    output logic        dec_timer_t1_pulse_veer[3], // timer1 int
 
+   // Core active
+   input  el2_mubi_t core_active[3],
+
+   // Fault inputs
+   input  el2_mubi_t dec_timer_ctl_fault_d[3],
+
+   // Fault outputs
+   output el2_mubi_t dec_timer_ctl_fault_q[3],
+
+   // Fault clear inputs
+   input  el2_mubi_t dec_timer_ctl_fault_clr[3],
+
    // Excluding scan_mode from coverage as its usage is determined by the integrator of the VeeR core.
    /*pragma coverage off*/
    input  logic        scan_mode
@@ -41,6 +54,355 @@ import el2_pkg::*;
   localparam MITCTL_ENABLE_HALTED      = 1;
   localparam MITCTL_ENABLE_PAUSED      = 2;
 
+
+  // Internal voted signals
+  logic        active_state_int[3];
+  logic        dec_tlu_dec_clk_override_int[3];
+  logic        dec_csr_wen_r_mod_int[3];        // csr write enable at wb
+  logic [11:0] dec_csr_wraddr_r_int[3];         // write address for csr
+  logic [31:0] dec_csr_wrdata_r_int[3];         // csr write data at wb
+  logic        csr_mitctl0_int[3];
+  logic        csr_mitctl1_int[3];
+  logic        csr_mitb0_int[3];
+  logic        csr_mitb1_int[3];
+  logic        csr_mitcnt0_int[3];
+  logic        csr_mitcnt1_int[3];
+  logic        dec_pause_state_int[3];          // Paused
+  logic        dec_tlu_pmu_fw_halted_int[3];    // pmu/fw halted
+  logic        internal_dbg_halt_timers_int[3]; // debug halted
+
+  // ----------------------------------------------------------------------
+  el2_mubi_t enable[3];
+  el2_mubi_t fault_active_state_int[3][3];
+  el2_mubi_t fault_dec_tlu_dec_clk_override_int[3][3];
+  el2_mubi_t fault_dec_csr_wen_r_mod_int[3][3];
+  el2_mubi_t fault_dec_csr_wraddr_r_int[3][3];
+  el2_mubi_t fault_dec_csr_wrdata_r_int[3][3];
+  el2_mubi_t fault_csr_mitctl0_int[3][3];
+  el2_mubi_t fault_csr_mitctl1_int[3][3];
+  el2_mubi_t fault_csr_mitb0_int[3][3];
+  el2_mubi_t fault_csr_mitb1_int[3][3];
+  el2_mubi_t fault_csr_mitcnt0_int[3][3];
+  el2_mubi_t fault_csr_mitcnt1_int[3][3];
+  el2_mubi_t fault_dec_pause_state_int[3][3];
+  el2_mubi_t fault_dec_tlu_pmu_fw_halted_int[3][3];
+  el2_mubi_t fault_internal_dbg_halt_timers_int[3][3];
+
+  el2_mubi_t fault_active_state[3];
+  el2_mubi_t fault_dec_tlu_dec_clk_override[3];
+  el2_mubi_t fault_dec_csr_wen_r_mod[3];
+  el2_mubi_t fault_dec_csr_wraddr_r[3];
+  el2_mubi_t fault_dec_csr_wrdata_r[3];
+  el2_mubi_t fault_csr_mitctl0[3];
+  el2_mubi_t fault_csr_mitctl1[3];
+  el2_mubi_t fault_csr_mitb0[3];
+  el2_mubi_t fault_csr_mitb1[3];
+  el2_mubi_t fault_csr_mitcnt0[3];
+  el2_mubi_t fault_csr_mitcnt1[3];
+  el2_mubi_t fault_dec_pause_state[3];
+  el2_mubi_t fault_dec_tlu_pmu_fw_halted[3];
+  el2_mubi_t fault_internal_dbg_halt_timers[3];
+
+  for (genvar i=0; i < 3; ++i) begin : dec_timer_ctl_inter_voter
+    el2_tmr_voter #(.Width(1)) u_voter_active_state_veer (
+      .in_a(active_state_veer[0]),
+      .in_b(active_state_veer[1]),
+      .in_c(active_state_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(active_state_int[i]),
+
+      .fault_a(fault_active_state_int[0][i]),
+      .fault_b(fault_active_state_int[1][i]),
+      .fault_c(fault_active_state_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_dec_tlu_dec_clk_override_veer (
+      .in_a(dec_tlu_dec_clk_override_veer[0]),
+      .in_b(dec_tlu_dec_clk_override_veer[1]),
+      .in_c(dec_tlu_dec_clk_override_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(dec_tlu_dec_clk_override_int[i]),
+
+      .fault_a(fault_dec_tlu_dec_clk_override_int[0][i]),
+      .fault_b(fault_dec_tlu_dec_clk_override_int[1][i]),
+      .fault_c(fault_dec_tlu_dec_clk_override_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_dec_csr_wen_r_mod_veer (
+      .in_a(dec_csr_wen_r_mod_veer[0]),
+      .in_b(dec_csr_wen_r_mod_veer[1]),
+      .in_c(dec_csr_wen_r_mod_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(dec_csr_wen_r_mod_int[i]),
+
+      .fault_a(fault_dec_csr_wen_r_mod_int[0][i]),
+      .fault_b(fault_dec_csr_wen_r_mod_int[1][i]),
+      .fault_c(fault_dec_csr_wen_r_mod_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(12)) u_voter_dec_csr_wraddr_r_veer (
+      .in_a(dec_csr_wraddr_r_veer[0]),
+      .in_b(dec_csr_wraddr_r_veer[1]),
+      .in_c(dec_csr_wraddr_r_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(dec_csr_wraddr_r_int[i]),
+
+      .fault_a(fault_dec_csr_wraddr_r_int[0][i]),
+      .fault_b(fault_dec_csr_wraddr_r_int[1][i]),
+      .fault_c(fault_dec_csr_wraddr_r_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(32)) u_voter_dec_csr_wrdata_r_veer (
+      .in_a(dec_csr_wrdata_r_veer[0]),
+      .in_b(dec_csr_wrdata_r_veer[1]),
+      .in_c(dec_csr_wrdata_r_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(dec_csr_wrdata_r_int[i]),
+
+      .fault_a(fault_dec_csr_wrdata_r_int[0][i]),
+      .fault_b(fault_dec_csr_wrdata_r_int[1][i]),
+      .fault_c(fault_dec_csr_wrdata_r_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_csr_mitctl0_veer (
+      .in_a(csr_mitctl0_veer[0]),
+      .in_b(csr_mitctl0_veer[1]),
+      .in_c(csr_mitctl0_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(csr_mitctl0_int[i]),
+
+      .fault_a(fault_csr_mitctl0_int[0][i]),
+      .fault_b(fault_csr_mitctl0_int[1][i]),
+      .fault_c(fault_csr_mitctl0_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_csr_mitctl1_veer (
+      .in_a(csr_mitctl1_veer[0]),
+      .in_b(csr_mitctl1_veer[1]),
+      .in_c(csr_mitctl1_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(csr_mitctl1_int[i]),
+
+      .fault_a(fault_csr_mitctl1_int[0][i]),
+      .fault_b(fault_csr_mitctl1_int[1][i]),
+      .fault_c(fault_csr_mitctl1_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_csr_mitb0_veer (
+      .in_a(csr_mitb0_veer[0]),
+      .in_b(csr_mitb0_veer[1]),
+      .in_c(csr_mitb0_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(csr_mitb0_int[i]),
+
+      .fault_a(fault_csr_mitb0_int[0][i]),
+      .fault_b(fault_csr_mitb0_int[1][i]),
+      .fault_c(fault_csr_mitb0_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_csr_mitb1_veer (
+      .in_a(csr_mitb1_veer[0]),
+      .in_b(csr_mitb1_veer[1]),
+      .in_c(csr_mitb1_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(csr_mitb1_int[i]),
+
+      .fault_a(fault_csr_mitb1_int[0][i]),
+      .fault_b(fault_csr_mitb1_int[1][i]),
+      .fault_c(fault_csr_mitb1_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_csr_mitcnt0_veer (
+      .in_a(csr_mitcnt0_veer[0]),
+      .in_b(csr_mitcnt0_veer[1]),
+      .in_c(csr_mitcnt0_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(csr_mitcnt0_int[i]),
+
+      .fault_a(fault_csr_mitcnt0_int[0][i]),
+      .fault_b(fault_csr_mitcnt0_int[1][i]),
+      .fault_c(fault_csr_mitcnt0_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_csr_mitcnt1_veer (
+      .in_a(csr_mitcnt1_veer[0]),
+      .in_b(csr_mitcnt1_veer[1]),
+      .in_c(csr_mitcnt1_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(csr_mitcnt1_int[i]),
+
+      .fault_a(fault_csr_mitcnt1_int[0][i]),
+      .fault_b(fault_csr_mitcnt1_int[1][i]),
+      .fault_c(fault_csr_mitcnt1_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_dec_pause_state_veer (
+      .in_a(dec_pause_state_veer[0]),
+      .in_b(dec_pause_state_veer[1]),
+      .in_c(dec_pause_state_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(dec_pause_state_int[i]),
+
+      .fault_a(fault_dec_pause_state_int[0][i]),
+      .fault_b(fault_dec_pause_state_int[1][i]),
+      .fault_c(fault_dec_pause_state_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_dec_tlu_pmu_fw_halted_veer (
+      .in_a(dec_tlu_pmu_fw_halted_veer[0]),
+      .in_b(dec_tlu_pmu_fw_halted_veer[1]),
+      .in_c(dec_tlu_pmu_fw_halted_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(dec_tlu_pmu_fw_halted_int[i]),
+
+      .fault_a(fault_dec_tlu_pmu_fw_halted_int[0][i]),
+      .fault_b(fault_dec_tlu_pmu_fw_halted_int[1][i]),
+      .fault_c(fault_dec_tlu_pmu_fw_halted_int[2][i]),
+
+      .critical()
+    );
+
+    el2_tmr_voter #(.Width(1)) u_voter_internal_dbg_halt_timers_veer (
+      .in_a(internal_dbg_halt_timers_veer[0]),
+      .in_b(internal_dbg_halt_timers_veer[1]),
+      .in_c(internal_dbg_halt_timers_veer[2]),
+
+      .en_a(enable[0]),
+      .en_b(enable[1]),
+      .en_c(enable[2]),
+
+      .out(internal_dbg_halt_timers_int[i]),
+
+      .fault_a(fault_internal_dbg_halt_timers_int[0][i]),
+      .fault_b(fault_internal_dbg_halt_timers_int[1][i]),
+      .fault_c(fault_internal_dbg_halt_timers_int[2][i]),
+
+      .critical()
+    );
+  end
+
+  for (genvar i=0; i < 3; ++i) begin : fault_voter
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_active_state (
+      .I(fault_active_state_int[i]), .O(fault_active_state[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_dec_tlu_dec_clk_override (
+      .I(fault_dec_tlu_dec_clk_override_int[i]), .O(fault_dec_tlu_dec_clk_override[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_dec_csr_wen_r_mod (
+      .I(fault_dec_csr_wen_r_mod_int[i]), .O(fault_dec_csr_wen_r_mod[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_dec_csr_wraddr_r (
+      .I(fault_dec_csr_wraddr_r_int[i]), .O(fault_dec_csr_wraddr_r[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_dec_csr_wrdata_r (
+      .I(fault_dec_csr_wrdata_r_int[i]), .O(fault_dec_csr_wrdata_r[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_csr_mitctl0 (
+      .I(fault_csr_mitctl0_int[i]), .O(fault_csr_mitctl0[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_csr_mitctl1 (
+      .I(fault_csr_mitctl1_int[i]), .O(fault_csr_mitctl1[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_csr_mitb0 (
+      .I(fault_csr_mitb0_int[i]), .O(fault_csr_mitb0[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_csr_mitb1 (
+      .I(fault_csr_mitb1_int[i]), .O(fault_csr_mitb1[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_csr_mitcnt0 (
+      .I(fault_csr_mitcnt0_int[i]), .O(fault_csr_mitcnt0[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_csr_mitcnt1 (
+      .I(fault_csr_mitcnt1_int[i]), .O(fault_csr_mitcnt1[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_dec_pause_state (
+      .I(fault_dec_pause_state_int[i]), .O(fault_dec_pause_state[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_dec_tlu_pmu_fw_halted (
+      .I(fault_dec_tlu_pmu_fw_halted_int[i]), .O(fault_dec_tlu_pmu_fw_halted[i])
+    );
+    rvtmr #(.WIDTH($bits(el2_mubi_t))) u_tmr_fault_internal_dbg_halt_timers (
+      .I(fault_internal_dbg_halt_timers_int[i]), .O(fault_internal_dbg_halt_timers[i])
+    );
+  end
+
+  // Other internal signals
   logic clk;
   logic free_l2clk;
   logic csr_wr_clk [3];
@@ -55,18 +417,18 @@ import el2_pkg::*;
   logic mit0_match_ns[3];
   logic mit1_match_ns[3];
 
-  logic active_state_int;
-  rvtmr #(1) tmr_active_state (.I(active_state_veer), .O(active_state_int));
+  logic active_state_voted;
+  rvtmr #(1) tmr_active_state (.I(active_state_int), .O(active_state_voted));
 
   // Replicate clocking structure
   rvoclkhdr free_cg2 (.clk(gclk), .en(1'b1), .l1clk(free_l2clk), .*);
-  rvoclkhdr active_cg2 (.clk(gclk), .en(active_state_int), .l1clk(clk), .*);
+  rvoclkhdr active_cg2 (.clk(gclk), .en(active_state_voted), .l1clk(clk), .*);
   for (genvar i=0; i < 3; ++i) begin : csr_clk_cg
     rvoclkhdr csr_wr_cg2 (.clk(clk), .en(csr_wr_clk_en_comb[i]), .l1clk(csr_wr_clk[i]), .*);
   end
 
   for (genvar i=0; i<3; ++i) begin : csr_wr_clk_enable_logic
-    assign csr_wr_clk_en_comb[i] = dec_csr_wen_r_mod_veer[i] | dec_tlu_dec_clk_override_veer[i] | (|csr_wr_diff[i]);
+    assign csr_wr_clk_en_comb[i] = dec_csr_wen_r_mod_int[i] | dec_tlu_dec_clk_override_int[i] | (|csr_wr_diff[i]);
   end
 
   logic  mit0_match[3], mit1_match[3];
@@ -111,17 +473,17 @@ import el2_pkg::*;
     logic [31:0] mitcnt0_int;
     logic [31:0] mitcnt0_ns_int;
 
-    assign wr_mitcnt0_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITCNT0);
+    assign wr_mitcnt0_r = dec_csr_wen_r_mod_int[i] & (dec_csr_wraddr_r_int[i][11:0] == MITCNT0);
 
     assign mitcnt0_inc_ok = mitctl0[i][MITCTL_ENABLE] &
-                            (~dec_pause_state_veer[i] | mitctl0[i][MITCTL_ENABLE_PAUSED]) &
-                            (~dec_tlu_pmu_fw_halted_veer[i] | mitctl0[i][MITCTL_ENABLE_HALTED]) &
-                            (~internal_dbg_halt_timers_veer[i] | recovery_halt);
+                            (~dec_pause_state_int[i] | mitctl0[i][MITCTL_ENABLE_PAUSED]) &
+                            (~dec_tlu_pmu_fw_halted_int[i] | mitctl0[i][MITCTL_ENABLE_HALTED]) &
+                            (~internal_dbg_halt_timers_int[i] | recovery_halt);
 
     assign {mitcnt0_inc_cout, mitcnt0_inc[7:0]} = mitcnt0[i][7:0] + {7'b0, 1'b1};
     assign mitcnt0_inc[31:8] = mitcnt0[i][31:8] + {23'b0, mitcnt0_inc_cout};
 
-    assign mitcnt0_ns[i][31:0]  = wr_mitcnt0_r ? dec_csr_wrdata_r_veer[i][31:0] : mit0_match_ns[i] ? 'b0 : mitcnt0_inc[31:0];
+    assign mitcnt0_ns[i][31:0]  = wr_mitcnt0_r ? dec_csr_wrdata_r_int[i][31:0] : mit0_match_ns[i] ? 'b0 : mitcnt0_inc_ok ? mitcnt0_inc[31:0] : mitcnt0[i];
 
     rvtmr #(32) tmr_mitcnt0    (.I(mitcnt0),    .O(mitcnt0_int));
     rvtmr #(32) tmr_mitcnt0_ns (.I(mitcnt0_ns), .O(mitcnt0_ns_int));
@@ -149,19 +511,19 @@ import el2_pkg::*;
     logic [31:0] mitcnt1_int;
     logic [31:0] mitcnt1_ns_int;
 
-    assign wr_mitcnt1_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITCNT1);
+    assign wr_mitcnt1_r = dec_csr_wen_r_mod_int[i] & (dec_csr_wraddr_r_int[i][11:0] == MITCNT1);
 
     assign mitcnt1_inc_ok = mitctl1[i][MITCTL_ENABLE] &
-                            (~dec_pause_state_veer[i] | mitctl1[i][MITCTL_ENABLE_PAUSED]) &
-                            (~dec_tlu_pmu_fw_halted_veer[i] | mitctl1[i][MITCTL_ENABLE_HALTED]) &
-                            (~internal_dbg_halt_timers_veer[i] | recovery_halt) &
+                            (~dec_pause_state_int[i] | mitctl1[i][MITCTL_ENABLE_PAUSED]) &
+                            (~dec_tlu_pmu_fw_halted_int[i] | mitctl1[i][MITCTL_ENABLE_HALTED]) &
+                            (~internal_dbg_halt_timers_int[i] | recovery_halt) &
                             (~mitctl1[i][3] | mit0_match_ns[i]);
 
     // only inc MITCNT1 if not cascaded with 0, or if 0 overflows
     assign {mitcnt1_inc_cout, mitcnt1_inc[7:0]} = mitcnt1[i][7:0] + {7'b0, 1'b1};
     assign mitcnt1_inc[31:8] = mitcnt1[i][31:8] + {23'b0, mitcnt1_inc_cout};
 
-    assign mitcnt1_ns[i][31:0]  = wr_mitcnt1_r ? dec_csr_wrdata_r_veer[i][31:0] : mit1_match_ns[i] ? 'b0 : mitcnt1_inc[31:0];
+    assign mitcnt1_ns[i][31:0]  = wr_mitcnt1_r ? dec_csr_wrdata_r_int[i][31:0] : mit1_match_ns[i] ? 'b0 : mitcnt1_inc_ok ? mitcnt1_inc[31:0] : mitcnt1[i];
 
     rvtmr #(32) tmr_mitcnt1    (.I(mitcnt1),    .O(mitcnt1_int));
     rvtmr #(32) tmr_mitcnt1_ns (.I(mitcnt1_ns), .O(mitcnt1_ns_int));
@@ -183,9 +545,9 @@ import el2_pkg::*;
     logic wr_mitb0_r;
     logic [31:0] mitb0_b_int;
     logic [31:0] mitb0_b_ns_int;
-    assign wr_mitb0_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITB0);
+    assign wr_mitb0_r = dec_csr_wen_r_mod_int[i] & (dec_csr_wraddr_r_int[i][11:0] == MITB0);
 
-    assign mitb0_b_ns[i] = wr_mitb0_r ? ~dec_csr_wrdata_r_veer[i][31:0] : mitb0_b_int;
+    assign mitb0_b_ns[i] = wr_mitb0_r ? ~dec_csr_wrdata_r_int[i][31:0] : mitb0_b_int;
 
     rvtmr #(32) tmr_mitb0_b    (.I(mitb0_b),    .O(mitb0_b_int));
     rvtmr #(32) tmr_mitb0_b_ns (.I(mitb0_b_ns), .O(mitb0_b_ns_int));
@@ -204,9 +566,9 @@ import el2_pkg::*;
     logic wr_mitb1_r;
     logic [31:0] mitb1_b_int;
     logic [31:0] mitb1_b_ns_int;
-    assign wr_mitb1_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITB1);
+    assign wr_mitb1_r = dec_csr_wen_r_mod_int[i] & (dec_csr_wraddr_r_int[i][11:0] == MITB1);
 
-    assign mitb1_b_ns[i] = wr_mitb1_r ? ~dec_csr_wrdata_r_veer[i][31:0] : mitb1_b_int;
+    assign mitb1_b_ns[i] = wr_mitb1_r ? ~dec_csr_wrdata_r_int[i][31:0] : mitb1_b_int;
 
     rvtmr #(32) tmr_mitb1_b    (.I(mitb1_b),    .O(mitb1_b_int));
     rvtmr #(32) tmr_mitb1_b_ns (.I(mitb1_b_ns), .O(mitb1_b_ns_int));
@@ -230,8 +592,8 @@ import el2_pkg::*;
     logic mitctl0_0_b_ns;
     logic [2:0] mitctl0_ns_int;
 
-    assign wr_mitctl0_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITCTL0);
-    assign mitctl0_ns[i][2:0] = wr_mitctl0_r ? {dec_csr_wrdata_r_veer[i][2:0]} : {mitctl0[i][2:0]};
+    assign wr_mitctl0_r = dec_csr_wen_r_mod_int[i] & (dec_csr_wraddr_r_int[i][11:0] == MITCTL0);
+    assign mitctl0_ns[i][2:0] = wr_mitctl0_r ? {dec_csr_wrdata_r_int[i][2:0]} : {mitctl0[i][2:0]};
 
     rvtmr #(3) tmr_mitctl0_ns (.I(mitctl0_ns), .O(mitctl0_ns_int));
 
@@ -258,8 +620,8 @@ import el2_pkg::*;
     logic mitctl1_0_b_ns;
     logic [3:0] mitctl1_ns_int;
 
-    assign wr_mitctl1_r = dec_csr_wen_r_mod_veer[i] & (dec_csr_wraddr_r_veer[i][11:0] == MITCTL1);
-    assign mitctl1_ns[i][3:0] = wr_mitctl1_r ? {dec_csr_wrdata_r_veer[i][3:0]} : {mitctl1[i][3:0]};
+    assign wr_mitctl1_r = dec_csr_wen_r_mod_int[i] & (dec_csr_wraddr_r_int[i][11:0] == MITCTL1);
+    assign mitctl1_ns[i][3:0] = wr_mitctl1_r ? {dec_csr_wrdata_r_int[i][3:0]} : {mitctl1[i][3:0]};
 
     rvtmr #(4) tmr_mitctl1_ns (.I(mitctl1_ns), .O(mitctl1_ns_int));
 
@@ -276,12 +638,12 @@ import el2_pkg::*;
     logic [2:0]  mitctl0_int;
     logic [3:0]  mitctl1_int;
 
-    rvtmr #(1)  tmr_csr_mitcnt0 (.I(csr_mitcnt0_veer), .O(csr_mitcnt0));
-    rvtmr #(1)  tmr_csr_mitcnt1 (.I(csr_mitcnt1_veer), .O(csr_mitcnt1));
-    rvtmr #(1)  tmr_csr_mitb0   (.I(csr_mitb0_veer),   .O(csr_mitb0));
-    rvtmr #(1)  tmr_csr_mitb1   (.I(csr_mitb1_veer),   .O(csr_mitb1));
-    rvtmr #(1)  tmr_csr_mitctl0 (.I(csr_mitctl0_veer), .O(csr_mitctl0));
-    rvtmr #(1)  tmr_csr_mitctl1 (.I(csr_mitctl1_veer), .O(csr_mitctl1));
+    rvtmr #(1)  tmr_csr_mitcnt0 (.I(csr_mitcnt0_int), .O(csr_mitcnt0));
+    rvtmr #(1)  tmr_csr_mitcnt1 (.I(csr_mitcnt1_int), .O(csr_mitcnt1));
+    rvtmr #(1)  tmr_csr_mitb0   (.I(csr_mitb0_int),   .O(csr_mitb0));
+    rvtmr #(1)  tmr_csr_mitb1   (.I(csr_mitb1_int),   .O(csr_mitb1));
+    rvtmr #(1)  tmr_csr_mitctl0 (.I(csr_mitctl0_int), .O(csr_mitctl0));
+    rvtmr #(1)  tmr_csr_mitctl1 (.I(csr_mitctl1_int), .O(csr_mitctl1));
     rvtmr #(32) tmr_mitcnt0     (.I(mitcnt0), .O(mitcnt0_int));
     rvtmr #(32) tmr_mitcnt1     (.I(mitcnt1), .O(mitcnt1_int));
     rvtmr #(32) tmr_mitb0       (.I(mitb0),   .O(mitb0_int));
@@ -297,6 +659,41 @@ import el2_pkg::*;
                                                 ({32{csr_mitctl0}}      & {29'b0, mitctl0_int[2:0]}) |
                                                 ({32{csr_mitctl1}}      & {28'b0, mitctl1_int[3:0]})
                                               );
+  end
+
+  // ----------------------------------------------------------------------
+
+  // Fault aggregation and registers
+  for (genvar i = 0; i < 3; i++) begin : gen_timer_faults
+
+    el2_mubi_t  fault_l0;
+    el2_mubi_t  fault_l1;
+    el2_mubi_t  fault_l2;
+    el2_mubi_t  fault_l3;
+    el2_mubi_t  fault_l4;
+    el2_mubi_t  fault_l10;
+    el2_mubi_t  fault_l11;
+    el2_mubi_t  fault_any;
+
+    assign fault_l0 = mubi_or3(fault_active_state[i], fault_dec_tlu_dec_clk_override[i], fault_dec_csr_wen_r_mod[i]);
+    assign fault_l1 = mubi_or3(fault_dec_csr_wraddr_r[i], fault_dec_csr_wrdata_r[i], fault_csr_mitctl0[i]);
+    assign fault_l2 = mubi_or3(fault_csr_mitctl1[i], fault_csr_mitb0[i], fault_csr_mitb1[i]);
+    assign fault_l3 = mubi_or3(fault_csr_mitcnt0[i], fault_csr_mitcnt1[i], fault_dec_pause_state[i]);
+    assign fault_l4 = mubi_or3(fault_dec_tlu_pmu_fw_halted[i], fault_internal_dbg_halt_timers[i], dec_timer_ctl_fault_d[i]);
+
+    assign fault_l10 = mubi_or3(fault_l0, fault_l1, fault_l2);
+    assign fault_l11 = mubi_or(fault_l3, fault_l4);
+
+    assign fault_any = mubi_or(fault_l10, fault_l11);
+
+    el2_tmr_fault_storage storage (
+      .*,
+      .fault_i  (fault_any),
+      .fault_o  (dec_timer_ctl_fault_q[i]),
+      .clr_i    (dec_timer_ctl_fault_clr[i])
+    );
+
+    assign enable[i] = mubi_and(mubi_not(dec_timer_ctl_fault_q[i]), core_active[i]);
   end
 endmodule // dec_timer_ctl
 `endif

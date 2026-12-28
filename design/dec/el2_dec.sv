@@ -79,6 +79,7 @@ module el2_dec
     output logic mpc_debug_halt_ack,  // Halt ack
     output logic mpc_debug_run_ack,   // Run ack
     output logic debug_brkpt_status,  // debug breakpoint
+    output logic debug_pc_capture,    // Debug PC capture pulse
 
     input logic exu_pmu_i0_br_misp,    // slot 0 branch misp
     input logic exu_pmu_i0_br_ataken,  // slot 0 branch actual taken

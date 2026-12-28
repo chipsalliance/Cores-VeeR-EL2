@@ -77,6 +77,7 @@ module el2_tmr_axi_m_ch_w # (
   el2_mubi_t crit_wlast;
 
   el2_mubi_t crit_any;
+  el2_mubi_t fault_maj;
 
   logic m_axi_wvalid;
 
@@ -165,7 +166,7 @@ module el2_tmr_axi_m_ch_w # (
   assign crit_l0  = mubi_or(crit_wvalid, crit_wdata);
   assign crit_l1  = mubi_or(crit_wstrb,  crit_wlast);
 
-  assign crit_any = mubi_or(crit_l0, crit_l1);
+  assign crit_any = mubi_or3(crit_l0, crit_l1, fault_maj);
 
   // Valid gate
   assign m_axi_wvalid_o = m_axi_wvalid & mubi_check_false(crit_any);
@@ -216,6 +217,11 @@ module el2_tmr_axi_m_ch_w # (
       .clr_i    (fault_clr[i])
     );
   end endgenerate
+
+  rvtmr #(.WIDTH($bits(el2_mubi_t))) fault_maj_tmr (
+    .I (fault_q),
+    .O (fault_maj)
+  );
 
   // Fault outputs (registered)
   assign a_s_axi_fault_o = fault_q[0];

@@ -42,14 +42,15 @@ def predict_dut(in_a, in_b, in_c, en_a, en_b, en_c):
 
     # Critical. With fewer than 3 inputs enabled any fault is critical
     pred_faults = sum([pred_fault_a, pred_fault_b, pred_fault_c])
+    pred_fault_maj = pred_faults >= 2
     pred_crit = pred_faults >= 2 or (pred_faults > 0 and not all(en))
 
     # Map to MuBi, return
     return (
         pred_out,
-        mubi_from_bool(pred_fault_a),
-        mubi_from_bool(pred_fault_b),
-        mubi_from_bool(pred_fault_c),
+        mubi_from_bool(pred_fault_a or pred_fault_maj),
+        mubi_from_bool(pred_fault_b or pred_fault_maj),
+        mubi_from_bool(pred_fault_c or pred_fault_maj),
         mubi_from_bool(pred_crit),
     )
 

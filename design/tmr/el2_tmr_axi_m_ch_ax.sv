@@ -120,6 +120,7 @@ module el2_tmr_axi_m_ch_ax # (
   el2_mubi_t crit_axqos;
 
   el2_mubi_t crit_any;
+  el2_mubi_t fault_maj;
 
   logic m_axi_axvalid;
 
@@ -344,7 +345,7 @@ module el2_tmr_axi_m_ch_ax # (
   assign crit_l2  = mubi_or(crit_axlen,   crit_axsize);
   assign crit_l3  = mubi_or(crit_axburst, crit_axlock);
   assign crit_l4  = mubi_or(crit_axprot,  crit_axcache);
-  assign crit_l5  = crit_axqos;
+  assign crit_l5  = mubi_or(crit_axqos, fault_maj);
 
   assign crit_l01 = mubi_or(crit_l0, crit_l1);
   assign crit_l23 = mubi_or(crit_l2, crit_l3);
@@ -417,6 +418,11 @@ module el2_tmr_axi_m_ch_ax # (
       .clr_i    (fault_clr[i])
     );
   end endgenerate
+
+  rvtmr #(.WIDTH($bits(el2_mubi_t))) fault_maj_tmr (
+    .I (fault_q),
+    .O (fault_maj)
+  );
 
   // Fault outputs (registered)
   assign a_s_axi_fault_o = fault_q[0];

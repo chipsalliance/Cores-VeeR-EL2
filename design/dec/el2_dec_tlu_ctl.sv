@@ -2818,7 +2818,7 @@ else
 `endif
    end
 
-   // Like mcycle, also stop in debug halt with MCYCLE_STOP_MPC_DEBUG_HALT (required by TMR recovery)
+   // Stop in debug halt with MCYCLE_STOP_MPC_DEBUG_HALT config set (required by TMR recovery)
    assign perfcnt_dbg_halted = dec_tlu_dbg_halted & (dcsr[DCSR_STOPC] | pt.MCYCLE_STOP_MPC_DEBUG_HALT);
    assign perfcnt_halted = perfcnt_dbg_halted | dec_tlu_pmu_fw_halted;
    assign perfcnt_during_sleep[3:0] = {4{~perfcnt_dbg_halted}} & {mhpme_vec[3][9],mhpme_vec[2][9],mhpme_vec[1][9],mhpme_vec[0][9]};

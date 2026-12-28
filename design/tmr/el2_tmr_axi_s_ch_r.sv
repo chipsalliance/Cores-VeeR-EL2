@@ -83,6 +83,7 @@ module el2_tmr_axi_s_ch_r # (
   el2_mubi_t crit_rlast;
 
   el2_mubi_t crit_any;
+  el2_mubi_t fault_maj;
 
   logic s_axi_rvalid;
 
@@ -185,11 +186,13 @@ module el2_tmr_axi_s_ch_r # (
   // A tree-like structure of multi-bit OR gates
   el2_mubi_t crit_l0;
   el2_mubi_t crit_l1;
+  el2_mubi_t crit_l2;
 
   assign crit_l0  = mubi_or(crit_rid,   crit_rdata);
   assign crit_l1  = mubi_or(crit_rresp, crit_rlast);
+  assign crit_l2  = mubi_or(crit_rvalid, fault_maj);
 
-  assign crit_any = mubi_or3(crit_rvalid, crit_l0, crit_l1);
+  assign crit_any = mubi_or3(crit_l2, crit_l0, crit_l1);
 
   // Valid gate
   assign s_axi_rvalid_o = s_axi_rvalid & mubi_check_false(crit_any);
@@ -238,6 +241,11 @@ module el2_tmr_axi_s_ch_r # (
       .clr_i    (fault_clr[i])
     );
   end endgenerate
+
+  rvtmr #(.WIDTH($bits(el2_mubi_t))) fault_maj_tmr (
+    .I (fault_q),
+    .O (fault_maj)
+  );
 
   // Fault outputs (registered)
   assign a_m_axi_fault_o = fault_q[0];

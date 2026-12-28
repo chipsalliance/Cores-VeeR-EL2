@@ -340,8 +340,7 @@ For this purpose there are write and read AXI bus monitor modules.
 Each of them is responsible for blocking recovery during pending transactions and blocking new transactions during pending recovery.
 This prevents violating AXI bus protocol and allows the system to continue operation once recovery is done.
 
-For unrecoverable (critical) faults, the AXI monitor module provides information whether the fault happened between or during a transaction.
-In the former case, reset of only the TMR complex is required. In the latter, the whole system requires a reset.
+All unrecoverable (critical) faults should result in the system reset, as there maybe inflight AXI transactions that will not be completed.
 
 ### Majority voting for CCM and PIC interfaces
 

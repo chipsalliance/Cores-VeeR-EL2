@@ -39,7 +39,7 @@ module el2_tmr_voter # (
   assign in[2] = mubi_check_true(en_c) ? in_c : in_a;
 
   // Enable inputs aren't muxed
-  assign en = '{en_a, en_b, en_c}; 
+  assign en = '{en_a, en_b, en_c};
 
   // Majority voting
   rvtmr #(.WIDTH(Width)) voter (
@@ -62,12 +62,7 @@ module el2_tmr_voter # (
 
     // Gate with enable
     assign fault[i] = mubi_and(neq_any, en[i]);
-  end  
-
-  // Map outputs
-  assign fault_a = fault[0];
-  assign fault_b = fault[1];
-  assign fault_c = fault[2];
+  end
 
   // Critical output. With fewer than 3 inputs enabled any fault is critical
   // as the correct state can't be determined.
@@ -76,6 +71,11 @@ module el2_tmr_voter # (
     .I (fault),
     .O (fault_maj)
   );
+
+  // Map outputs
+  assign fault_a = mubi_or(fault[0], fault_maj);
+  assign fault_b = mubi_or(fault[1], fault_maj);
+  assign fault_c = mubi_or(fault[2], fault_maj);
 
   assign critical = mubi_or(fault_maj, mubi_and(mubi_or3(fault[0], fault[1], fault[2]),
                                                 mubi_not(mubi_and3(en_a, en_b, en_c))));

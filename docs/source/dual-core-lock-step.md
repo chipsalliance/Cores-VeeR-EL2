@@ -1319,7 +1319,7 @@ The DCLS feature and its associated memory integrity countermeasures are verifie
 * - Coverage groups
   - Cold reset and warm reset (`CMD_RST = 0x96`) across all configurable `DCLS_DELAY` values (`0..4`).
 * - Assertions
-  - Shadow Core enters reset at the same time the main VeeR core does. Shadow Core exits reset after a predefined delay following the main core. Detected corruption and interrupts are deasserted upon entering the reset.
+  - The comparison stops at the same time the main VeeR core enters reset. Shadow Core enters and exits reset after a predefined delay following the main core. Detected corruption and interrupts are deasserted upon entering the reset.
 * - Comments
   - `TestReset` in `test_lockstep.py` verifies cycle-accurate `shadow_reset` and `shadow_dbg_reset` staggering and `corruption_detected_o == El2MuBiFalse`. Software DCLS tests repeatedly issue warm resets from `trap_handler()` to verify corruption clearing and lockstep resynchronization.
 * - Test Name

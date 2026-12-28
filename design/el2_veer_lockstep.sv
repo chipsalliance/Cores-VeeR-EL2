@@ -413,18 +413,52 @@ module el2_veer_lockstep
   veer_inputs_t  shadow_core_inputs_pre;
   veer_outputs_t delayed_main_core_outputs_pre;
 
-  logic rst_shadow, rst_dbg_shadow;
+  logic rst_shadow, rst_shadow_core, rst_dbg_shadow;
 
   if (LockstepDelay > 0) begin : delayed_input
     veer_inputs_t [LockstepDelayPipeStages:0] delay_input_d;
     veer_outputs_t [LockstepDelayPipeStages:0] delay_output_d;
-    assign shadow_core_inputs_pre        = delay_input_d[LockstepDelayPipeStages];
+
+    // rst_l does not reset the Debug Module, which can be accessed during core resets.
+    // The delay registers of its inputs are therefore reset by dbg_rst_l.
+    localparam veer_inputs_t DbgInputs = '{
+        sb_axi_awready: '1,
+        sb_axi_wready: '1,
+        sb_axi_bvalid: '1,
+        sb_axi_bresp: '1,
+        sb_axi_bid: '1,
+        sb_axi_arready: '1,
+        sb_axi_rvalid: '1,
+        sb_axi_rid: '1,
+        sb_axi_rdata: '1,
+        sb_axi_rresp: '1,
+        sb_axi_rlast: '1,
+        sb_hrdata: '1,
+        sb_hready: '1,
+        sb_hresp: '1,
+        dbg_bus_clk_en: '1,
+        dmi_reg_en: '1,
+        dmi_reg_addr: '1,
+        dmi_reg_wr_en: '1,
+        dmi_reg_wdata: '1,
+        default: '0
+    };
+    veer_inputs_t [LockstepDelayPipeStages:0] delay_dbg_input_d;
+    assign shadow_core_inputs_pre =
+        (delay_input_d[LockstepDelayPipeStages] & ~DbgInputs) |
+        (delay_dbg_input_d[LockstepDelayPipeStages] & DbgInputs);
+
     assign delayed_main_core_outputs_pre = delay_output_d[LockstepDelayPipeStages];
 
-    // Shadow core enters reset immediately with main core but gets out of reset
-    // after the delay
+    // The comparison stops immediately when a reset of the main core is asserted and
+    // resumes after the delay
     logic [LockstepDelayPipeStages:0] rst_shadow_sr, rst_dbg_shadow_sr;
     assign rst_shadow = &rst_shadow_sr;
+
+    // The Debug Module reports core resets. The shadow core therefore enters reset with
+    // the delay of its inputs.
+    logic [LockstepDelayPipeStages:0] rst_l_delayed;
+    assign rst_shadow_core = rst_shadow | rst_l_delayed[LockstepDelayPipeStages];
     assign rst_dbg_shadow = &rst_dbg_shadow_sr;
 
     always_ff @(posedge clk or negedge rst_l) begin
@@ -440,6 +474,26 @@ module el2_veer_lockstep
         rst_dbg_shadow_sr <= '0;
       end else begin
         rst_dbg_shadow_sr <= (rst_dbg_shadow_sr << 1) + 1;
+      end
+    end
+    always_ff @(posedge clk or negedge dbg_rst_l) begin
+      if (!dbg_rst_l) begin
+        rst_l_delayed[0] <= 1'b0;
+        delay_dbg_input_d[0] <= veer_inputs_t'(0);
+      end else begin
+        rst_l_delayed[0] <= rst_l;
+        delay_dbg_input_d[0] <= main_core_inputs & DbgInputs;
+      end
+    end
+    for (genvar i = 0; i < LockstepDelayPipeStages; i++) begin
+      always_ff @(posedge clk or negedge dbg_rst_l) begin
+        if (!dbg_rst_l) begin
+          rst_l_delayed[i+1] <= 1'b0;
+          delay_dbg_input_d[i+1] <= veer_inputs_t'(0);
+        end else begin
+          rst_l_delayed[i+1] <= rst_l_delayed[i];
+          delay_dbg_input_d[i+1] <= delay_dbg_input_d[i];
+        end
       end
     end
     // Delay the inputs and outputs
@@ -467,6 +521,7 @@ module el2_veer_lockstep
     assign shadow_core_inputs_pre        = main_core_inputs;
     assign delayed_main_core_outputs_pre = main_core_outputs;
     assign rst_shadow = rst_l;
+    assign rst_shadow_core = rst_l;
     assign rst_dbg_shadow = dbg_rst_l;
   end
 
@@ -827,7 +882,7 @@ module el2_veer_lockstep
       .regfile(shadow_core_regfile.veer_rf_src),
 `endif
       .clk(clk),
-      .rst_l(rst_shadow),
+      .rst_l(rst_shadow_core),
       .dbg_rst_l(rst_dbg_shadow),
       .rst_vec(shadow_core_inputs.rst_vec),
       .nmi_int(shadow_core_inputs.nmi_int),

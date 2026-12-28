@@ -296,8 +296,13 @@ import el2_pkg::*;
    // used for the system bus
    assign sb_free_clken = dmi_reg_en | execute_command | sb_state_en | (sb_state != SBIDLE) | clk_override;
 
+`ifdef RV_SYNC_RESET
+   rvoclkhdr dbg_free_cgc    (.en(dbg_free_clken), .rst_l(rst_l & dbg_dm_rst_l), .l1clk(dbg_free_clk), .*);
+   rvoclkhdr sb_free_cgc     (.en(sb_free_clken), .rst_l(dbg_dm_rst_l), .l1clk(sb_free_clk), .*);
+`else
    rvoclkhdr dbg_free_cgc    (.en(dbg_free_clken), .l1clk(dbg_free_clk), .*);
    rvoclkhdr sb_free_cgc     (.en(sb_free_clken), .l1clk(sb_free_clk), .*);
+`endif
 
    // end clocking section
 

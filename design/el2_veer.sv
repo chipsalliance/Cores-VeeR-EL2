@@ -1035,11 +1035,19 @@ import el2_pkg::*;
   ;
 
    rvoclkhdr free_cg2   ( .clk(clk), .en(1'b1),         .l1clk(free_l2clk), .* );
+`ifdef RV_SYNC_RESET
+   rvoclkhdr active_cg2 ( .clk(clk), .en(active_state), .rst_l(core_rst_l), .l1clk(active_l2clk), .* );
+`else
    rvoclkhdr active_cg2 ( .clk(clk), .en(active_state), .l1clk(active_l2clk), .* );
+`endif
 
 // all other clock headers are 1st level
    rvoclkhdr free_cg1   ( .clk(free_l2clk),     .en(1'b1), .l1clk(free_clk), .* );
+`ifdef RV_SYNC_RESET
+   rvoclkhdr active_cg1 ( .clk(active_l2clk),   .en(1'b1), .rst_l(core_rst_l), .l1clk(active_clk), .* );
+`else
    rvoclkhdr active_cg1 ( .clk(active_l2clk),   .en(1'b1), .l1clk(active_clk), .* );
+`endif
 
 
    assign core_dbg_cmd_done = dma_dbg_cmd_done | dec_dbg_cmd_done;

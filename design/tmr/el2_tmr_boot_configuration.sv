@@ -37,7 +37,11 @@ module el2_tmr_boot_configuration
   assign clk_en = reset_observed[0]|(|update_ff);
 
   // Gate clock
+`ifdef RV_SYNC_RESET
+  rvoclkhdr clock_gate (.en(clk_en), .clk(clk), .rst_l(rst_l), .scan_mode(scan_mode), .l1clk(clk_reg));
+`else
   rvoclkhdr clock_gate (.en(clk_en), .clk(clk), .scan_mode(scan_mode), .l1clk(clk_reg));
+`endif
 
   for (genvar i=0; i<3; i++) begin : active_core_logic
     el2_mubi_t  core_active_r[3];

@@ -165,9 +165,11 @@ The VeeR EL2 core complex provides two reset signals, the core complex reset, se
 
 ### Core Complex Reset (rst_l)
 
-As shown in {numref}`fig-clock-reset-timing`, the core complex reset signal (`rst_l`) is active-low, may be asynchronously asserted, but must be synchronously deasserted to avoid any glitches.
+As shown in {numref}`fig-clock-reset-timing`, by default the core complex reset signal (`rst_l`) is active-low, may be asynchronously asserted, and must be synchronously deasserted to avoid any glitches.
 The `rst_l` input signal is not synchronized to the core clock (`clk`) inside the core complex logic.
-All core complex flops are reset asynchronously.
+By default, all core complex flops are reset asynchronously.
+
+When configured with `-sync_reset=1` (`RV_SYNC_RESET` defined in `common_defines.vh`), all core complex flops (`rvdff`, lockstep pipeline flops, and `dmi_jtag_to_core_sync`) use synchronous active-low resets on `posedge clk`, and internal clock gates (`rvclkhdr` / `rvoclkhdr`) force their gated clocks enabled while reset is asserted so every flop receives active clock edges during reset. In synchronous reset mode, `rst_l` and `dbg_rst_l` must be synchronous to `clk` and held asserted for at least one active `clk` edge (at least two cycles when lockstep delay is enabled). JTAG TAP flops (`rvjtag_tap`) on `tck`/`trst` remain asynchronously reset.
 
 :::{figure-md} fig-clock-reset-timing
 ![Clock Reset Timing](img/clock_reset_timing.png)

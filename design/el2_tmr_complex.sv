@@ -424,7 +424,6 @@ module el2_tmr_complex
   logic        free_l2clk_veer[3];
   logic        timer_int_veer[3];
   logic        soft_int_veer[3];
-  logic        lsu_idle_any_veer[3];
 
   logic [31:0] trace_rv_i_insn_ip_veer[3];
   logic [31:0] trace_rv_i_address_ip_veer[3];
@@ -927,7 +926,6 @@ module el2_tmr_complex
 
   logic dec_tlu_bus_clk_override_int;
   logic dec_tlu_force_halt_int;
-  el2_mubi_pkg::el2_mubi_t lsu_idle_any_int;
 
   logic dbg_core_rst_l_ungated[3];
   logic dbg_core_rst_l[3];
@@ -1099,31 +1097,27 @@ module el2_tmr_complex
   //-------------------------------------------------------------------
   // AXI incoming request transaction inhibit
 
-  // Convert per-core LSU idle to multibit before voting so that a single
-  // bit-flip after the voter cannot release the DMA inhibit.
-  logic [$bits(el2_mubi_pkg::el2_mubi_t)-1:0] lsu_idle_any_mubi_veer[3];
-  logic [$bits(el2_mubi_pkg::el2_mubi_t)-1:0] lsu_idle_any_mubi_voted;
+  // The recovery FSM waits until each core has either acknowledged the halt or
+  // is marked as faulty.
+  el2_mubi_pkg::el2_mubi_t core_halted[3];
+  el2_mubi_pkg::el2_mubi_t cores_halted;
 
-  for (genvar i = 0; i < 3; i++) begin : g_lsu_idle_any_mubi
-    assign lsu_idle_any_mubi_veer[i] = mubi_from_bool(lsu_idle_any_veer[i]);
+  for (genvar i = 0; i < 3; i++) begin : g_core_halted
+    assign core_halted[i] = mubi_or(mubi_from_bool(mpc_debug_halt_ack_veer[i]),
+                                    mubi_invalid_to_true(tmr_core_fault[i]));
   end
-
-  rvtmr #($bits(el2_mubi_pkg::el2_mubi_t)) tmr_lsu_idle_voter (
-    .I(lsu_idle_any_mubi_veer),
-    .O(lsu_idle_any_mubi_voted)
-  );
-  assign lsu_idle_any_int = el2_mubi_pkg::el2_mubi_t'(lsu_idle_any_mubi_voted);
+  assign cores_halted = mubi_and3(core_halted[0], core_halted[1], core_halted[2]);
 
   el2_mubi_pkg::el2_mubi_t fsm_external_flag;
 
-  // DMA is let through while the LSU is busy so that in-flight core accesses
-  // can drain, but once the LSU has been seen idle during a fault the inhibit
-  // is latched until the fault is cleared. Without the latch the inhibit would
-  // drop in RESET_CPU, where output gating forces lsu_idle_any_veer to 0.
+  // DMA is let through until the cores are halted because a running core can
+  // still issue accesses that return through the DMA port. The inhibit is then
+  // latched until the fault is cleared. Without the latch the inhibit would drop
+  // after HALT_CORES, where the cores take back their acknowledgement.
   el2_mubi_pkg::el2_mubi_t dma_inhibit_q;
   el2_mubi_pkg::el2_mubi_t dma_inhibit_next;
 
-  assign dma_axi_inhibit   = mubi_and(tmr_fault, mubi_or(dma_inhibit_q, lsu_idle_any_int));
+  assign dma_axi_inhibit   = mubi_and(fsm_external_flag, mubi_or(dma_inhibit_q, cores_halted));
   assign dma_inhibit_next  = mubi_check_true(tmr_fault_clr) ? El2MuBiFalse : dma_axi_inhibit;
   el2_tmr_mubidff dma_inhibit_dff (.*, .din(dma_inhibit_next), .dout(dma_inhibit_q));
 
@@ -1347,7 +1341,6 @@ module el2_tmr_complex
 
     // Internal timer
     logic active_state_ungated;
-    logic lsu_idle_any_ungated;
     logic dec_tlu_dec_clk_override_ungated;
     logic dec_csr_wen_r_mod_ungated;
     logic [11:0] dec_csr_wraddr_r_ungated;
@@ -1363,7 +1356,6 @@ module el2_tmr_complex
     logic internal_dbg_halt_timers_ungated;
 
     rvogate #(1) u_active_state_gate (.*, .din(active_state_ungated), .dout(active_state_veer[i]));
-    rvogate #(1) u_lsu_idle_any_gate (.*, .din(lsu_idle_any_ungated), .dout(lsu_idle_any_veer[i]));
     rvogate #(1) u_dec_tlu_dec_clk_override_gate (.*, .din(dec_tlu_dec_clk_override_ungated), .dout(dec_tlu_dec_clk_override_veer[i]));
     rvogate #(1) u_dec_csr_wen_r_mod_gate (.*, .din(dec_csr_wen_r_mod_ungated), .dout(dec_csr_wen_r_mod_veer[i]));
     rvogate #(12) u_dec_csr_wraddr_r_gate (.*, .din(dec_csr_wraddr_r_ungated), .dout(dec_csr_wraddr_r_veer[i]));
@@ -1391,7 +1383,6 @@ module el2_tmr_complex
         .nmi_vec(nmi_vec_veer[i]),
         .core_rst_l(core_rst_l_veer[i]),
         .active_state(active_state_ungated),
-        .lsu_idle_any(lsu_idle_any_ungated),
         .active_l2clk(active_l2clk_veer[i]),
         .free_l2clk(free_l2clk_veer[i]),
         .trace_rv_i_insn_ip(trace_rv_i_insn_ip_veer[i]),

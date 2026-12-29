@@ -95,6 +95,20 @@ initial $timeformat(-9, 0, " ns", 10);
 initial core_clk = '0;
 always #0.5 core_clk <= ~core_clk;
 
+// The DMA bus clock has one cycle for each `dma_bus_clk_ratio` cycles of core_clk. The LSU bus always
+// runs at the core clock. Therefore, programs must not access the ICCM over the bus with a ratio above 1.
+int   dma_bus_clk_ratio = 1;
+int   dma_bus_clk_cnt   = 0;
+logic dma_bus_clk_en    = 1'b1;
+wire  dma_bus_clk       = core_clk & dma_bus_clk_en;
+
+initial void'($value$plusargs("dma_bus_clk_ratio=%d", dma_bus_clk_ratio));
+
+always @(negedge core_clk) begin
+  dma_bus_clk_en  <= dma_bus_clk_cnt == 0;
+  dma_bus_clk_cnt <= dma_bus_clk_cnt + 1 < dma_bus_clk_ratio ? dma_bus_clk_cnt + 1 : 0;
+end
+
 initial begin
   init_done = 0;
 // All signals are set to 0 by Verilator at the beginning of the simulation
@@ -812,7 +826,7 @@ axi_crossbar_wrap_2x1 #(
 
 ) u_axi_dma_bridge_crossbar (
 
-  .clk(core_clk),
+  .clk(dma_bus_clk),
   .rst(!rst_l_combined),
 
   // DMA bridge
@@ -2519,7 +2533,7 @@ veer_wrapper rvtop_wrapper (
     .lsu_bus_clk_en         (1'b1  ),// Clock ratio b/w cpu core clk & AHB master interface
     .ifu_bus_clk_en         (1'b1  ),// Clock ratio b/w cpu core clk & AHB master interface
     .dbg_bus_clk_en         (1'b1  ),// Clock ratio b/w cpu core clk & AHB Debug master interface
-    .dma_bus_clk_en         (1'b1  ),// Clock ratio b/w cpu core clk & AHB slave interface
+    .dma_bus_clk_en         (dma_bus_clk_en),// Clock ratio b/w cpu core clk & AHB slave interface
 
     .trace_rv_i_insn_ip     (trace_rv_i_insn_ip),
     .trace_rv_i_address_ip  (trace_rv_i_address_ip),
@@ -2673,7 +2687,7 @@ axi_mst # (
 
 ) dma_axi_inj (
 
-  .aclk        (core_clk),
+  .aclk        (dma_bus_clk),
   .aresetn     (rst_l_combined),
 
   .enable      (dma_axi_inj_enable),

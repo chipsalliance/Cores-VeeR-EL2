@@ -18,6 +18,10 @@
  * - Issue #572 snoop bank selection (lo vs hi) and store-buffer / DMA write deferral
  */
 
+`ifdef FCOV
+`include "common_defines.vh"
+`ifndef RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
+
 interface el2_lsu_dccm_wr_readback_cov_if
   import el2_pkg::*;
 #(
@@ -241,3 +245,6 @@ interface el2_lsu_dccm_wr_readback_cov_if
   end
 
 endinterface
+
+`endif  // RV_TRIPLE_MODULAR_REDUNDANCY_ENABLE
+`endif  // FCOV

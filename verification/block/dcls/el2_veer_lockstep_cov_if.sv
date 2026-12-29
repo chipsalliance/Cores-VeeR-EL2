@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 `ifndef VERILATOR
+`ifdef FCOV
+`include "common_defines.vh"
+`ifdef RV_LOCKSTEP_ENABLE
 
 interface el2_veer_lockstep_cov_if
   import el2_mubi_pkg::*;
@@ -341,4 +344,6 @@ interface el2_veer_lockstep_cov_if
 
 endinterface
 
-`endif
+`endif  // RV_LOCKSTEP_ENABLE
+`endif  // FCOV
+`endif  // VERILATOR

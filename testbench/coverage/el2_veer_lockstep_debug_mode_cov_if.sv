@@ -20,6 +20,10 @@
 // Target: Task 2 - DCLS Core Debug Mode Suppression and Transition Coverage
 // ----------------------------------------------------------------------------
 
+`ifdef FCOV
+`include "common_defines.vh"
+`ifdef RV_LOCKSTEP_ENABLE
+
 interface el2_veer_lockstep_debug_mode_cov_if
   import el2_mubi_pkg::*;
 #(
@@ -163,3 +167,6 @@ interface el2_veer_lockstep_debug_mode_cov_if
   end
 
 endinterface : el2_veer_lockstep_debug_mode_cov_if
+
+`endif  // RV_LOCKSTEP_ENABLE
+`endif  // FCOV

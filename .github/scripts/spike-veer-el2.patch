@@ -1,0 +1,351 @@
+diff --git a/riscv/csrs.cc b/riscv/csrs.cc
+index 48740919..f713c753 100644
+--- a/riscv/csrs.cc
++++ b/riscv/csrs.cc
+@@ -490,8 +490,8 @@ bool mstatus_csr_t::unlogged_write(const reg_t val) noexcept {
+ 
+   const reg_t mask = sstatus_write_mask
+                    | MSTATUS_MIE | MSTATUS_MPIE
+-                   | (proc->extension_enabled('U') ? MSTATUS_MPRV : 0)
+-                   | MSTATUS_MPP | MSTATUS_TW
++                   | (proc->extension_enabled('U') ? MSTATUS_MPRV | MSTATUS_TW : 0)
++                   | MSTATUS_MPP
+                    | (proc->extension_enabled('S') ? MSTATUS_TSR : 0)
+                    | (has_page ? MSTATUS_TVM : 0)
+                    | (has_gva ? MSTATUS_GVA : 0)
+@@ -513,6 +513,7 @@ reg_t mstatus_csr_t::compute_mstatus_initial_value() const noexcept {
+          | (proc->extension_enabled_const('U') && (proc->get_const_xlen() != 32) ? set_field((reg_t)0, MSTATUS_UXL, xlen_to_uxl(proc->get_const_xlen())) : 0)
+          | (proc->extension_enabled_const('S') && (proc->get_const_xlen() != 32) ? set_field((reg_t)0, MSTATUS_SXL, xlen_to_uxl(proc->get_const_xlen())) : 0)
+          | (proc->get_mmu()->is_target_big_endian() ? big_endian_bits : 0)
++         | set_field((reg_t)0, MSTATUS_MPP, PRV_M)  // VeeR EL2 resets MPP to M
+          | 0;  // initial value for mstatus
+ }
+ 
+@@ -619,17 +620,7 @@ bool sstatus_csr_t::enabled(const reg_t which) {
+ misa_csr_t::misa_csr_t(processor_t* const proc, const reg_t addr, const reg_t max_isa):
+   basic_csr_t(proc, addr, max_isa),
+   max_isa(max_isa),
+-  write_mask(max_isa & (0  // allow MAFDQCHV bits in MISA to be modified
+-                        | (1L << ('M' - 'A'))
+-                        | (1L << ('A' - 'A'))
+-                        | (1L << ('F' - 'A'))
+-                        | (1L << ('D' - 'A'))
+-                        | (1L << ('Q' - 'A'))
+-                        | (1L << ('C' - 'A'))
+-                        | (1L << ('H' - 'A'))
+-                        | (1L << ('V' - 'A'))
+-                        )
+-             ) {
++  write_mask(0) {  // misa of VeeR EL2 is read-only (design/dec/el2_dec_tlu_ctl.sv, CSR read mux)
+ }
+ 
+ reg_t misa_csr_t::dependency(const reg_t val, const char feature, const char depends_on) const noexcept {
+@@ -748,7 +739,9 @@ reg_t mie_csr_t::write_mask() const noexcept {
+   const reg_t hypervisor_ints = proc->extension_enabled('H') ? MIP_HS_MASK : 0;
+   const reg_t coprocessor_ints = (reg_t)proc->any_custom_extensions() << IRQ_COP;
+   const reg_t delegable_ints = supervisor_ints | coprocessor_ints | lscof_int;
+-  const reg_t all_ints = delegable_ints | hypervisor_ints | MIP_MSIP | MIP_MTIP | MIP_MEIP;
++  // VeeR EL2 also stores mceie (30), mitie0 (29) and mitie1 (28) (design/dec/el2_dec_tlu_ctl.sv, MIE)
++  const reg_t veer_ints = 0x70000000;
++  const reg_t all_ints = delegable_ints | hypervisor_ints | MIP_MSIP | MIP_MTIP | MIP_MEIP | veer_ints;
+   return all_ints;
+ }
+ 
+@@ -996,19 +989,27 @@ void wide_counter_csr_t::bump(const reg_t howmuch) noexcept {
+   val += howmuch;  // to keep log reasonable size, don't log every bump
+ }
+ 
++// processor_t::step() bumps mcycle and minstret unless mcountinhibit stops them
++bool wide_counter_csr_t::counting() const noexcept {
++  const reg_t inhibit = address == CSR_MINSTRET ? 4 : 1;  // mcountinhibit.IR, .CY
++  return !state->mcountinhibit || !(state->mcountinhibit->read() & inhibit);
++}
++
+ bool wide_counter_csr_t::unlogged_write(const reg_t val) noexcept {
+   this->val = val;
+   // The ISA mandates that if an instruction writes instret, the write
+   // takes precedence over the increment to instret.  However, Spike
+-  // unconditionally increments instret after executing an instruction.
++  // increments instret after executing an instruction (unless
++  // mcountinhibit stops it).
+   // Correct for this artifact by decrementing instret here.
+-  this->val--;
++  if (counting())
++    this->val--;
+   return true;
+ }
+ 
+ reg_t wide_counter_csr_t::written_value() const noexcept {
+   // Re-adjust for upcoming bump()
+-  return this->val + 1;
++  return this->val + (counting() ? 1 : 0);
+ }
+ 
+ // implement class time_counter_csr_t
+@@ -1094,11 +1095,15 @@ mevent_csr_t::mevent_csr_t(processor_t* const proc, const reg_t addr):
+ }
+ 
+ bool mevent_csr_t::unlogged_write(const reg_t val) noexcept {
+-  const reg_t mask = proc->extension_enabled(EXT_SSCOFPMF) ? MHPMEVENT_OF | MHPMEVENT_MINH
+-    | (proc->extension_enabled_const('U') ? MHPMEVENT_UINH : 0)
+-    | (proc->extension_enabled_const('S') ? MHPMEVENT_SINH : 0)
+-    | (proc->extension_enabled('H') ? MHPMEVENT_VUINH | MHPMEVENT_VSINH : 0) : 0;
+-  return basic_csr_t::unlogged_write((read() & ~mask) | (val & mask));
++  // VeeR EL2 (design/dec/el2_dec_tlu_ctl.sv, MHPME3-6): mhpmevent3-6 hold the
++  // events 0-56 except 29, 33 and 51-53, and 512-516, and any other value is
++  // written as 0; mhpmevent7-31 read 0
++  const reg_t event = val & 0x3ff;
++  const bool legal = (val >> 10) == 0
++    && ((event <= 56 && event != 29 && event != 33 && (event < 51 || event > 53))
++        || (event >= 512 && event <= 516));
++  const bool implemented = address >= CSR_MHPMEVENT3 && address <= CSR_MHPMEVENT6;
++  return basic_csr_t::unlogged_write(implemented && legal ? event : 0);
+ }
+ 
+ hypervisor_csr_t::hypervisor_csr_t(processor_t* const proc, const reg_t addr):
+@@ -1157,7 +1162,8 @@ tselect_csr_t::tselect_csr_t(processor_t* const proc, const reg_t addr):
+ }
+ 
+ bool tselect_csr_t::unlogged_write(const reg_t val) noexcept {
+-  return basic_csr_t::unlogged_write((val < proc->TM.count()) ? val : read());
++  // VeeR EL2 stores bits 1:0 of tselect (design/dec/el2_dec_tlu_ctl.sv, MTSEL)
++  return basic_csr_t::unlogged_write(((val & 3) < proc->TM.count()) ? (val & 3) : read());
+ }
+ 
+ tdata1_csr_t::tdata1_csr_t(processor_t* const proc, const reg_t addr):
+diff --git a/riscv/csrs.h b/riscv/csrs.h
+index 65be7993..01c1e6dc 100644
+--- a/riscv/csrs.h
++++ b/riscv/csrs.h
+@@ -518,6 +518,7 @@ class wide_counter_csr_t: public csr_t {
+   virtual bool unlogged_write(const reg_t val) noexcept override;
+   virtual reg_t written_value() const noexcept override;
+  private:
++  bool counting() const noexcept;
+   reg_t val;
+ };
+ 
+diff --git a/riscv/execute.cc b/riscv/execute.cc
+index f412a355..2b6d6380 100644
+--- a/riscv/execute.cc
++++ b/riscv/execute.cc
+@@ -226,6 +226,9 @@ void processor_t::step(size_t n)
+     size_t instret = 0;
+     reg_t pc = state.pc;
+     mmu_t* _mmu = mmu;
++    // A CSR write ends this loop, so the instruction that writes mcountinhibit
++    // is counted with the old value
++    const reg_t mcountinhibit = state.mcountinhibit->read();
+ 
+     #define advance_pc() \
+       if (unlikely(invalid_pc(pc))) { \
+@@ -340,10 +343,12 @@ void processor_t::step(size_t n)
+       in_wfi = true;
+     }
+ 
+-    state.minstret->bump(instret);
++    if (!(mcountinhibit & 4))  // mcountinhibit.IR
++      state.minstret->bump(instret);
+ 
+     // Model a hart whose CPI is 1.
+-    state.mcycle->bump(instret);
++    if (!(mcountinhibit & 1))  // mcountinhibit.CY
++      state.mcycle->bump(instret);
+ 
+     n -= instret;
+   }
+diff --git a/riscv/processor.cc b/riscv/processor.cc
+index 153ff9d0..0498f92c 100644
+--- a/riscv/processor.cc
++++ b/riscv/processor.cc
+@@ -202,8 +202,8 @@ void state_t::reset(processor_t* const proc, reg_t max_isa)
+   mstatus = std::make_shared<mstatus_csr_t>(proc, CSR_MSTATUS);
+ 
+   if (xlen == 32) {
++    // VeeR EL2 has no mstatush (design/dec/csrdecode_m)
+     csrmap[CSR_MSTATUS] = std::make_shared<rv32_low_csr_t>(proc, CSR_MSTATUS, mstatus);
+-    csrmap[CSR_MSTATUSH] = mstatush = std::make_shared<rv32_high_csr_t>(proc, CSR_MSTATUSH, mstatus);
+   } else {
+     csrmap[CSR_MSTATUS] = mstatus;
+   }
+@@ -267,7 +267,9 @@ void state_t::reset(processor_t* const proc, reg_t max_isa)
+       csrmap[which_mevent] = mevent[i - 3];
+     }
+   }
+-  csrmap[CSR_MCOUNTINHIBIT] = std::make_shared<const_csr_t>(proc, CSR_MCOUNTINHIBIT, 0);
++  // VeeR EL2 stores mcountinhibit bits 6:2 and 0 (design/dec/el2_dec_tlu_ctl.sv,
++  // MCOUNTINHIBIT); processor_t::step() stops minstret and mcycle with them
++  csrmap[CSR_MCOUNTINHIBIT] = mcountinhibit = std::make_shared<masked_csr_t>(proc, CSR_MCOUNTINHIBIT, 0x7d, 0);
+   if (proc->extension_enabled_const(EXT_SSCOFPMF))
+     csrmap[CSR_SCOUNTOVF] = std::make_shared<scountovf_csr_t>(proc, CSR_SCOUNTOVF);
+   csrmap[CSR_MIE] = mie = std::make_shared<mie_csr_t>(proc, CSR_MIE);
+@@ -395,28 +397,29 @@ void state_t::reset(processor_t* const proc, reg_t max_isa)
+   if (proc->get_cfg().trigger_count > 0) {
+     csrmap[CSR_TDATA1] = std::make_shared<tdata1_csr_t>(proc, CSR_TDATA1);
+     csrmap[CSR_TDATA2] = tdata2 = std::make_shared<tdata2_csr_t>(proc, CSR_TDATA2);
+-    csrmap[CSR_TDATA3] = std::make_shared<tdata3_csr_t>(proc, CSR_TDATA3);
+-    csrmap[CSR_TINFO] = std::make_shared<tinfo_csr_t>(proc, CSR_TINFO);
+   } else {
+     csrmap[CSR_TDATA1] = std::make_shared<const_csr_t>(proc, CSR_TDATA1, 0);
+     csrmap[CSR_TDATA2] = tdata2 = std::make_shared<const_csr_t>(proc, CSR_TDATA2, 0);
+-    csrmap[CSR_TDATA3] = std::make_shared<const_csr_t>(proc, CSR_TDATA3, 0);
+-    csrmap[CSR_TINFO] = std::make_shared<const_csr_t>(proc, CSR_TINFO, 0);
+   }
++  // VeeR EL2 has no tdata3, tinfo and mcontext (design/dec/csrdecode_m)
+   unsigned scontext_length = (xlen == 32 ? 16 : 34); // debug spec suggests 16-bit for RV32 and 34-bit for RV64
+   csrmap[CSR_SCONTEXT] = scontext = std::make_shared<masked_csr_t>(proc, CSR_SCONTEXT, (reg_t(1) << scontext_length) - 1, 0);
+   unsigned hcontext_length = (xlen == 32 ? 6 : 13) + (proc->extension_enabled('H') ? 1 : 0); // debug spec suggest 7-bit (6-bit) for RV32 and 14-bit (13-bit) for RV64 with (without) H extension
+   csrmap[CSR_HCONTEXT] = std::make_shared<masked_csr_t>(proc, CSR_HCONTEXT, (reg_t(1) << hcontext_length) - 1, 0);
+-  csrmap[CSR_MCONTEXT] = mcontext = std::make_shared<proxy_csr_t>(proc, CSR_MCONTEXT, csrmap[CSR_HCONTEXT]);
++  mcontext = std::make_shared<proxy_csr_t>(proc, CSR_MCONTEXT, csrmap[CSR_HCONTEXT]);
+   debug_mode = false;
+   single_step = STEP_NONE;
+ 
+   csrmap[CSR_MSECCFG] = mseccfg = std::make_shared<mseccfg_csr_t>(proc, CSR_MSECCFG);
+ 
++  // VeeR EL2 has the PMP CSRs of its pmp_entries entries only
++  // (dec_pmp_out_of_range in design/dec/el2_dec_pmp_ctl.sv)
+   for (int i = 0; i < max_pmp; ++i) {
+-    csrmap[CSR_PMPADDR0 + i] = pmpaddr[i] = std::make_shared<pmpaddr_csr_t>(proc, CSR_PMPADDR0 + i);
++    pmpaddr[i] = std::make_shared<pmpaddr_csr_t>(proc, CSR_PMPADDR0 + i);
++    if ((reg_t)i < proc->n_pmp)
++      csrmap[CSR_PMPADDR0 + i] = pmpaddr[i];
+   }
+-  for (int i = 0; i < max_pmp; i += xlen / 8) {
++  for (int i = 0; (reg_t)i < proc->n_pmp; i += xlen / 8) {
+     reg_t addr = CSR_PMPCFG0 + i / 4;
+     csrmap[addr] = std::make_shared<pmpcfg_csr_t>(proc, addr);
+   }
+@@ -428,11 +431,11 @@ void state_t::reset(processor_t* const proc, reg_t max_isa)
+ 
+   csrmap[CSR_SEED] = std::make_shared<seed_csr_t>(proc, CSR_SEED);
+ 
+-  csrmap[CSR_MARCHID] = std::make_shared<const_csr_t>(proc, CSR_MARCHID, 5);
+-  csrmap[CSR_MIMPID] = std::make_shared<const_csr_t>(proc, CSR_MIMPID, 0);
+-  csrmap[CSR_MVENDORID] = std::make_shared<const_csr_t>(proc, CSR_MVENDORID, 0);
++  // VeeR EL2 values (design/dec/el2_dec_tlu_ctl.sv, CSR read mux); it has no mconfigptr
++  csrmap[CSR_MARCHID] = std::make_shared<const_csr_t>(proc, CSR_MARCHID, 0x10);
++  csrmap[CSR_MIMPID] = std::make_shared<const_csr_t>(proc, CSR_MIMPID, 0x4);
++  csrmap[CSR_MVENDORID] = std::make_shared<const_csr_t>(proc, CSR_MVENDORID, 0x45);
+   csrmap[CSR_MHARTID] = std::make_shared<const_csr_t>(proc, CSR_MHARTID, proc->get_id());
+-  csrmap[CSR_MCONFIGPTR] = std::make_shared<const_csr_t>(proc, CSR_MCONFIGPTR, 0);
+   if (proc->extension_enabled_const('U')) {
+     const reg_t menvcfg_mask = (proc->extension_enabled(EXT_ZICBOM) ? MENVCFG_CBCFE | MENVCFG_CBIE : 0) |
+                               (proc->extension_enabled(EXT_ZICBOZ) ? MENVCFG_CBZE : 0) |
+@@ -556,12 +559,7 @@ void processor_t::reset()
+   VU.reset();
+   in_wfi = false;
+ 
+-  if (n_pmp > 0) {
+-    // For backwards compatibility with software that is unaware of PMP,
+-    // initialize PMP to permit unprivileged access to all of memory.
+-    put_csr(CSR_PMPADDR0, ~reg_t(0));
+-    put_csr(CSR_PMPCFG0, PMP_R | PMP_W | PMP_X | PMP_NAPOT);
+-  }
++  // VeeR EL2 resets all PMP CSRs to 0 (design/dec/el2_dec_pmp_ctl.sv)
+ 
+   for (auto e : custom_extensions) // reset any extensions
+     e.second->reset();
+diff --git a/riscv/processor.h b/riscv/processor.h
+index cd53106d..e4b259fb 100644
+--- a/riscv/processor.h
++++ b/riscv/processor.h
+@@ -98,6 +98,7 @@ struct state_t
+   csr_t_p medeleg;
+   csr_t_p mideleg;
+   csr_t_p mcounteren;
++  csr_t_p mcountinhibit;
+   csr_t_p mevent[N_HPMCOUNTERS];
+   csr_t_p mnstatus;
+   csr_t_p mnepc;
+diff --git a/riscv/triggers.cc b/riscv/triggers.cc
+index 07cd6bf7..6feb31a5 100644
+--- a/riscv/triggers.cc
++++ b/riscv/triggers.cc
+@@ -161,6 +161,27 @@ void mcontrol_t::tdata1_write(processor_t * const proc, const reg_t val, const b
+   load = get_field(val, MCONTROL_LOAD);
+ }
+ 
++reg_t veer_mcontrol_t::tdata1_read(const processor_t * const proc) const noexcept {
++  return set_field(mcontrol_t::tdata1_read(proc), MCONTROL_MASKMAX(proc->get_xlen()), 0x1f);
++}
++
++void veer_mcontrol_t::tdata1_write(processor_t * const proc, const reg_t val, const bool allow_chain) noexcept {
++  auto xlen = proc->get_xlen();
++  dmode = get_field(val, CSR_MCONTROL_DMODE(xlen));
++  hit = get_field(val, CSR_MCONTROL_HIT);
++  select = get_field(val, MCONTROL_SELECT);
++  timing = false;
++  action = (dmode && (get_field(val, MCONTROL_ACTION) & 1)) ? ACTION_DEBUG_MODE : ACTION_DEBUG_EXCEPTION;
++  chain = index % 2 == 0 && allow_chain && get_field(val, MCONTROL_CHAIN);
++  match = (get_field(val, MCONTROL_MATCH) & 1) ? MATCH_NAPOT : MATCH_EQUAL;
++  m = get_field(val, MCONTROL_M);
++  s = false;
++  u = false;
++  execute = !select && get_field(val, MCONTROL_EXECUTE);
++  store = get_field(val, MCONTROL_STORE);
++  load = !select && get_field(val, MCONTROL_LOAD);
++}
++
+ bool mcontrol_common_t::simple_match(unsigned xlen, reg_t value) const {
+   switch (match) {
+     case MATCH_EQUAL:
+@@ -438,7 +459,7 @@ bool etrigger_t::simple_match(bool interrupt, reg_t bit) const
+ 
+ module_t::module_t(unsigned count) : triggers(count) {
+   for (unsigned i = 0; i < count; i++) {
+-    triggers[i] = new disabled_trigger_t();
++    triggers[i] = new veer_mcontrol_t(i);
+   }
+ }
+ 
+@@ -475,21 +496,15 @@ bool module_t::tdata1_write(unsigned index, const reg_t val) noexcept
+   }
+ 
+   // hardware should ignore writes that set dmode to 1 if the previous trigger has both dmode of 0 and chain of 1
+-  if (index > 0 && !triggers[index-1]->get_dmode() && triggers[index-1]->get_chain() && get_field(tdata1, CSR_TDATA1_DMODE(xlen)))
++  // (VeeR EL2 ignores them also outside debug mode, where dmode stays 0)
++  if (index > 0 && !triggers[index-1]->get_dmode() && triggers[index-1]->get_chain() && get_field(val, CSR_TDATA1_DMODE(xlen)))
+     return false;
+ 
+-  unsigned type = get_field(val, CSR_TDATA1_TYPE(xlen));
++  // VeeR EL2 triggers are always match control (type 2)
+   reg_t tdata2 = triggers[index]->tdata2_read(proc);
+   reg_t tdata3 = triggers[index]->tdata3_read(proc);
+   delete triggers[index];
+-  switch (type) {
+-    case CSR_TDATA1_TYPE_MCONTROL: triggers[index] = new mcontrol_t(); break;
+-    case CSR_TDATA1_TYPE_ICOUNT: triggers[index] = new icount_t(); break;
+-    case CSR_TDATA1_TYPE_ITRIGGER: triggers[index] = new itrigger_t(); break;
+-    case CSR_TDATA1_TYPE_ETRIGGER: triggers[index] = new etrigger_t(); break;
+-    case CSR_TDATA1_TYPE_MCONTROL6: triggers[index] = new mcontrol6_t(); break;
+-    default: triggers[index] = new disabled_trigger_t(); break;
+-  }
++  triggers[index] = new veer_mcontrol_t(index);
+ 
+   triggers[index]->tdata1_write(proc, tdata1, allow_chain);
+   triggers[index]->tdata2_write(proc, tdata2);
+diff --git a/riscv/triggers.h b/riscv/triggers.h
+index 199a3c2b..b151168e 100644
+--- a/riscv/triggers.h
++++ b/riscv/triggers.h
+@@ -230,6 +230,19 @@ public:
+   virtual void tdata1_write(processor_t * const proc, const reg_t val, const bool allow_chain) noexcept override;
+ };
+ 
++// The four triggers of VeeR EL2 (design/dec/el2_dec_tlu_ctl.sv, MTDATA1):
++// always match control, maskmax 0x1f, timing 0, action 0 or 1, match 0 or 1,
++// no s and u, no execute or load with select, and triggers 1 and 3 do not chain
++class veer_mcontrol_t : public mcontrol_t {
++public:
++  explicit veer_mcontrol_t(unsigned index) : index(index) {}
++  virtual reg_t tdata1_read(const processor_t * const proc) const noexcept override;
++  virtual void tdata1_write(processor_t * const proc, const reg_t val, const bool allow_chain) noexcept override;
++
++private:
++  unsigned index;
++};
++
+ class mcontrol6_t : public mcontrol_common_t {
+ public:
+   virtual reg_t tdata1_read(const processor_t * const proc) const noexcept override;

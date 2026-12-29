@@ -2358,7 +2358,7 @@ end
                            ({31{dpc_capture_pc}} & pc_r[31:1]) |
                            ({31{~dpc_capture_pc & dpc_capture_npc}} & npc_r[31:1]) );
 
-   rvdffe #(31)  dpc_ff (.*, .en(wr_dpc_r | dpc_capture_pc | dpc_capture_npc), .din(dpc_ns[31:1]), .dout(dpc[31:1]));
+   rvdffe #(31)  dpc_ff (.*, .clk(free_l2clk), .en(wr_dpc_r | dpc_capture_pc | dpc_capture_npc), .din(dpc_ns[31:1]), .dout(dpc[31:1]));
 
    // ----------------------------------------------------------------------
    // DICAWICS (R/W) (Only accessible in debug mode)

@@ -29,6 +29,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       tests: ${{ steps.select.outputs.tests }}
+      custom_tests: ${{ steps.select.outputs.custom_tests }}
     steps:
       - uses: actions/checkout@v4
       - name: Select tests
@@ -41,6 +42,7 @@ jobs:
             'mstatus_tw_rw,wfi_tw')
           echo "tests=$(jq -cn --argjson m "$M" --argjson u "$U" \
             '[$m[]|{name:., priv:"0"}] + [$u[]|{name:., priv:"1"}]')" | tee -a $GITHUB_OUTPUT
+          echo "custom_tests=$(jq -cn --argjson m "$M" '$m')" | tee -a $GITHUB_OUTPUT
 
   regression-tests:
     name: Regression exceptions tests
@@ -81,7 +83,7 @@ jobs:
           echo "PYTHONUNBUFFERED=$PYTHONUNBUFFERED" >> $GITHUB_ENV
           TEST_PATH=$RV_ROOT/test_results
           echo "TEST_PATH=$TEST_PATH" >> $GITHUB_ENV
-          echo "FULL_NAME=${{ matrix.bus }}-exceptions-${{ matrix.test.name }}-waypack${{ matrix.cache_waypack }}-umode${{ matrix.test.priv }}" >> $GITHUB_ENV
+          echo "FULL_NAME=${{ matrix.bus }}-exceptions-${{ matrix.test.name }}-waypack${{ matrix.cache_waypack }}${{ matrix.test.priv == '1' && '-umode1' || '' }}" >> $GITHUB_ENV
 
       - name: Run tests
         run: |
@@ -104,8 +106,8 @@ jobs:
 
   custom-regression-exceptions-tests:
     # GitHub cuts the job names at 100 characters, which hid the waypacks, results overwrites in the tests dashboard
-    name: Custom regression exceptions tests (${{ matrix.test.name }}, waypack${{ matrix.waypack }}, umode${{ matrix.test.priv }})
-    if: inputs.run_custom && needs.generate-matrix.outputs.tests != '[]'
+    name: Custom regression exceptions tests (${{ matrix.test }}, ${{ matrix.waypack }})
+    if: inputs.run_custom && needs.generate-matrix.outputs.custom_tests != '[]'
     needs: [generate-matrix]
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: antmicro/centos-dev-tools
@@ -113,7 +115,8 @@ jobs:
       fail-fast: false
       matrix:
         bus: ["axi"]
-        test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
+        test: ${{ fromJSON(needs.generate-matrix.outputs.custom_tests) }}
+        priv: ["0"]
         waypack: ["0", "1"]
     env:
       GHA_EXTERNAL_DISK: additional-tools
@@ -126,7 +129,7 @@ jobs:
       - name: Run tests
         run: _secret_custom_regression_exceptions_tests:21
         env:
-          TEST: ${{ matrix.test.name }}
+          TEST: ${{ matrix.test }}
           BUS: ${{ matrix.bus }}
-          PRIV: ${{ matrix.test.priv }}
+          PRIV: ${{ matrix.priv }}
           WAYPACK: ${{ matrix.waypack }}

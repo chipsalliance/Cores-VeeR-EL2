@@ -598,7 +598,7 @@ Refer to {ref}`tab-shadow-core-tracked-signals` for list of ports routed to the 
   - Write address
 * - dma_axi_awlen[7:0]
   - in
-  - Burst length
+  - Burst length (must be 0b0000_0000, bursts are not supported)
 * - dma_axi_awsize[2:0]
   - in
   - Burst size
@@ -625,7 +625,7 @@ Refer to {ref}`tab-shadow-core-tracked-signals` for list of ports routed to the 
   - Write strobes
 * - dma_axi_wlast
   - in
-  - Write last
+  - Write last (must be 1, bursts are not supported)
 * - *Write response channel signals*
   -
   -
@@ -658,7 +658,7 @@ Refer to {ref}`tab-shadow-core-tracked-signals` for list of ports routed to the 
   - Read address
 * - dma_axi_arlen[7:0]
   - in
-  - Burst length
+  - Burst length (must be 0b0000_0000, bursts are not supported)
 * - dma_axi_arsize[2:0]
   - in
   - Burst size
@@ -688,7 +688,7 @@ Refer to {ref}`tab-shadow-core-tracked-signals` for list of ports routed to the 
   - Read response
 * - dma_axi_rlast
   - out
-  - Read last
+  - Read last (hardwired to 1)
 * - ***AHB-Lite***
   -
   -

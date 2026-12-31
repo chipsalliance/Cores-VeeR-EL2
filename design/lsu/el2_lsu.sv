@@ -218,6 +218,7 @@ import el2_pkg::*;
    /*pragma coverage on*/
    input logic                             clk,                 // Clock only while core active.  Through one clock header.  For flops with    second clock header built in.  Connected to ACTIVE_L2CLK.
    input logic                             active_clk,          // Clock only while core active.  Through two clock headers. For flops without second clock header built in.
+   input logic                             free_l2clk,          // Clock always.                  Through one clock header.  For flops with    second header built in.
     input logic                             rst_l,               // reset, active low
 
     output logic [31:0] lsu_pmp_addr_start,
@@ -256,6 +257,7 @@ import el2_pkg::*;
    assign lsu_dccm_rd_ecc_double_err = lsu_double_ecc_error_r;
 
    logic        dccm_wr_rdbk_pend_ff;
+   logic        dccm_wr_rdbk_active;
 
    logic [31:0] picm_mask_data_m;
 
@@ -365,7 +367,7 @@ import el2_pkg::*;
                                                       (lsu_pkt_r.valid & ~lsu_pkt_r.dma)) &
                                                       lsu_bus_buffer_empty_any;
 
-   assign lsu_active = (lsu_pkt_m.valid | lsu_pkt_r.valid | ld_single_ecc_error_r_ff | dccm_wr_rdbk_pend_ff) | ~lsu_bus_buffer_empty_any;  // This includes DMA. Used for gating top clock
+   assign lsu_active = (lsu_pkt_m.valid | lsu_pkt_r.valid | ld_single_ecc_error_r_ff | dccm_wr_rdbk_pend_ff | dccm_wr_rdbk_active) | ~lsu_bus_buffer_empty_any;  // This includes DMA. Used for gating top clock
 
    // Instantiate the store buffer
    assign store_stbuf_reqvld_r = lsu_pkt_r.valid & lsu_pkt_r.store & addr_in_dccm_r & ~flush_r & (~lsu_pkt_r.dma | ((lsu_pkt_r.by | lsu_pkt_r.half) & ~lsu_double_ecc_error_r));

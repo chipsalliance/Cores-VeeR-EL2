@@ -1222,7 +1222,7 @@ Failing to do either leaves the DCLS protection unverified against logic-optimiz
 The DCLS feature and its associated memory integrity countermeasures are verified across:
 
 * Software DCLS [directed and fault-injection tests](https://github.com/chipsalliance/Cores-VeeR-EL2/tree/main/testbench/tests/dcls) (`dcls`, `dcls_skipped_signals`, `dcls_io_sweep`, `dcls_debug`, `dcls_error_ctrl`, `dcls_mubi_sweep`, `dcls_internal_state`, `dcls_regfile_read`, `dcls_ecc_asymmetric`) - cover the Main Core and Shadow Core lockstep execution flow, I/O boundary fault-injection sweeps, internal register/CSR comparison, and multi-bit boolean control signaling.
-* Software memory integrity [countermeasure tests](https://github.com/chipsalliance/Cores-VeeR-EL2/tree/main/testbench/tests) (`iccm_addr_xor`, `dccm_addr_xor`, `icache_infection`, `dccm_wr_readback`, `dccm_wr_readback_hazards`, `dccm_wr_readback_random`, `dccm_wr_readback_fault_dmi`, `dccm_wr_readback_sys_integ`) - cover address-XOR infection across ICCM, DCCM, and ICache as well as DCCM write-readback verification under DCLS.
+* Software memory integrity [countermeasure tests](https://github.com/chipsalliance/Cores-VeeR-EL2/tree/main/testbench/tests) (`iccm_addr_xor`, `dccm_addr_xor`, `icache_infection`, `dccm_wr_readback`, `dccm_wr_readback_hazards`, `dccm_wr_readback_random`, `dccm_wr_readback_fault_dmi`, `dccm_wr_readback_clock_gate`, `dccm_wr_readback_sys_integ`) - cover address-XOR infection across ICCM, DCCM, and ICache as well as DCCM write-readback verification under DCLS.
 * RTL `el2_veer_lockstep` [module tests](https://github.com/chipsalliance/Cores-VeeR-EL2/tree/main/verification/block/dcls) (`test_lockstep.py`) - cover the Shadow Core wrapper, reset sequencing, and multi-bit boolean control logic standalone.
 
 :::{list-table} Validation Plan
@@ -1419,5 +1419,5 @@ The DCLS feature and its associated memory integrity countermeasures are verifie
 * - Comments
   - Executed with `DCLS_ENABLE=1` and `DCCM_WR_READBACK=1`.
 * - Test Name
-  - `dccm_wr_readback`, `dccm_wr_readback_hazards`, `dccm_wr_readback_random`, `dccm_wr_readback_fault_dmi`, `dccm_wr_readback_sys_integ`
+  - `dccm_wr_readback`, `dccm_wr_readback_hazards`, `dccm_wr_readback_random`, `dccm_wr_readback_fault_dmi`, `dccm_wr_readback_clock_gate`, `dccm_wr_readback_sys_integ`
 :::

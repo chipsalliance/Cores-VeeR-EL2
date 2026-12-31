@@ -439,6 +439,9 @@ module el2_tmr_axi
     // TMR complex output inhibit
     input  el2_mubi_pkg::el2_mubi_t axi_output_inhibit,
 
+    // DMA bus clock enable
+    input  logic dma_bus_clk_en,
+
     // Incoming AXI request inhibit
     input  el2_mubi_pkg::el2_mubi_t dma_axi_inhibit,
 
@@ -1338,6 +1341,7 @@ module el2_tmr_axi
 
   // ......................................................
   // DMA AXI (incoming) transaction counter
+  // Handshakes take place only in cycles in which `dma_bus_clk_en` is set.
   el2_mubi_t dma_axi_aw_ahead;
   el2_mubi_t dma_axi_w_ahead;
   el2_mubi_t dma_axi_count_error_nc;
@@ -1346,20 +1350,20 @@ module el2_tmr_axi
     .clk_i          (free_l2clk),
     .rst_ni         (rst_l),
 
-    .axi_awvalid_i  (dma_axi_awvalid_int),
+    .axi_awvalid_i  (dma_axi_awvalid_int & dma_bus_clk_en),
     .axi_awready_i  (dma_axi_awready_int),
 
-    .axi_wvalid_i   (dma_axi_wvalid_int),
+    .axi_wvalid_i   (dma_axi_wvalid_int & dma_bus_clk_en),
     .axi_wready_i   (dma_axi_wready_int),
     .axi_wlast_i    (dma_axi_wlast_int),
 
-    .axi_bvalid_i   (dma_axi_bvalid_int),
+    .axi_bvalid_i   (dma_axi_bvalid_int & dma_bus_clk_en),
     .axi_bready_i   (dma_axi_bready_int),
 
-    .axi_arvalid_i  (dma_axi_arvalid_int),
+    .axi_arvalid_i  (dma_axi_arvalid_int & dma_bus_clk_en),
     .axi_arready_i  (dma_axi_arready_int),
 
-    .axi_rvalid_i   (dma_axi_rvalid_int),
+    .axi_rvalid_i   (dma_axi_rvalid_int & dma_bus_clk_en),
     .axi_rready_i   (dma_axi_rready_int),
     .axi_rlast_i    (dma_axi_rlast_int),
 

@@ -3680,6 +3680,7 @@ module tb_top
         integer mailbox_sym_requested;
         integer test_halt;
         integer test_lsu_clk_ratio;
+        integer test_mpc_step;
         logic [31:0] symbol_address;
 
         core_clk = 1'b0;
@@ -3695,6 +3696,8 @@ module tb_top
         lsu_bus_clk_en = 1'b1;
         test_halt = $test$plusargs("test_halt");
         test_lsu_clk_ratio = $test$plusargs("test_lsu_clk_ratio");
+        test_mpc_step = $test$plusargs("test_mpc_step");
+        mpc_reset_run_req = (test_mpc_step == 0);
         mailbox_sym_requested = 0;
         sym_mailbox_found = 0;
         sym_mailbox_addr = 32'd0;
@@ -3817,6 +3820,38 @@ module tb_top
             wait(o_debug_mode_status == 1'b0);
         end
 
+`ifndef GATELEVEL_DUT
+        // The MPC keeps the core in Debug Mode after reset. The debugger requests a
+        // single step before (i = 0) or after (i = 1) the run request of the MPC
+        if (test_mpc_step) begin
+            for (int i = 0; i < 2; i++) begin
+                // The Debug Module leaves reset after the core
+                wait(porst_l_combined == 1'b1 && o_debug_mode_status == 1'b1);
+                dmi_write(7'h10, 32'h0000_0001);  // dmcontrol: activate the Debug Module
+                dmi_write(7'h10, 32'h8000_0001);  // dmcontrol: halt
+                dmi_write(7'h10, 32'h0000_0001);
+                dmi_write(7'h04, 32'h4000_0007);  // dcsr.step = 1
+                dmi_write(7'h17, 32'h0023_07b0);
+                mpc_debug_run_req = (i == 1);
+                dmi_write(7'h10, 32'h4000_0001);  // dmcontrol: resume
+                mpc_debug_run_req = 1'b1;
+                repeat (500) @(negedge core_clk);
+                if (!mpc_debug_run_ack) $fatal(1, "No MPC run acknowledgment for single step %0d", i);
+                if (!o_debug_mode_status) $fatal(1, "No return to Debug Mode after single step %0d", i);
+                mpc_debug_run_req = 1'b0;
+                if (i == 0) begin
+                    rst_l = 1'b0;
+                    #(30 * HALF_NS);
+                    rst_l = 1'b1;
+                end
+            end
+            dmi_write(7'h04, 32'h4000_0003);  // dcsr.step = 0
+            dmi_write(7'h17, 32'h0023_07b0);
+            dmi_write(7'h10, 32'h4000_0001);
+            if (o_debug_mode_status) $fatal(1, "The core does not run after the single step");
+        end
+`endif
+
         if (test_lsu_clk_ratio) begin
             // Re-align to mid-phase: after the test_halt waits we are on a clock
             // edge, and the changes below must not race with it
@@ -3835,6 +3870,23 @@ module tb_top
             rst_l = 1'b1;
         end
     end
+
+`ifndef GATELEVEL_DUT
+    // Write to a register of the Debug Module
+    task dmi_write(input logic [6:0] addr, input logic [31:0] data);
+        @(negedge core_clk);
+        force rvtop_wrapper.rvtop.dmi_reg_addr = addr;
+        force rvtop_wrapper.rvtop.dmi_reg_wdata = data;
+        force rvtop_wrapper.rvtop.dmi_reg_wr_en = 1'b1;
+        force rvtop_wrapper.rvtop.dmi_reg_en = 1'b1;
+        @(negedge core_clk);
+        release rvtop_wrapper.rvtop.dmi_reg_en;
+        release rvtop_wrapper.rvtop.dmi_reg_wr_en;
+        release rvtop_wrapper.rvtop.dmi_reg_wdata;
+        release rvtop_wrapper.rvtop.dmi_reg_addr;
+        repeat (50) @(negedge core_clk);
+    endtask
+`endif
 
     initial begin
         forever #(HALF_NS) core_clk = ~core_clk;
@@ -4221,7 +4273,7 @@ veer_wrapper rvtop_wrapper (
     .mpc_debug_halt_req     ( mpc_debug_halt_req),
     .mpc_debug_run_ack      ( mpc_debug_run_ack),
     .mpc_debug_run_req      ( mpc_debug_run_req),
-    .mpc_reset_run_req      ( 1'b1),             // Start running after reset
+    .mpc_reset_run_req      ( mpc_reset_run_req), // Start running after reset
     .debug_brkpt_status     (debug_brkpt_status),
 
 `ifdef RV_DCCM_WR_READBACK

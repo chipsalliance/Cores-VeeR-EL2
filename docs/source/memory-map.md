@@ -1202,6 +1202,11 @@ For example, external masters could be DMA controllers or other CPU cores locate
 The DMA slave port allows read/write access to the core's ICCM and DCCM.
 However, the PIC memory-mapped control registers are not accessible via the DMA port.
 
+The AXI4 DMA slave port supports single-beat read and write transactions only.
+External AXI4 masters must set AWLEN and ARLEN to zero and assert WLAST for every write data transfer.
+Multi-beat burst transactions are not supported and must be decomposed into individual single-beat transactions before reaching the DMA slave port.
+The port does not check AWLEN and ARLEN: a burst is not rejected, and the additional data beats of a write burst are paired with the addresses of later writes, which then store the wrong data.
+
 ### Write Alignment Rules
 
 For writes to the ICCM and DCCM through the DMA slave port, accesses must be 32- or 64-bit aligned, and 32 bits (word) or 64 bits (double-word), respectively, wide to avoid read-modify-write operations for ECC generation.

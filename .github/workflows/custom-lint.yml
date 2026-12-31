@@ -13,11 +13,34 @@ defaults:
     shell: bash
 
 jobs:
+  Detect-Changes:
+    name: Detect changed paths
+    runs-on: ubuntu-24.04
+    outputs:
+      code_changed: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Filter changed paths
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          predicate-quantifier: 'every'
+          filters: |
+            code:
+              - '!docs/**'
+              - '!.github/scripts/Dockerfile'
+
   run-lint:
     name: Run lint
+    needs: Detect-Changes
     if: >
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.owner.login == 'chipsalliance'
+      needs.Detect-Changes.outputs.code_changed == 'true' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.owner.login == 'chipsalliance')
     runs-on: [ self-hosted, Linux, X64, gcp-custom-runners ]
     container: antmicro/centos-dev-tools
     env:

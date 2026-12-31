@@ -383,12 +383,15 @@ jobs:
       - name: Generate fault injection campaign
         run: make -f "$RV_ROOT/tools/Makefile" faultergeist
 
+      # Disable assertions in the faultergeist simulations
+      # Errors are injected into the design at random, which breaks assertions
+      # in the code written without upsets in mind
       - name: Build and run simulation with fault injection
         run: |
           source $ZEPHYR_VENV_BASE/.venv/bin/activate
           make ${ZEPHYR_CONFIG:+ZEPHYR_CONFIG="$ZEPHYR_CONFIG"} \
             -f "$RV_ROOT/tools/Makefile" \
-            TB_MAX_CYCLES="${TB_MAX_CYCLES:-}" TEST="$TEST_NAME" assert=1 verilator
+            TB_MAX_CYCLES="${TB_MAX_CYCLES:-}" TEST="$TEST_NAME" assert=0 verilator
 
       - name: Collect artifacts
         if: always()

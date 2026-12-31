@@ -31,8 +31,8 @@ for umode in ${USER_MODES[@]}; do
     for test in ${TESTS[@]}; do
         if [[ "$umode" == "1" ]]; then
             PARAMS="-set=user_mode=1 -set=smepmp=1 $PARAMS"
-        # csr_mseccfg test is only available in user mode
-        elif [[ "$test" == "csr_mseccfg" ]]; then
+        # these tests are only available in user mode
+        elif [[ "$test" == "csr_mseccfg" || "$test" == "ebreak_user_mode" ]]; then
             continue
         fi
         $MAKE_CMD clean >/dev/null

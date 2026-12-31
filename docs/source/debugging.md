@@ -1538,7 +1538,7 @@ This register is mapped to the standard read/write CSR address space.
   - 0
 * - ebreaku
   - 12
-  - Not implemented
+  - Not implemented. `ebreak` in U-mode always raises a breakpoint exception.
   - R
   - 0
 * - stepie

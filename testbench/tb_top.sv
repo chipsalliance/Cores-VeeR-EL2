@@ -4600,6 +4600,64 @@ axi_lsu_dma_bridge # (RV_MUX_BUS_TAG, RV_MUX_BUS_TAG) bridge(
 
 `include "ccm_macros.svh"
 
+`ifndef GATELEVEL_DUT
+    // Mailbox 0xA1: set dcsr.ebreakm the way a debugger does. Halt through the
+    // Debug Module, write dcsr and then x2 with abstract commands, and resume.
+    // A failed dcsr write blocks the x2 write, so a nonzero x2 tells the program
+    // that ebreakm is set. Each step drives one DMI write on the bus that comes
+    // out of the JTAG DTM.
+    int unsigned ebreakm_step;
+    logic        tb_dmi_wr;
+    logic [6:0]  tb_dmi_addr;
+    logic [31:0] tb_dmi_wdata;
+
+    always_comb begin
+        tb_dmi_wr = 1'b1;
+        case (ebreakm_step)
+            1:  {tb_dmi_addr, tb_dmi_wdata} = {7'h10, 32'h0000_0001}; // dmcontrol: dmactive
+            2:  {tb_dmi_addr, tb_dmi_wdata} = {7'h10, 32'h8000_0001}; // dmcontrol: haltreq
+            5:  {tb_dmi_addr, tb_dmi_wdata} = {7'h04, 32'h0000_8003}; // data0: dcsr with ebreakm set
+            6:  {tb_dmi_addr, tb_dmi_wdata} = {7'h17, 32'h0023_07b0}; // command: write data0 to dcsr
+            26: {tb_dmi_addr, tb_dmi_wdata} = {7'h17, 32'h0023_1002}; // command: write data0 to x2
+            46: {tb_dmi_addr, tb_dmi_wdata} = {7'h10, 32'h4000_0001}; // dmcontrol: resumereq
+            default: begin
+                tb_dmi_wr = 1'b0;
+                {tb_dmi_addr, tb_dmi_wdata} = '0;
+            end
+        endcase
+    end
+
+    always @(negedge core_clk or negedge rst_l) begin
+        if (!rst_l) begin
+            release rvtop_wrapper.rvtop.dmi_en;
+            release rvtop_wrapper.rvtop.dmi_wr_en;
+            release rvtop_wrapper.rvtop.dmi_addr;
+            release rvtop_wrapper.rvtop.dmi_wdata;
+            ebreakm_step <= 0;
+        end else if (ebreakm_step == 0) begin
+            if (mailbox_write && (mailbox_data[7:0] == 8'hA1)) begin
+                force rvtop_wrapper.rvtop.dmi_en    = tb_dmi_wr;
+                force rvtop_wrapper.rvtop.dmi_wr_en = tb_dmi_wr;
+                force rvtop_wrapper.rvtop.dmi_addr  = tb_dmi_addr;
+                force rvtop_wrapper.rvtop.dmi_wdata = tb_dmi_wdata;
+                ebreakm_step <= 1;
+            end
+        end else if (ebreakm_step == 3) begin
+            if (`VEER.dbg.dmstatus_reg[9]) ebreakm_step <= 4; // dmstatus.allhalted, the DM takes data0 a cycle later
+        end else if (ebreakm_step == 47) begin
+            if (!o_debug_mode_status) begin // resumed
+                release rvtop_wrapper.rvtop.dmi_en;
+                release rvtop_wrapper.rvtop.dmi_wr_en;
+                release rvtop_wrapper.rvtop.dmi_addr;
+                release rvtop_wrapper.rvtop.dmi_wdata;
+                ebreakm_step <= 0;
+            end
+        end else begin
+            ebreakm_step <= ebreakm_step + 1;
+        end
+    end
+`endif
+
 `ifdef RV_DCCM_WR_READBACK
 task write_dccm_word(input [31:0] addr, input [31:0] val);
 `ifdef RV_DCCM_ADDR_XOR

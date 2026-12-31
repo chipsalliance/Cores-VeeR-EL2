@@ -56,8 +56,8 @@ module el2_dec_pmp_ctl
    output logic        dec_pmp_read_d,    // pmp CSR address match
    output logic        dec_pmp_out_of_range, // this access targets an entry > pt.PMP_ENTRIES
 
-   output el2_pmp_cfg_pkt_t pmp_pmpcfg  [pt.PMP_ENTRIES],
-   output logic [31:0]      pmp_pmpaddr [pt.PMP_ENTRIES],
+   output el2_pmp_cfg_pkt_t pmp_pmpcfg  [pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1],
+   output logic [31:0]      pmp_pmpaddr [pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1],
 
    // Excluding scan_mode from coverage as its usage is determined by the integrator of the VeeR core.
    /*pragma coverage off*/
@@ -111,7 +111,7 @@ module el2_dec_pmp_ctl
    //  [7:0] : PMP entry (x*4 + 0) configuration
 
    localparam PMPCFG       = 12'h3a0;
-   localparam PMP_ENTRIES_WIDTH = $clog2(pt.PMP_ENTRIES);
+   localparam PMP_ENTRIES_WIDTH = pt.PMP_ENTRIES > 1 ? $clog2(pt.PMP_ENTRIES) : 1;
 
    assign wr_pmpcfg_r = dec_csr_wen_r_mod & (dec_csr_wraddr_r[11:4] == PMPCFG[11:4]);
    assign wr_pmpcfg_group = dec_csr_wraddr_r[3:0]; // selects group of 4 pmpcfg entries (group 1 -> entries 4-7; up to 16 groups)

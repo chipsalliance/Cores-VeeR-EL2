@@ -301,8 +301,8 @@ import el2_pkg::*;
 `endif
 
    // pmp
-   output el2_pmp_cfg_pkt_t pmp_pmpcfg  [pt.PMP_ENTRIES],
-   output logic [31:0]      pmp_pmpaddr [pt.PMP_ENTRIES]
+   output el2_pmp_cfg_pkt_t pmp_pmpcfg  [pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1],
+   output logic [31:0]      pmp_pmpaddr [pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1]
    );
 
    logic         clk_override, e4e5_int_clk, nmi_fir_type, nmi_lsu_load_type, nmi_lsu_store_type, nmi_int_detected_f, nmi_lsu_load_type_f,
@@ -2015,7 +2015,7 @@ end
    end
 
    logic  pmp_any_region_locked;
-   assign pmp_any_region_locked = |pmp_region_locked;
+   assign pmp_any_region_locked = (pt.PMP_ENTRIES > 0) && |pmp_region_locked;
 
    // mseccfg
    assign wr_mseccfg_r = dec_csr_wen_r_mod & (dec_csr_wraddr_r[11:0] == MSECCFG);

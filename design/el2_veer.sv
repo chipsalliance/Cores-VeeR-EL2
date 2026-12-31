@@ -913,8 +913,8 @@ import el2_pkg::*;
    assign        icm_clk_override = dec_tlu_icm_clk_override;    // icache/iccm memory
 
   // PMP Signals
-  el2_pmp_cfg_pkt_t       pmp_pmpcfg  [pt.PMP_ENTRIES];
-  logic [31:0]            pmp_pmpaddr [pt.PMP_ENTRIES];
+  el2_pmp_cfg_pkt_t       pmp_pmpcfg  [pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1];
+  logic [31:0]            pmp_pmpaddr [pt.PMP_ENTRIES > 0 ? pt.PMP_ENTRIES : 1];
   logic [31:0]            pmp_chan_addr [3];
   el2_pmp_type_pkt_t      pmp_chan_type [3];
   logic                   pmp_chan_err  [3];

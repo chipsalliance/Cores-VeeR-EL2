@@ -57,6 +57,13 @@ jobs:
         test: ${{ fromJSON(needs.generate-matrix.outputs.tests) }}
         coverage: ["all"]
         cache_waypack: ["0", "1"]
+        include:
+          # A stuck ICCM bit, with another number of banks than the default
+          - bus: "axi"
+            test: {name: "iccm_stuck_bit", priv: "0"}
+            coverage: "all"
+            cache_waypack: "0"
+            iccm_num_banks: "8"
     env:
       DEBIAN_FRONTEND: "noninteractive"
       CCACHE_DIR: "/opt/regression/.cache/"
@@ -88,6 +95,7 @@ jobs:
       - name: Run tests
         run: |
           export RV_ROOT=`pwd`
+          export ICCM_NUM_BANKS="${{ matrix.iccm_num_banks }}"
           .github/scripts/run_regression_test.sh $TEST_PATH ${{ matrix.bus }} ${{ matrix.test.name }} ${{ matrix.coverage }} ${{ matrix.test.priv }} ${{ matrix.cache_waypack }}
 
       - name: Prepare coverage data

@@ -92,6 +92,12 @@ run_regression_test(){
         COMMON_PARAMS="-set iccm_addr_xor=1 ${COMMON_PARAMS}"
     fi
 
+    # ICCM_NUM_BANKS may not be set
+    ICCM_NUM_BANKS="${ICCM_NUM_BANKS:-}"
+    if [[ -n "${ICCM_NUM_BANKS}" ]]; then
+        COMMON_PARAMS="-set iccm_num_banks=${ICCM_NUM_BANKS} ${COMMON_PARAMS}"
+    fi
+
     # DCCM_ADDR_XOR may not be set
     set +u
     if [[ -z "${DCCM_ADDR_XOR}" ]]; then

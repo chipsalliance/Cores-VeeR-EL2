@@ -241,8 +241,8 @@ function int get_dccm_bank(input[31:0] addr,  output int bank_idx);
 endfunction
 
 function int get_iccm_bank(input[31:0] addr,  output int bank_idx);
-`ifdef RV_DCCM_NUM_BANKS_2
-    bank_idx = int'(addr[`RV_DCCM_BITS-1:3]);
+`ifdef RV_ICCM_NUM_BANKS_2
+    bank_idx = int'(addr[`RV_ICCM_BITS-1:3]);
     return int'( addr[2]);
 `elsif RV_ICCM_NUM_BANKS_4
     bank_idx = int'(addr[`RV_ICCM_BITS-1:4]);

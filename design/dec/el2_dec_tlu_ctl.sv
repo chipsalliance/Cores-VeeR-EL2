@@ -2084,18 +2084,17 @@ end
 
    rvdffe #(16)  mfdc_ff (.*, .en(wr_mfdc_r), .din({mfdc_ns[15:0]}), .dout(mfdc_int[15:0]));
 
-   // flip poweron value of bit 6 for AXI build
-   if(pt.BUILD_AXI4==1) begin : axi4
-      // flip poweron valid of bit 12
-         assign mfdc_ns[15:0] = {~dec_csr_wrdata_r[18:16], dec_csr_wrdata_r[12], dec_csr_wrdata_r[11:7], ~dec_csr_wrdata_r[6], dec_csr_wrdata_r[5:0]};
-         assign mfdc[18:0] = {~mfdc_int[15:13], 3'b0, mfdc_int[12], mfdc_int[11:7], ~mfdc_int[6], mfdc_int[5:0]};
-   end
-   else begin
-      // flip poweron valid of bit 12
-         assign mfdc_ns[15:0] = {~dec_csr_wrdata_r[18:16],dec_csr_wrdata_r[12:0]};
-         assign mfdc[18:0] = {~mfdc_int[15:13], 3'b0, mfdc_int[12:0]};
-   end
-
+   // Only implemented fields are writable. Bit 6 resets high on AXI4.
+   assign mfdc_ns[15:8] = {~dec_csr_wrdata_r[18:16], dec_csr_wrdata_r[12:11], 2'b0, dec_csr_wrdata_r[8]};
+`ifdef RV_DCCM_WR_READBACK
+   assign mfdc_ns[7] = dec_csr_wrdata_r[7];
+`else
+   assign mfdc_ns[7] = 1'b0;
+`endif
+   assign mfdc_ns[6] = dec_csr_wrdata_r[6] ^ (pt.BUILD_AXI4 == 1);
+   assign mfdc_ns[5:0] = {2'b0, dec_csr_wrdata_r[3:2], 1'b0, dec_csr_wrdata_r[0]};
+   assign mfdc[18:0] = {~mfdc_int[15:13], 3'b0, mfdc_int[12:7],
+                        mfdc_int[6] ^ (pt.BUILD_AXI4 == 1), mfdc_int[5:0]};
 
    assign dec_tlu_dma_qos_prty[2:0] = mfdc[18:16];
    assign dec_tlu_trace_disable = mfdc[12];

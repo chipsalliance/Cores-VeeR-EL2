@@ -1,0 +1,3591 @@
+{
+  "units": {
+    "duration": "s"
+  },
+  "jobs": {
+    "Test-Bazel-Rules-HDL-Flow": {
+      "Run EL2 Bazel-Rules-HDL Place and Route Flow (AXI, axi4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119709702",
+        "duration": 2550
+      },
+      "Run EL2 Bazel-Rules-HDL Place and Route Flow (AHB, ahb_lite)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119709775",
+        "duration": 2351
+      }
+    },
+    "Test-TMR-Faultergeist-Campaign": {
+      "Build Faultergeist": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119892669",
+        "duration": 77
+      },
+      "Build Yosys": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119892687",
+        "duration": 87
+      },
+      "TMR synthesis": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120679224",
+        "duration": 363
+      },
+      "TMR Faultergeist fault campaign tests (hello_world, 2, 15, 10us)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159131917643",
+        "duration": 396
+      },
+      "TMR Faultergeist fault campaign tests (dhry, 0, 200, 10ms, 100000000)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159131917692",
+        "duration": 458
+      },
+      "TMR Faultergeist fault campaign tests (cmark, 2, 200, 10ms, 100000000)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159131917839",
+        "duration": 705
+      }
+    },
+    "Test-TMR-Regression": {
+      "Reset reordering (axi, dhry, all, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119892676",
+        "duration": 3165
+      },
+      "Reset reordering (axi, hello_world, all, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119892715",
+        "duration": 645
+      },
+      "Reset reordering (axi, dhry, all, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119892721",
+        "duration": 2778
+      },
+      "Reset reordering (axi, hello_world, all, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119892805",
+        "duration": 684
+      },
+      "Regression tests (axi, csr_misa, all, 0, +veer_upsets)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966562",
+        "duration": 562
+      },
+      "Regression tests (axi, csr_misa, all, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966583",
+        "duration": 793
+      },
+      "Regression tests (axi, csr_misa, all, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966604",
+        "duration": 782
+      },
+      "Regression tests (axi, csr_mstatus, all, 1, +veer_upsets)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966619",
+        "duration": 740
+      },
+      "Regression tests (axi, bitmanip, all, 0, +veer_upsets)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966657",
+        "duration": 712
+      },
+      "Regression tests (axi, csr_mstatus, all, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966686",
+        "duration": 844
+      },
+      "Regression tests (axi, bitmanip, all, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966689",
+        "duration": 601
+      },
+      "Regression tests (axi, csr_misa, all, 1, +veer_upsets)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966710",
+        "duration": 687
+      },
+      "Regression tests (axi, bitmanip, all, 1, +veer_upsets)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966735",
+        "duration": 603
+      },
+      "Regression tests (axi, bitmanip, all, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119966744",
+        "duration": 803
+      }
+    },
+    "Test-RISCOF": {
+      "Run RISCOF tests (all)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119892967",
+        "duration": 1674
+      }
+    },
+    "Test-OpenOCD": {
+      "Run OpenOCD tests (all, ahb_lite)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893049",
+        "duration": 1847
+      },
+      "Run OpenOCD tests (all, axi4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893051",
+        "duration": 1596
+      },
+      "Run Custom OpenOCD tests (axi4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893292",
+        "duration": 759
+      }
+    },
+    "Test-Renode": {
+      "tests": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893105",
+        "duration": 143
+      }
+    },
+    "Test-Verification": {
+      "Custom verification tests (axi, test_pyuvm)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893201",
+        "duration": 387
+      },
+      "Custom verification tests (ahb, test_pyuvm)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893246",
+        "duration": 393
+      },
+      "Verification tests (axi, test_pyuvm, all)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893358",
+        "duration": 911
+      },
+      "Verification tests (ahb, test_pyuvm, all)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893581",
+        "duration": 1246
+      }
+    },
+    "Test-Zephyr": {
+      "base-tests (1, zephyr_philosophers)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893297",
+        "duration": 241
+      },
+      "base-tests (1, zephyr_philosophers, +veer_upsets)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893408",
+        "duration": 229
+      },
+      "base-tests (0, zephyr_hello_world)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893424",
+        "duration": 165
+      },
+      "base-tests (0, zephyr_philosophers)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893427",
+        "duration": 160
+      },
+      "base-tests (1, zephyr_hello_world)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893450",
+        "duration": 281
+      },
+      "base-tests (1, zephyr_hello_world, +veer_upsets)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893490",
+        "duration": 229
+      },
+      "Test fault injection to recovery FSM (26, 50)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940291",
+        "duration": 908
+      },
+      "Test fault injection to recovery FSM (151, 175)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940297",
+        "duration": 743
+      },
+      "Test fault injection to recovery FSM (176, 200)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940305",
+        "duration": 873
+      },
+      "Test fault injection to recovery FSM (101, 125)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940341",
+        "duration": 747
+      },
+      "Test fault injection to recovery FSM (0, 26)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940351",
+        "duration": 793
+      },
+      "Test fault injection to recovery FSM (76, 100)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940361",
+        "duration": 743
+      },
+      "Test fault injection to recovery FSM (126, 150)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940369",
+        "duration": 749
+      },
+      "Test fault injection to recovery FSM (51, 75)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940375",
+        "duration": 758
+      },
+      "Test fault injection to recovery FSM (201, 225)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940421",
+        "duration": 559
+      },
+      "Test fault injection to recovery FSM (226, 250)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119940525",
+        "duration": 757
+      }
+    },
+    "Test-UVM": {
+      "UVM tests": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119893439",
+        "duration": 993
+      }
+    },
+    "Test-Exceptions-Regression": {
+      "Custom regression exceptions tests (dside_size_misaligned_access_to_non_idempotent_address, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119946910",
+        "duration": 426
+      },
+      "Custom regression exceptions tests (iside_fetch_precise_bus_error, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119946924",
+        "duration": 450
+      },
+      "Custom regression exceptions tests (dside_size_misaligned_access_to_non_idempotent_address, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119946947",
+        "duration": 407
+      },
+      "Custom regression exceptions tests (iside_fetch_precise_bus_error, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119946951",
+        "duration": 509
+      },
+      "Custom regression exceptions tests (machine_external_ints, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119946954",
+        "duration": 445
+      },
+      "Regression exceptions tests (axi, dbus_nonblocking_load_error, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119946975",
+        "duration": 318
+      },
+      "Regression exceptions tests (axi, dside_size_misaligned_access_to_non_idempotent_address, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119946983",
+        "duration": 306
+      },
+      "Regression exceptions tests (axi, machine_external_ints, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947001",
+        "duration": 330
+      },
+      "Custom regression exceptions tests (machine_external_ints, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947008",
+        "duration": 430
+      },
+      "Regression exceptions tests (axi, machine_external_ints, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947027",
+        "duration": 310
+      },
+      "Regression exceptions tests (axi, iside_fetch_precise_bus_error, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947035",
+        "duration": 318
+      },
+      "Regression exceptions tests (axi, read_only_csr_exception, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947040",
+        "duration": 317
+      },
+      "Custom regression exceptions tests (read_only_csr_exception, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947053",
+        "duration": 445
+      },
+      "Regression exceptions tests (axi, read_only_csr_exception, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947058",
+        "duration": 336
+      },
+      "Regression exceptions tests (axi, dbus_nonblocking_load_error, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947062",
+        "duration": 330
+      },
+      "Regression exceptions tests (axi, dside_size_misaligned_access_to_non_idempotent_address, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947064",
+        "duration": 260
+      },
+      "Custom regression exceptions tests (read_only_csr_exception, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947065",
+        "duration": 402
+      },
+      "Regression exceptions tests (axi, iside_fetch_precise_bus_error, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947080",
+        "duration": 324
+      },
+      "Custom regression exceptions tests (dbus_nonblocking_load_error, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947117",
+        "duration": 452
+      },
+      "Custom regression exceptions tests (dbus_nonblocking_load_error, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947220",
+        "duration": 458
+      }
+    },
+    "Test-Regression Cache Waypack 0 Num Ways 2": {
+      "Regression tests (axi, insns, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947652",
+        "duration": 397
+      },
+      "Regression tests (axi, cmark_dccm, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947653",
+        "duration": 533
+      },
+      "Regression tests (axi, csr_misa, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947661",
+        "duration": 266
+      },
+      "Regression tests (axi, cmark_dccm, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947680",
+        "duration": 479
+      },
+      "Regression tests (axi, csr_mstatus, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947716",
+        "duration": 343
+      },
+      "Regression tests (ahb, cmark_dccm, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947720",
+        "duration": 500
+      },
+      "Regression tests (axi, pmp, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947742",
+        "duration": 1813
+      },
+      "Regression tests (axi, pmp, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947744",
+        "duration": 834
+      },
+      "Regression tests (ahb, csr_mstatus, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947755",
+        "duration": 358
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947783",
+        "duration": 316
+      },
+      "Regression tests (ahb, cmark_dccm, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947826",
+        "duration": 508
+      },
+      "Regression tests (ahb, insns, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947828",
+        "duration": 341
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947866",
+        "duration": 344
+      },
+      "Regression tests (ahb, pmp, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947905",
+        "duration": 1015
+      },
+      "Regression tests (ahb, pmp, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947924",
+        "duration": 2029
+      },
+      "Regression tests (axi, icache_ecc, all, 0, 0, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119947997",
+        "duration": 334
+      },
+      "Custom regression tests (axi, irq, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948334",
+        "duration": 458
+      },
+      "Custom regression tests (axi, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948357",
+        "duration": 440
+      },
+      "Custom regression tests (axi, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948362",
+        "duration": 427
+      },
+      "Regression tests (axi, csr_misa, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948376",
+        "duration": 346
+      },
+      "Custom regression tests (axi, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948382",
+        "duration": 456
+      },
+      "Custom regression tests (axi, cmark, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948397",
+        "duration": 579
+      },
+      "Custom regression tests (axi, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948406",
+        "duration": 423
+      },
+      "Custom regression tests (axi, cmark, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948448",
+        "duration": 546
+      },
+      "Custom regression tests (axi, cmark, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948457",
+        "duration": 577
+      },
+      "Custom regression tests (ahb, cmark, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948492",
+        "duration": 576
+      },
+      "Custom regression tests (axi, irq, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948496",
+        "duration": 455
+      },
+      "Custom regression tests (ahb, cmark, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948501",
+        "duration": 575
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948508",
+        "duration": 440
+      },
+      "Custom regression tests (axi, icache, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948523",
+        "duration": 447
+      },
+      "Custom regression tests (axi, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948536",
+        "duration": 622
+      },
+      "Custom regression tests (axi, irq, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948541",
+        "duration": 467
+      },
+      "Custom regression tests (ahb, irq, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948542",
+        "duration": 463
+      },
+      "Custom regression tests (axi, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948550",
+        "duration": 606
+      },
+      "Custom regression tests (ahb, cmark, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948555",
+        "duration": 574
+      },
+      "Custom regression tests (axi, icache, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948569",
+        "duration": 441
+      },
+      "Custom regression tests (axi, irq, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948572",
+        "duration": 456
+      },
+      "Custom regression tests (axi, icache, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948573",
+        "duration": 464
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948587",
+        "duration": 444
+      },
+      "Custom regression tests (ahb, irq, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948601",
+        "duration": 460
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948606",
+        "duration": 448
+      },
+      "Custom regression tests (ahb, cmark, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948644",
+        "duration": 580
+      },
+      "Custom regression tests (ahb, icache, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948657",
+        "duration": 449
+      },
+      "Custom regression tests (ahb, irq, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948682",
+        "duration": 461
+      },
+      "Custom regression tests (ahb, irq, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948693",
+        "duration": 450
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948695",
+        "duration": 541
+      },
+      "Custom regression tests (axi, icache, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948696",
+        "duration": 453
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948743",
+        "duration": 636
+      },
+      "Custom regression tests (ahb, icache, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948744",
+        "duration": 450
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948762",
+        "duration": 641
+      },
+      "Custom regression tests (axi, cmark, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948786",
+        "duration": 560
+      },
+      "Custom regression tests (ahb, icache, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948787",
+        "duration": 454
+      },
+      "Custom regression tests (ahb, icache, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948811",
+        "duration": 453
+      }
+    },
+    "Test-Microarchitectural": {
+      "Run custom TMR Microarchitectural tests (tmr_dmi:tmr_dmi)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119948855",
+        "duration": 423
+      },
+      "Microarchitectural tests (block/dec_ib)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949000",
+        "duration": 218
+      },
+      "TMR microarchitectural tests (ecc_counter:ecc_counter)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949005",
+        "duration": 240
+      },
+      "Microarchitectural tests (block/pic_gw)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949021",
+        "duration": 222
+      },
+      "Run custom TMR Microarchitectural tests (tmr_pic:tmr_pic)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949030",
+        "duration": 376
+      },
+      "Run custom Microarchitectural tests (block/dec_ib)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949053",
+        "duration": 365
+      },
+      "Microarchitectural tests (block/pmp)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949054",
+        "duration": 309
+      },
+      "TMR microarchitectural tests (tmr_pic:tmr_pic)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949060",
+        "duration": 194
+      },
+      "TMR microarchitectural tests (tmr_dmi:tmr_dmi)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949066",
+        "duration": 232
+      },
+      "Microarchitectural tests (block/exu_mul)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949102",
+        "duration": 221
+      },
+      "Run custom Microarchitectural tests (block/pic_gw)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949123",
+        "duration": 388
+      },
+      "Run custom TMR Microarchitectural tests (ecc_counter:ecc_counter)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949144",
+        "duration": 386
+      },
+      "Run custom Microarchitectural tests (block/pmp)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949159",
+        "duration": 400
+      },
+      "Run custom Microarchitectural tests (block/dcls)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949167",
+        "duration": 394
+      },
+      "Run custom Microarchitectural tests (block/exu_mul)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949170",
+        "duration": 366
+      },
+      "Microarchitectural tests (block/dcls)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119949175",
+        "duration": 1397
+      }
+    },
+    "Test-Regression Cache Waypack 0 Num Ways 4": {
+      "Regression tests (axi, csr_mstatus, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970343",
+        "duration": 282
+      },
+      "Regression tests (axi, insns, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970345",
+        "duration": 388
+      },
+      "Regression tests (ahb, cmark_dccm, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970360",
+        "duration": 475
+      },
+      "Regression tests (axi, pmp, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970383",
+        "duration": 1478
+      },
+      "Regression tests (ahb, insns, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970384",
+        "duration": 393
+      },
+      "Regression tests (axi, cmark_dccm, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970410",
+        "duration": 500
+      },
+      "Regression tests (ahb, cmark_dccm, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970424",
+        "duration": 392
+      },
+      "Regression tests (axi, pmp, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970425",
+        "duration": 914
+      },
+      "Regression tests (ahb, pmp, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970442",
+        "duration": 837
+      },
+      "Regression tests (axi, csr_misa, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970443",
+        "duration": 324
+      },
+      "Regression tests (axi, cmark_dccm, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970462",
+        "duration": 570
+      },
+      "Regression tests (axi, icache_ecc, all, 0, 0, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970488",
+        "duration": 358
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970532",
+        "duration": 375
+      },
+      "Regression tests (ahb, csr_mstatus, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970539",
+        "duration": 336
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970540",
+        "duration": 261
+      },
+      "Regression tests (ahb, pmp, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970552",
+        "duration": 1871
+      },
+      "Regression tests (axi, csr_misa, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119970578",
+        "duration": 373
+      },
+      "Custom regression tests (axi, cmark, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971327",
+        "duration": 554
+      },
+      "Custom regression tests (axi, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971381",
+        "duration": 443
+      },
+      "Custom regression tests (axi, cmark, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971382",
+        "duration": 570
+      },
+      "Custom regression tests (axi, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971423",
+        "duration": 438
+      },
+      "Custom regression tests (axi, irq, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971437",
+        "duration": 436
+      },
+      "Custom regression tests (axi, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971442",
+        "duration": 427
+      },
+      "Custom regression tests (axi, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971443",
+        "duration": 610
+      },
+      "Custom regression tests (axi, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971445",
+        "duration": 449
+      },
+      "Custom regression tests (axi, icache, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971447",
+        "duration": 441
+      },
+      "Custom regression tests (ahb, cmark, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971449",
+        "duration": 580
+      },
+      "Custom regression tests (axi, cmark, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971450",
+        "duration": 569
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971455",
+        "duration": 442
+      },
+      "Custom regression tests (axi, irq, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971473",
+        "duration": 452
+      },
+      "Custom regression tests (axi, irq, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971478",
+        "duration": 473
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971479",
+        "duration": 441
+      },
+      "Custom regression tests (axi, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971484",
+        "duration": 617
+      },
+      "Custom regression tests (ahb, cmark, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971485",
+        "duration": 578
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971492",
+        "duration": 437
+      },
+      "Custom regression tests (axi, icache, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971494",
+        "duration": 446
+      },
+      "Custom regression tests (ahb, irq, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971519",
+        "duration": 433
+      },
+      "Custom regression tests (ahb, irq, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971531",
+        "duration": 448
+      },
+      "Custom regression tests (ahb, icache, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971534",
+        "duration": 453
+      },
+      "Custom regression tests (ahb, cmark, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971536",
+        "duration": 579
+      },
+      "Custom regression tests (axi, irq, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971546",
+        "duration": 448
+      },
+      "Custom regression tests (ahb, cmark, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971555",
+        "duration": 580
+      },
+      "Custom regression tests (ahb, irq, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971558",
+        "duration": 448
+      },
+      "Custom regression tests (axi, cmark, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971574",
+        "duration": 599
+      },
+      "Custom regression tests (axi, icache, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971577",
+        "duration": 451
+      },
+      "Custom regression tests (ahb, icache, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971589",
+        "duration": 455
+      },
+      "Custom regression tests (axi, icache, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971591",
+        "duration": 453
+      },
+      "Custom regression tests (ahb, irq, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971595",
+        "duration": 441
+      },
+      "Custom regression tests (ahb, icache, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971608",
+        "duration": 460
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971628",
+        "duration": 644
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971641",
+        "duration": 648
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971645",
+        "duration": 426
+      },
+      "Custom regression tests (ahb, icache, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119971649",
+        "duration": 448
+      }
+    },
+    "Test-Regression Cache Waypack 1 Num Ways 2": {
+      "Regression tests (axi, pmp, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979486",
+        "duration": 821
+      },
+      "Regression tests (ahb, cmark_dccm, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979497",
+        "duration": 442
+      },
+      "Regression tests (axi, cmark_dccm, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979498",
+        "duration": 538
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979499",
+        "duration": 352
+      },
+      "Regression tests (axi, csr_misa, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979500",
+        "duration": 284
+      },
+      "Regression tests (ahb, csr_mstatus, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979524",
+        "duration": 284
+      },
+      "Regression tests (axi, cmark_dccm, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979530",
+        "duration": 474
+      },
+      "Regression tests (axi, pmp, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979534",
+        "duration": 1781
+      },
+      "Regression tests (ahb, insns, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979541",
+        "duration": 341
+      },
+      "Regression tests (axi, insns, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979543",
+        "duration": 336
+      },
+      "Regression tests (ahb, cmark_dccm, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979546",
+        "duration": 447
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979553",
+        "duration": 316
+      },
+      "Regression tests (axi, csr_misa, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979567",
+        "duration": 307
+      },
+      "Regression tests (ahb, pmp, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979591",
+        "duration": 1977
+      },
+      "Regression tests (axi, csr_mstatus, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979607",
+        "duration": 333
+      },
+      "Regression tests (axi, icache_ecc, all, 0, 0, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979636",
+        "duration": 269
+      },
+      "Regression tests (ahb, pmp, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119979653",
+        "duration": 757
+      },
+      "Custom regression tests (axi, cmark, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980172",
+        "duration": 543
+      },
+      "Custom regression tests (axi, cmark, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980202",
+        "duration": 551
+      },
+      "Custom regression tests (axi, cmark, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980222",
+        "duration": 555
+      },
+      "Custom regression tests (axi, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980235",
+        "duration": 623
+      },
+      "Custom regression tests (axi, irq, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980236",
+        "duration": 452
+      },
+      "Custom regression tests (axi, icache, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980250",
+        "duration": 438
+      },
+      "Custom regression tests (axi, irq, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980252",
+        "duration": 445
+      },
+      "Custom regression tests (axi, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980255",
+        "duration": 438
+      },
+      "Custom regression tests (axi, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980265",
+        "duration": 414
+      },
+      "Custom regression tests (axi, cmark, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980270",
+        "duration": 570
+      },
+      "Custom regression tests (axi, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980272",
+        "duration": 446
+      },
+      "Custom regression tests (ahb, cmark, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980275",
+        "duration": 530
+      },
+      "Custom regression tests (ahb, irq, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980299",
+        "duration": 482
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980305",
+        "duration": 446
+      },
+      "Custom regression tests (axi, irq, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980306",
+        "duration": 453
+      },
+      "Custom regression tests (ahb, cmark, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980333",
+        "duration": 572
+      },
+      "Custom regression tests (ahb, irq, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980335",
+        "duration": 466
+      },
+      "Custom regression tests (axi, icache, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980341",
+        "duration": 452
+      },
+      "Custom regression tests (axi, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980345",
+        "duration": 601
+      },
+      "Custom regression tests (ahb, cmark, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980354",
+        "duration": 553
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980356",
+        "duration": 445
+      },
+      "Custom regression tests (axi, icache, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980359",
+        "duration": 449
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980373",
+        "duration": 431
+      },
+      "Custom regression tests (ahb, irq, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980387",
+        "duration": 416
+      },
+      "Custom regression tests (axi, irq, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980393",
+        "duration": 448
+      },
+      "Custom regression tests (ahb, icache, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980401",
+        "duration": 380
+      },
+      "Custom regression tests (axi, icache, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980402",
+        "duration": 412
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980409",
+        "duration": 642
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980415",
+        "duration": 358
+      },
+      "Custom regression tests (ahb, icache, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980417",
+        "duration": 459
+      },
+      "Custom regression tests (ahb, icache, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980420",
+        "duration": 443
+      },
+      "Custom regression tests (axi, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980433",
+        "duration": 413
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980437",
+        "duration": 626
+      },
+      "Custom regression tests (ahb, icache, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980456",
+        "duration": 460
+      },
+      "Custom regression tests (ahb, irq, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980475",
+        "duration": 456
+      },
+      "Custom regression tests (ahb, cmark, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119980489",
+        "duration": 550
+      }
+    },
+    "Test-Regression Cache Waypack 1 Num Ways 4": {
+      "Regression tests (axi, cmark_dccm, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983177",
+        "duration": 482
+      },
+      "Regression tests (axi, csr_misa, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983181",
+        "duration": 294
+      },
+      "Regression tests (ahb, cmark_dccm, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983200",
+        "duration": 450
+      },
+      "Regression tests (ahb, csr_mstatus, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983201",
+        "duration": 293
+      },
+      "Regression tests (axi, cmark_dccm, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983207",
+        "duration": 546
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983232",
+        "duration": 262
+      },
+      "Regression tests (ahb, cmark_dccm, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983238",
+        "duration": 438
+      },
+      "Regression tests (axi, insns, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983240",
+        "duration": 303
+      },
+      "Regression tests (axi, pmp, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983242",
+        "duration": 1764
+      },
+      "Regression tests (axi, csr_mstatus, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983253",
+        "duration": 344
+      },
+      "Regression tests (axi, pmp, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983261",
+        "duration": 953
+      },
+      "Regression tests (ahb, insns, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983291",
+        "duration": 295
+      },
+      "Regression tests (axi, csr_misa, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983298",
+        "duration": 324
+      },
+      "Regression tests (ahb, pmp, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983315",
+        "duration": 1956
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983316",
+        "duration": 321
+      },
+      "Regression tests (axi, icache_ecc, all, 0, 0, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983342",
+        "duration": 344
+      },
+      "Regression tests (ahb, pmp, all, 0, 1, +test_halt)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983377",
+        "duration": 1271
+      },
+      "Custom regression tests (axi, cmark, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983940",
+        "duration": 525
+      },
+      "Custom regression tests (axi, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983954",
+        "duration": 396
+      },
+      "Custom regression tests (axi, cmark, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983981",
+        "duration": 536
+      },
+      "Custom regression tests (axi, irq, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119983996",
+        "duration": 415
+      },
+      "Custom regression tests (axi, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984000",
+        "duration": 427
+      },
+      "Custom regression tests (axi, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984019",
+        "duration": 419
+      },
+      "Custom regression tests (axi, icache, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984033",
+        "duration": 405
+      },
+      "Custom regression tests (axi, cmark, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984038",
+        "duration": 511
+      },
+      "Custom regression tests (axi, icache, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984059",
+        "duration": 484
+      },
+      "Custom regression tests (axi, irq, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984079",
+        "duration": 419
+      },
+      "Custom regression tests (ahb, irq, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984090",
+        "duration": 424
+      },
+      "Custom regression tests (axi, icache, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984101",
+        "duration": 470
+      },
+      "Custom regression tests (axi, irq, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984102",
+        "duration": 415
+      },
+      "Custom regression tests (ahb, cmark, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984117",
+        "duration": 523
+      },
+      "Custom regression tests (axi, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984118",
+        "duration": 576
+      },
+      "Custom regression tests (ahb, irq, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984124",
+        "duration": 419
+      },
+      "Custom regression tests (axi, irq, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984133",
+        "duration": 425
+      },
+      "Custom regression tests (axi, cmark, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984141",
+        "duration": 528
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984145",
+        "duration": 410
+      },
+      "Custom regression tests (ahb, cmark, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984146",
+        "duration": 551
+      },
+      "Custom regression tests (axi, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984153",
+        "duration": 411
+      },
+      "Custom regression tests (ahb, irq, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984162",
+        "duration": 418
+      },
+      "Custom regression tests (axi, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984165",
+        "duration": 613
+      },
+      "Custom regression tests (ahb, cmark, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984169",
+        "duration": 548
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984175",
+        "duration": 594
+      },
+      "Custom regression tests (axi, icache, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984176",
+        "duration": 474
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984177",
+        "duration": 420
+      },
+      "Custom regression tests (ahb, icache, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984193",
+        "duration": 423
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984223",
+        "duration": 470
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984228",
+        "duration": 602
+      },
+      "Custom regression tests (ahb, icache, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984231",
+        "duration": 414
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984236",
+        "duration": 416
+      },
+      "Custom regression tests (ahb, cmark, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984238",
+        "duration": 547
+      },
+      "Custom regression tests (ahb, irq, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984240",
+        "duration": 440
+      },
+      "Custom regression tests (ahb, icache, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984260",
+        "duration": 426
+      },
+      "Custom regression tests (ahb, icache, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159119984358",
+        "duration": 432
+      }
+    },
+    "Test-DCLS-Regression": {
+      "Regression tests (DCLS + ICCM address-XOR) (ahb, hello_world_iccm, all, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006104",
+        "duration": 372
+      },
+      "Custom regression tests (DCLS + ICCM address-XOR) (ahb, hello_world_iccm, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006195",
+        "duration": 422
+      },
+      "Regression tests (DCLS + ICCM address-XOR) (axi, hello_world_iccm, all, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006198",
+        "duration": 365
+      },
+      "Regression tests (DCLS + Regfile Read) (axi, dcls_regfile_read, 1, 1, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006252",
+        "duration": 1018
+      },
+      "Custom regression tests (DCLS + DCCM address-XOR) (axi, hello_world_dccm, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006254",
+        "duration": 414
+      },
+      "Custom regression tests (DCLS + ICCM address-XOR) (axi, hello_world_iccm, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006268",
+        "duration": 419
+      },
+      "Regression tests (DCLS + Regfile Read) (axi, dcls_discrepancy_latency, 0, 0, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006321",
+        "duration": 768
+      },
+      "Regression tests (DCLS + Regfile Read) (ahb, dcls_discrepancy_latency, 0, 0, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006346",
+        "duration": 525
+      },
+      "Regression tests (DCLS + Regfile Read) (ahb, dcls_regfile_read, 1, 0, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006351",
+        "duration": 859
+      },
+      "Regression tests (DCLS + DCCM address-XOR) (ahb, hello_world_dccm, all, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006356",
+        "duration": 367
+      },
+      "Regression tests (DCLS + Regfile Read) (axi, dcls_regfile_read, 1, 0, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006371",
+        "duration": 798
+      },
+      "Regression tests (DCLS + Regfile Read) (ahb, dcls_regfile_read, 1, 1, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006385",
+        "duration": 1035
+      },
+      "Regression tests (DCLS + DCCM address-XOR) (axi, hello_world_dccm, all, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006387",
+        "duration": 423
+      },
+      "Custom regression tests (DCLS + DCCM address-XOR) (ahb, hello_world_dccm, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006419",
+        "duration": 417
+      },
+      "Custom regression tests (DCLS + Regfile Read) (ahb, dcls_regfile_read, 1, 0, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006455",
+        "duration": 600
+      },
+      "Custom regression tests (DCLS + Regfile Read) (axi, dcls_regfile_read, 1, 0, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006525",
+        "duration": 603
+      },
+      "Custom regression tests (DCLS + Regfile Read) (ahb, dcls_discrepancy_latency, 0, 0, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006542",
+        "duration": 622
+      },
+      "Custom regression tests (DCLS + Regfile Read) (axi, dcls_discrepancy_latency, 0, 0, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006576",
+        "duration": 621
+      },
+      "Custom regression tests (DCLS + Regfile Read) (ahb, dcls_regfile_read, 1, 1, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006609",
+        "duration": 621
+      },
+      "Custom regression tests (DCLS + Regfile Read) (axi, dcls_regfile_read, 1, 1, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120006612",
+        "duration": 623
+      },
+      "Regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_hazards, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007033",
+        "duration": 351
+      },
+      "Regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_sys_integ, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007063",
+        "duration": 415
+      },
+      "Regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_hazards, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007075",
+        "duration": 295
+      },
+      "Regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_fuzz, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007097",
+        "duration": 1045
+      },
+      "Regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_sys_integ, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007098",
+        "duration": 401
+      },
+      "Regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007100",
+        "duration": 290
+      },
+      "Regression tests (DCLS + DCCM write readback) (axi, hello_world_dccm, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007134",
+        "duration": 357
+      },
+      "Regression tests (DCLS + DCCM write readback) (ahb, hello_world_dccm, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007142",
+        "duration": 368
+      },
+      "Regression tests (DCLS + DCCM write readback) (axi, ecc, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007149",
+        "duration": 404
+      },
+      "Regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_fault_dmi, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007152",
+        "duration": 381
+      },
+      "Regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007161",
+        "duration": 359
+      },
+      "Regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_random, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007194",
+        "duration": 426
+      },
+      "Regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_random, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007197",
+        "duration": 483
+      },
+      "Regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_fuzz, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007219",
+        "duration": 1047
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007223",
+        "duration": 691
+      },
+      "Regression tests (DCLS + DCCM write readback) (ahb, ecc, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007225",
+        "duration": 347
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007285",
+        "duration": 734
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007286",
+        "duration": 643
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007297",
+        "duration": 577
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007301",
+        "duration": 661
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007316",
+        "duration": 541
+      },
+      "Regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_fault_dmi, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007323",
+        "duration": 437
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007342",
+        "duration": 717
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007344",
+        "duration": 763
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007345",
+        "duration": 837
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007349",
+        "duration": 377
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007350",
+        "duration": 370
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007353",
+        "duration": 540
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007373",
+        "duration": 436
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007401",
+        "duration": 769
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007420",
+        "duration": 516
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_random, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007423",
+        "duration": 464
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007434",
+        "duration": 416
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_fuzz, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007442",
+        "duration": 897
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007449",
+        "duration": 530
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_hazards, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007450",
+        "duration": 432
+      },
+      "Regression tests (DCLS extended) (axi, dcls_skipped_signals, all, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007451",
+        "duration": 767
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007459",
+        "duration": 399
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007461",
+        "duration": 521
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007469",
+        "duration": 414
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_fault_dmi, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007471",
+        "duration": 441
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_sys_integ, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007488",
+        "duration": 413
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_fault_dmi, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007490",
+        "duration": 459
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (axi, ecc, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007509",
+        "duration": 425
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_sys_integ, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007516",
+        "duration": 440
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (axi, dccm_wr_readback_hazards, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007520",
+        "duration": 422
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_fuzz, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007550",
+        "duration": 838
+      },
+      "DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007564",
+        "duration": 719
+      },
+      "DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007570",
+        "duration": 447
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (ahb, hello_world_dccm, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007581",
+        "duration": 414
+      },
+      "DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007593",
+        "duration": 537
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (ahb, dccm_wr_readback_random, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007597",
+        "duration": 483
+      },
+      "DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007599",
+        "duration": 583
+      },
+      "DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007604",
+        "duration": 778
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (axi, hello_world_dccm, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007605",
+        "duration": 430
+      },
+      "DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007622",
+        "duration": 776
+      },
+      "DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007634",
+        "duration": 783
+      },
+      "DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007640",
+        "duration": 501
+      },
+      "DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007642",
+        "duration": 723
+      },
+      "DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007651",
+        "duration": 503
+      },
+      "DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007661",
+        "duration": 523
+      },
+      "Custom regression tests (DCLS + DCCM write readback) (ahb, ecc, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007680",
+        "duration": 437
+      },
+      "DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007694",
+        "duration": 664
+      },
+      "DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007699",
+        "duration": 394
+      },
+      "DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007702",
+        "duration": 491
+      },
+      "DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007706",
+        "duration": 516
+      },
+      "DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007720",
+        "duration": 689
+      },
+      "DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007726",
+        "duration": 365
+      },
+      "DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007741",
+        "duration": 388
+      },
+      "DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007786",
+        "duration": 373
+      },
+      "DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007794",
+        "duration": 544
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007827",
+        "duration": 605
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007844",
+        "duration": 574
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007853",
+        "duration": 597
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007854",
+        "duration": 601
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120007888",
+        "duration": 639
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008010",
+        "duration": 613
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008042",
+        "duration": 611
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008078",
+        "duration": 467
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008095",
+        "duration": 624
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008111",
+        "duration": 483
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008131",
+        "duration": 479
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008197",
+        "duration": 471
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008201",
+        "duration": 600
+      },
+      "Regression tests (DCLS extended) (ahb, dcls_skipped_signals, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008206",
+        "duration": 387
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008215",
+        "duration": 482
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008225",
+        "duration": 512
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008248",
+        "duration": 479
+      },
+      "Custom DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008306",
+        "duration": 699
+      },
+      "Custom DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008308",
+        "duration": 513
+      },
+      "Custom regression tests (DCLS extended) (axi, dcls_skipped_signals, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008310",
+        "duration": 601
+      },
+      "Custom DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008313",
+        "duration": 522
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008316",
+        "duration": 470
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008324",
+        "duration": 476
+      },
+      "Custom regression tests (DCLS extended) (ahb, dcls_skipped_signals, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008368",
+        "duration": 459
+      },
+      "Custom DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008372",
+        "duration": 495
+      },
+      "Custom DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008396",
+        "duration": 564
+      },
+      "Custom DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008420",
+        "duration": 513
+      },
+      "Custom DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008431",
+        "duration": 522
+      },
+      "Custom DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008487",
+        "duration": 442
+      },
+      "Custom DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008495",
+        "duration": 440
+      },
+      "Custom DCLS MUBI Regression (axi, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008521",
+        "duration": 511
+      },
+      "Custom DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008530",
+        "duration": 532
+      },
+      "Custom DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008537",
+        "duration": 529
+      },
+      "Custom DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008553",
+        "duration": 469
+      },
+      "Custom DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008564",
+        "duration": 440
+      },
+      "Custom DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008568",
+        "duration": 481
+      },
+      "Custom DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008579",
+        "duration": 480
+      },
+      "Custom DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008587",
+        "duration": 441
+      },
+      "Custom DCLS MUBI Regression (axi, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008591",
+        "duration": 441
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_infection, all, 1, 0, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008613",
+        "duration": 482
+      },
+      "Custom DCLS MUBI Regression (ahb, 32, 0x55555555, 0xAAAAAAAA, dcls_mubi_sweep, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008652",
+        "duration": 446
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_infection, all, 1, 0, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008704",
+        "duration": 424
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_infection, all, 1, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008712",
+        "duration": 418
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_infection, all, 1, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008739",
+        "duration": 465
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_infection, all, 1, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008761",
+        "duration": 489
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_infection, all, 1, 0, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008765",
+        "duration": 470
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_infection, all, 1, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008779",
+        "duration": 427
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_infection, all, 1, 0, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008795",
+        "duration": 444
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, all, 1, 0, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008796",
+        "duration": 382
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, all, 1, 0, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008867",
+        "duration": 388
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, all, 1, 0, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008875",
+        "duration": 484
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, all, 1, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008904",
+        "duration": 493
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, all, 1, 0, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008929",
+        "duration": 353
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, all, 1, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008932",
+        "duration": 352
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, all, 1, 0, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008937",
+        "duration": 488
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, all, 1, 0, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008947",
+        "duration": 414
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, all, 1, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008970",
+        "duration": 466
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, all, 1, 0, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008976",
+        "duration": 443
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, all, 1, 0, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008981",
+        "duration": 385
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, all, 1, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008985",
+        "duration": 406
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, all, 1, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120008998",
+        "duration": 443
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, all, 1, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009000",
+        "duration": 427
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, all, 1, 0, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009035",
+        "duration": 351
+      },
+      "Custom DCLS MUBI Regression (ahb, 4, 0xE, 0x1, dcls_mubi_sweep, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009073",
+        "duration": 503
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, all, 1, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009106",
+        "duration": 510
+      },
+      "Regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, all, 1, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009108",
+        "duration": 487
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, all, 1, 0, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009115",
+        "duration": 414
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, all, 1, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009126",
+        "duration": 507
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, all, 1, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009129",
+        "duration": 514
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, all, 1, 0, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009148",
+        "duration": 387
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, all, 1, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009153",
+        "duration": 499
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_infection, 1, 0, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009155",
+        "duration": 463
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_infection, 1, 0, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009163",
+        "duration": 430
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, all, 1, 0, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009196",
+        "duration": 498
+      },
+      "Regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, all, 1, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009199",
+        "duration": 423
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, 1, 0, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009220",
+        "duration": 412
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, 1, 0, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009241",
+        "duration": 420
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, 1, 0, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009268",
+        "duration": 522
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_infection, 1, 0, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009277",
+        "duration": 437
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_infection, 1, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009292",
+        "duration": 438
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_infection, 1, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009304",
+        "duration": 430
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, 1, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009325",
+        "duration": 469
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, 1, 0, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009327",
+        "duration": 410
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_infection, 1, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009354",
+        "duration": 437
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, 1, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009355",
+        "duration": 414
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, 1, 0, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009364",
+        "duration": 441
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, 1, 0, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009382",
+        "duration": 480
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, 1, 0, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009388",
+        "duration": 419
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, 1, 0, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009395",
+        "duration": 566
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_infection, 1, 0, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009400",
+        "duration": 561
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, 1, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009420",
+        "duration": 439
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, 1, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009424",
+        "duration": 766
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, 1, 0, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009434",
+        "duration": 417
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, 1, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009454",
+        "duration": 461
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, 1, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009482",
+        "duration": 562
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_infection, 1, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009490",
+        "duration": 443
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, 1, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009491",
+        "duration": 418
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (axi, icache_dcls_boundary, 1, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009493",
+        "duration": 429
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, 1, 0, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009502",
+        "duration": 472
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, 1, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009505",
+        "duration": 421
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, 1, 0, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009518",
+        "duration": 470
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, 1, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009519",
+        "duration": 424
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_infection, 1, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009529",
+        "duration": 450
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, 1, 0, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009530",
+        "duration": 426
+      },
+      "Custom regression tests (DCLS + ICache address-XOR) (ahb, icache_dcls_boundary, 1, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009538",
+        "duration": 420
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 0, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009565",
+        "duration": 430
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 1, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009600",
+        "duration": 425
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009613",
+        "duration": 411
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009632",
+        "duration": 427
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 2, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009639",
+        "duration": 433
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009640",
+        "duration": 442
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 1, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009642",
+        "duration": 439
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 0, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009648",
+        "duration": 420
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 4, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009693",
+        "duration": 409
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 2, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009697",
+        "duration": 769
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 3, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009704",
+        "duration": 425
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 4, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009706",
+        "duration": 429
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 2, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009714",
+        "duration": 428
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 4, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009722",
+        "duration": 423
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009727",
+        "duration": 423
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 3, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009729",
+        "duration": 434
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 1, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009736",
+        "duration": 508
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009763",
+        "duration": 417
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 2, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009772",
+        "duration": 425
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009783",
+        "duration": 441
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 0, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009785",
+        "duration": 776
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 3, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009800",
+        "duration": 424
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 3, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009803",
+        "duration": 429
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 3, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009816",
+        "duration": 420
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009817",
+        "duration": 431
+      },
+      "Custom regression tests (axi, csr_misa, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009827",
+        "duration": 492
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 3, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009842",
+        "duration": 457
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, 1, 4, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009855",
+        "duration": 437
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 1, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009871",
+        "duration": 772
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 3, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009895",
+        "duration": 430
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 2, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009897",
+        "duration": 440
+      },
+      "Custom regression tests (axi, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009899",
+        "duration": 855
+      },
+      "Custom regression tests (axi, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009908",
+        "duration": 409
+      },
+      "Custom regression tests (axi, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009929",
+        "duration": 437
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 2, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009935",
+        "duration": 763
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 4, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009947",
+        "duration": 423
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 3, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009955",
+        "duration": 413
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 4, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009956",
+        "duration": 419
+      },
+      "Custom regression tests (axi, csr_misa, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009969",
+        "duration": 428
+      },
+      "Custom regression tests (axi, csr_misa, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009976",
+        "duration": 413
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 4, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009981",
+        "duration": 452
+      },
+      "Custom regression tests (axi, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009988",
+        "duration": 413
+      },
+      "Custom regression tests (axi, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009989",
+        "duration": 459
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 4, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120009990",
+        "duration": 420
+      },
+      "Custom regression tests (axi, csr_misa, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010005",
+        "duration": 409
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 2, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010010",
+        "duration": 444
+      },
+      "Custom regression tests (axi, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010012",
+        "duration": 833
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 0, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010016",
+        "duration": 422
+      },
+      "Custom regression tests (axi, bitmanip, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010027",
+        "duration": 444
+      },
+      "Custom regression tests (axi, csr_misa, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010033",
+        "duration": 407
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 2, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010036",
+        "duration": 429
+      },
+      "Custom regression tests (axi, bitmanip, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010037",
+        "duration": 405
+      },
+      "Custom regression tests (axi, bitmanip, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010045",
+        "duration": 422
+      },
+      "Custom regression tests (axi, bitmanip, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010049",
+        "duration": 405
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010056",
+        "duration": 431
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010070",
+        "duration": 427
+      },
+      "Custom regression tests (axi, perf_counters, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010084",
+        "duration": 874
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010098",
+        "duration": 418
+      },
+      "Custom regression tests (axi, bitmanip, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010111",
+        "duration": 426
+      },
+      "Custom regression tests (axi, bitmanip, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010116",
+        "duration": 410
+      },
+      "Custom regression tests (axi, bitmanip, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010128",
+        "duration": 460
+      },
+      "Custom regression tests (axi, csr_misa, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010151",
+        "duration": 420
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010152",
+        "duration": 419
+      },
+      "Custom regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010153",
+        "duration": 411
+      },
+      "Custom regression tests (axi, bitmanip, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010161",
+        "duration": 425
+      },
+      "Custom regression tests (axi, perf_counters, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010164",
+        "duration": 860
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010165",
+        "duration": 476
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010166",
+        "duration": 430
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010171",
+        "duration": 431
+      },
+      "Custom regression tests (axi, perf_counters, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010190",
+        "duration": 907
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010194",
+        "duration": 418
+      },
+      "Custom regression tests (ahb, csr_misa, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010205",
+        "duration": 418
+      },
+      "Custom regression tests (axi, bitmanip, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010207",
+        "duration": 427
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010228",
+        "duration": 825
+      },
+      "Custom regression tests (ahb, csr_misa, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010232",
+        "duration": 426
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010399",
+        "duration": 890
+      },
+      "Custom regression tests (ahb, bitmanip, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010434",
+        "duration": 412
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010439",
+        "duration": 1087
+      },
+      "Regression tests (axi, csr_misa, all, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010441",
+        "duration": 413
+      },
+      "Custom regression tests (ahb, bitmanip, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010452",
+        "duration": 351
+      },
+      "Custom regression tests (ahb, bitmanip, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010458",
+        "duration": 421
+      },
+      "Custom regression tests (ahb, bitmanip, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010460",
+        "duration": 369
+      },
+      "Regression tests (axi, csr_misa, all, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010461",
+        "duration": 405
+      },
+      "Custom regression tests (ahb, bitmanip, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010469",
+        "duration": 407
+      },
+      "Custom regression tests (ahb, bitmanip, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010473",
+        "duration": 455
+      },
+      "Custom regression tests (ahb, bitmanip, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010474",
+        "duration": 427
+      },
+      "Regression tests (axi, csr_misa, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010484",
+        "duration": 676
+      },
+      "Custom regression tests (ahb, bitmanip, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010489",
+        "duration": 418
+      },
+      "Regression tests (axi, csr_misa, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010491",
+        "duration": 298
+      },
+      "Custom regression tests (ahb, bitmanip, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010520",
+        "duration": 421
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010537",
+        "duration": 950
+      },
+      "Regression tests (axi, csr_misa, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010543",
+        "duration": 380
+      },
+      "Regression tests (axi, csr_misa, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010548",
+        "duration": 371
+      },
+      "Regression tests (axi, csr_misa, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010552",
+        "duration": 360
+      },
+      "Custom regression tests (ahb, bitmanip, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010591",
+        "duration": 420
+      },
+      "Regression tests (axi, csr_misa, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010608",
+        "duration": 346
+      },
+      "Custom regression tests (ahb, perf_counters, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010609",
+        "duration": 946
+      },
+      "Regression tests (axi, csr_misa, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010648",
+        "duration": 384
+      },
+      "Regression tests (axi, perf_counters, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010653",
+        "duration": 2456
+      },
+      "Regression tests (axi, csr_misa, all, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010657",
+        "duration": 409
+      },
+      "Custom regression tests (hello_world_iccm, axi, 0, 2, +test_lsu_clk_ratio)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010676",
+        "duration": 366
+      },
+      "Regression tests (axi, perf_counters, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010764",
+        "duration": 1704
+      },
+      "Regression tests (axi, bitmanip, all, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010770",
+        "duration": 421
+      },
+      "Regression tests (axi, bitmanip, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010781",
+        "duration": 452
+      },
+      "Regression tests (ahb, perf_counters, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010786",
+        "duration": 1616
+      },
+      "Regression tests (axi, bitmanip, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010787",
+        "duration": 323
+      },
+      "Regression tests (axi, bitmanip, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010789",
+        "duration": 432
+      },
+      "Regression tests (axi, bitmanip, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010800",
+        "duration": 374
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010805",
+        "duration": 424
+      },
+      "Regression tests (axi, perf_counters, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010809",
+        "duration": 2045
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010814",
+        "duration": 416
+      },
+      "Regression tests (axi, bitmanip, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010816",
+        "duration": 382
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010846",
+        "duration": 393
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010854",
+        "duration": 406
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010858",
+        "duration": 322
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010859",
+        "duration": 366
+      },
+      "Regression tests (axi, bitmanip, all, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010870",
+        "duration": 407
+      },
+      "Regression tests (ahb, perf_counters, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010882",
+        "duration": 1783
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010885",
+        "duration": 358
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010893",
+        "duration": 422
+      },
+      "Regression tests (axi, bitmanip, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010894",
+        "duration": 413
+      },
+      "Regression tests (axi, perf_counters, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010895",
+        "duration": 2413
+      },
+      "Regression tests (ahb, perf_counters, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010909",
+        "duration": 1778
+      },
+      "Regression tests (ahb, perf_counters, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010912",
+        "duration": 1860
+      },
+      "Regression tests (ahb, bitmanip, all, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010934",
+        "duration": 399
+      },
+      "Regression tests (ahb, bitmanip, all, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010950",
+        "duration": 351
+      },
+      "Regression tests (ahb, bitmanip, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010970",
+        "duration": 387
+      },
+      "Regression tests (ahb, csr_misa, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010973",
+        "duration": 405
+      },
+      "Regression tests (ahb, csr_misa, all, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010984",
+        "duration": 405
+      },
+      "Regression tests (ahb, bitmanip, all, 0, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120010991",
+        "duration": 554
+      },
+      "Regression tests (axi, bitmanip, all, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011003",
+        "duration": 392
+      },
+      "Regression tests (ahb, bitmanip, all, 0, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011035",
+        "duration": 405
+      },
+      "Regression tests (ahb, perf_counters, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011039",
+        "duration": 1761
+      },
+      "Custom regression tests (axi, bitmanip, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011060",
+        "duration": 405
+      },
+      "Regression tests (hello_world_iccm, axi, all, 0, 2, +test_lsu_clk_ratio)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011063",
+        "duration": 405
+      },
+      "Regression tests (ahb, bitmanip, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011067",
+        "duration": 344
+      },
+      "Regression tests (ahb, bitmanip, all, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011087",
+        "duration": 410
+      },
+      "Regression tests (ahb, bitmanip, all, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011145",
+        "duration": 421
+      },
+      "Regression tests (axi, perf_counters, all, 1, 3)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011151",
+        "duration": 1722
+      },
+      "Regression tests (ahb, bitmanip, all, 1, 4)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011164",
+        "duration": 348
+      },
+      "Regression tests (ahb, bitmanip, all, 1, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011233",
+        "duration": 379
+      },
+      "Regression tests (axi, bitmanip, all, 0, 2)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011290",
+        "duration": 336
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 0, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011456",
+        "duration": 454
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011467",
+        "duration": 383
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011468",
+        "duration": 333
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011492",
+        "duration": 334
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 3, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011519",
+        "duration": 445
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 0, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011529",
+        "duration": 391
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 4, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011544",
+        "duration": 437
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 1, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011553",
+        "duration": 437
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 1, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011561",
+        "duration": 397
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 2, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011577",
+        "duration": 357
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 3, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011583",
+        "duration": 444
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 2, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011588",
+        "duration": 375
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 4, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011589",
+        "duration": 353
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011605",
+        "duration": 389
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 3, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011608",
+        "duration": 360
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 0, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011632",
+        "duration": 402
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 3, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011633",
+        "duration": 352
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 4, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011634",
+        "duration": 397
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 1, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011640",
+        "duration": 429
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 1, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011642",
+        "duration": 384
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 2, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011652",
+        "duration": 446
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 0, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011653",
+        "duration": 415
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 3, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011656",
+        "duration": 322
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 4, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011667",
+        "duration": 392
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 3, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011681",
+        "duration": 386
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 4, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011684",
+        "duration": 350
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 2, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011690",
+        "duration": 453
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 3, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011692",
+        "duration": 443
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 0, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011706",
+        "duration": 448
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (axi, dcls_internal_state, all, 1, 2, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011715",
+        "duration": 447
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 1, 0, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011721",
+        "duration": 417
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 1, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011728",
+        "duration": 337
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 4, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011742",
+        "duration": 450
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 2, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011753",
+        "duration": 455
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 2, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011764",
+        "duration": 332
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 4, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011773",
+        "duration": 430
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 4, 1, 0)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011793",
+        "duration": 386
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 3, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011799",
+        "duration": 452
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 2, 0, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120011833",
+        "duration": 477
+      },
+      "Regression tests (DCLS + ICache ECC/Parity) (ahb, dcls_internal_state, all, 1, 0, 1, 1)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159120012545",
+        "duration": 397
+      }
+    },
+    "Test-RISCV-DV": {
+      "Run RISC-V DV tests (riscv_full_interrupt_test, spike, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234372",
+        "duration": 447
+      },
+      "Run RISC-V DV tests (riscv_illegal_instr_test, spike, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234392",
+        "duration": 337
+      },
+      "Run RISC-V DV tests (riscv_illegal_instr_test, spike, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234404",
+        "duration": 371
+      },
+      "Run RISC-V DV tests (riscv_pmp_disable_all_regions_test_veer, renode, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234424",
+        "duration": 508
+      },
+      "Run RISC-V DV tests (riscv_full_interrupt_test, renode, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234441",
+        "duration": 562
+      },
+      "Run RISC-V DV tests (riscv_no_fence_test, renode, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234462",
+        "duration": 595
+      },
+      "Run RISC-V DV tests (riscv_pmp_disable_all_regions_test_veer, renode, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234464",
+        "duration": 506
+      },
+      "Run RISC-V DV tests (riscv_bitmanip_full_test_veer, spike, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234472",
+        "duration": 382
+      },
+      "Run RISC-V DV tests (riscv_no_fence_test, spike, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234473",
+        "duration": 372
+      },
+      "Run RISC-V DV tests (riscv_full_interrupt_test, spike, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234501",
+        "duration": 442
+      },
+      "Run RISC-V DV tests (riscv_pmp_disable_all_regions_test_veer, spike, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234509",
+        "duration": 371
+      },
+      "Run RISC-V DV tests (riscv_pmp_disable_all_regions_test_veer, spike, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234527",
+        "duration": 362
+      },
+      "Run RISC-V DV tests (riscv_no_fence_test, renode, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234529",
+        "duration": 444
+      },
+      "Run RISC-V DV tests (riscv_full_interrupt_test, renode, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234534",
+        "duration": 562
+      },
+      "Run RISC-V DV tests (riscv_no_fence_test, spike, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234536",
+        "duration": 472
+      },
+      "Run RISC-V DV tests (riscv_bitmanip_full_test_veer, renode, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234558",
+        "duration": 540
+      },
+      "Run RISC-V DV tests (riscv_bitmanip_full_test_veer, spike, all, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234563",
+        "duration": 480
+      },
+      "Run RISC-V DV tests (riscv_bitmanip_full_test_veer, renode, all, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159132234662",
+        "duration": 595
+      },
+      "Run custom RISC-V DV tests (riscv_illegal_instr_test, spike, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072080",
+        "duration": 1052
+      },
+      "Run custom RISC-V DV tests (riscv_no_fence_test, renode, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072114",
+        "duration": 1037
+      },
+      "Run custom RISC-V DV tests (riscv_no_fence_test, renode, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072116",
+        "duration": 1078
+      },
+      "Run custom RISC-V DV tests (riscv_full_interrupt_test, renode, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072148",
+        "duration": 1041
+      },
+      "Run custom RISC-V DV tests (riscv_bitmanip_full_test_veer, spike, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072150",
+        "duration": 1074
+      },
+      "Run custom RISC-V DV tests (riscv_full_interrupt_test, renode, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072153",
+        "duration": 1040
+      },
+      "Run custom RISC-V DV tests (riscv_pmp_disable_all_regions_test_veer, renode, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072157",
+        "duration": 1045
+      },
+      "Run custom RISC-V DV tests (riscv_bitmanip_full_test_veer, renode, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072158",
+        "duration": 1077
+      },
+      "Run custom RISC-V DV tests (riscv_illegal_instr_test, spike, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072167",
+        "duration": 1046
+      },
+      "Run custom RISC-V DV tests (riscv_no_fence_test, spike, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072171",
+        "duration": 1071
+      },
+      "Run custom RISC-V DV tests (riscv_pmp_disable_all_regions_test_veer, spike, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072176",
+        "duration": 1058
+      },
+      "Run custom RISC-V DV tests (riscv_no_fence_test, spike, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072178",
+        "duration": 1033
+      },
+      "Run custom RISC-V DV tests (riscv_full_interrupt_test, spike, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072203",
+        "duration": 1065
+      },
+      "Run custom RISC-V DV tests (riscv_pmp_disable_all_regions_test_veer, spike, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072205",
+        "duration": 1341
+      },
+      "Run custom RISC-V DV tests (riscv_pmp_disable_all_regions_test_veer, renode, uvm, mu)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072207",
+        "duration": 1073
+      },
+      "Run custom RISC-V DV tests (riscv_full_interrupt_test, spike, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072215",
+        "duration": 1037
+      },
+      "Run custom RISC-V DV tests (riscv_bitmanip_full_test_veer, renode, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072258",
+        "duration": 1027
+      },
+      "Run custom RISC-V DV tests (riscv_bitmanip_full_test_veer, spike, uvm, m)": {
+        "status": "passed",
+        "url": "https://github.com/chipsalliance/Cores-VeeR-EL2/actions/runs/51488955460/job/159137072283",
+        "duration": 1033
+      }
+    }
+  }
+}
